@@ -39,6 +39,7 @@
 
 #include "StyleBinding.h"
 
+#include "GafferUI/Gadget.h"
 #include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
@@ -97,7 +98,9 @@ void GafferUIModule::bindStyle()
 
 			.def( "renderTranslateHandle", &Style::renderTranslateHandle )
 			.def( "renderRotateHandle", &Style::renderRotateHandle )
-			.def( "renderScaleHandle", &Style::renderScaleHandle )
+                        .def( "renderScaleHandle", &Style::renderScaleHandle )
+
+                        .def( "backgroundColor", &Style::backgroundColor, ( arg_( "gadget" ) = object() ) )
 
 			.def( "changedSignal", &Style::changedSignal, return_internal_reference<1>() )
 			.def( "getDefaultStyle", &Style::getDefaultStyle ).staticmethod( "getDefaultStyle" )

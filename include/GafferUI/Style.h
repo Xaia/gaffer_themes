@@ -50,6 +50,7 @@
 
 IECORE_PUSH_DEFAULT_VISIBILITY
 #include "Imath/ImathBox.h"
+#include "Imath/ImathColor.h"
 IECORE_POP_DEFAULT_VISIBILITY
 
 namespace IECoreGL
@@ -63,6 +64,7 @@ namespace GafferUI
 {
 
 IE_CORE_FORWARDDECLARE( Style );
+IE_CORE_FORWARDDECLARE( Gadget );
 
 class GAFFERUI_API Style : public IECore::RunTimeTyped
 {
@@ -103,7 +105,17 @@ class GAFFERUI_API Style : public IECore::RunTimeTyped
 		virtual void renderLine( const IECore::LineSegment3f &line, float width=0.5, const Imath::Color4f *userColor = nullptr ) const = 0;
 		virtual void renderSolidRectangle( const Imath::Box2f &box ) const = 0;
 		virtual void renderRectangle( const Imath::Box2f &box ) const = 0;
-		//@}
+                //@}
+
+                /// @name Rendering configuration
+                ////////////////////////////////////////////////////////////////////
+                //@{
+                /// Returns the colour that should be used when clearing the
+                /// background prior to rendering this gadget. The default
+                /// implementation provides the legacy grey used prior to the
+                /// introduction of theming support.
+                virtual Imath::Color4f backgroundColor( const Gadget *gadget = nullptr ) const;
+                //@}
 
 		/// @name Text drawing
 		//////////////////////////////////////////////////////////////////////////

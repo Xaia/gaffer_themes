@@ -100,11 +100,13 @@ class GAFFERUI_API StandardStyle : public Style
 		void renderScaleHandle( Axes axes, State state = NormalState ) const override;
 
 		void renderAnimationCurve( const std::vector< Imath::V2f > &vertices, bool inKeyRange, State state, const Imath::Color3f *userColor = nullptr ) const override;
-		void renderAnimationKey( const Imath::V2f &position, State state, float size = 2.0, const Imath::Color3f *userColor = nullptr ) const override;
+                void renderAnimationKey( const Imath::V2f &position, State state, float size = 2.0, const Imath::Color3f *userColor = nullptr ) const override;
 
-		enum Color
-		{
-			BackgroundColor,
+                Imath::Color4f backgroundColor( const Gadget *gadget = nullptr ) const override;
+
+                enum Color
+                {
+                        BackgroundColor,
 			SunkenColor,
 			RaisedColor,
 			ForegroundColor,

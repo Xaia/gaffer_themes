@@ -63,10 +63,15 @@ Style::UnarySignal &Style::changedSignal()
 
 StylePtr Style::getDefaultStyle()
 {
-	return g_defaultStyle;
+        return g_defaultStyle;
 }
 
 void Style::setDefaultStyle( StylePtr style )
 {
-	g_defaultStyle = style;
+        g_defaultStyle = style;
+}
+
+Imath::Color4f Style::backgroundColor( const Gadget * ) const
+{
+        return Imath::Color4f( 0.26f, 0.26f, 0.26f, 0.0f );
 }

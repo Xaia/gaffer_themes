@@ -1182,9 +1182,15 @@ void ViewportGadget::render() const
 	);
 	IECoreGL::CameraPtr camera = boost::static_pointer_cast<IECoreGL::Camera>( converter->convert() );
 	camera->setTransform( getCameraTransform() );
-	camera->render( nullptr );
+        camera->render( nullptr );
 
-	glClearColor( 0.26f, 0.26f, 0.26f, 0.0f );
+        Color4f background = Color4f( 0.26f, 0.26f, 0.26f, 0.0f );
+        if( const Style *s = style() )
+        {
+                background = s->backgroundColor( this );
+        }
+
+        glClearColor( background.r, background.g, background.b, background.a );
 	glClearDepth( 1.0f );
 	glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
