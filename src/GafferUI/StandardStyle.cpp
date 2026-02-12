@@ -1199,14 +1199,20 @@ void StandardStyle::setColor( Color c, Imath::Color3f v )
 
 const Imath::Color3f &StandardStyle::getColor( Color c ) const
 {
-	return m_colors[c];
+        return m_colors[c];
+}
+
+Color4f StandardStyle::backgroundColor( const Gadget * ) const
+{
+        const Color3f &c = getColor( BackgroundColor );
+        return Color4f( c.x, c.y, c.z, 0.0f );
 }
 
 void StandardStyle::setFont( TextType textType, IECoreGL::FontPtr font )
 {
-	if( m_fonts[textType] == font )
-	{
-		return;
+        if( m_fonts[textType] == font )
+        {
+                return;
 	}
 	m_fonts[textType] = font;
 	changedSignal()( this );

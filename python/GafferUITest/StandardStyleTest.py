@@ -48,12 +48,12 @@ import GafferUITest
 
 class StandardStyleTest( GafferUITest.TestCase ) :
 
-	def testColorAccessors( self ) :
+        def testColorAccessors( self ) :
 
-		s = GafferUI.StandardStyle()
+                s = GafferUI.StandardStyle()
 
-		i = 0
-		for n in GafferUI.StandardStyle.Color.names :
+                i = 0
+                for n in GafferUI.StandardStyle.Color.names :
 
 			if n=="LastColor" :
 				continue
@@ -63,13 +63,24 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 			s.setColor( v, c )
 			self.assertEqual( s.getColor( v ), c )
 
-			i += 1
+                        i += 1
 
-	def testFontAccessors( self ) :
+        def testBackgroundColor( self ) :
 
-		s = GafferUI.StandardStyle()
+                s = GafferUI.StandardStyle()
 
-		f = IECoreGL.FontLoader.defaultFontLoader().load( "VeraMono.ttf" )
+                self.assertEqual( s.backgroundColor(), imath.Color4f( 0.1, 0.1, 0.1, 0.0 ) )
+
+                custom = imath.Color3f( 0.25, 0.5, 0.75 )
+                s.setColor( GafferUI.StandardStyle.Color.BackgroundColor, custom )
+
+                self.assertEqual( s.backgroundColor(), imath.Color4f( custom.x, custom.y, custom.z, 0.0 ) )
+
+        def testFontAccessors( self ) :
+
+                s = GafferUI.StandardStyle()
+
+                f = IECoreGL.FontLoader.defaultFontLoader().load( "VeraMono.ttf" )
 		for n in GafferUI.Style.TextType.names :
 
 			if n=="LastText" :
