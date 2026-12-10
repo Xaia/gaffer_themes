@@ -112,6 +112,14 @@ class GAFFERUI_API StandardStyle : public Style
 			ConnectionColor,
 			AuxiliaryConnectionColor,
 			AnimationCurveColor,
+			FocusRegionColor,
+			DisabledBlendColor,
+			BypassLineColor,
+			BypassLineActiveColor,
+			BypassLineDynamicColor,
+			XAxisColor,
+			YAxisColor,
+			ZAxisColor,
 			LastColor
 		};
 
@@ -149,12 +157,14 @@ class GAFFERUI_API StandardStyle : public Style
 		static int g_lineWidthParameter;
 
 		Imath::Color3f colorForState( Color c, State s, const Imath::Color3f *userColor = nullptr ) const;
+		void updateAxesStates();
 		std::array<Imath::Color3f, LastColor> m_colors;
 
 		IECoreGL::FontPtr m_fonts[LastText];
 		float m_fontScales[LastText];
 
 		IECoreGL::StatePtr m_highlightState;
+		std::array<IECoreGL::StatePtr, 7> m_axesStates;
 		mutable float m_pixelSize;
 
 };

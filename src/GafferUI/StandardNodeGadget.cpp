@@ -47,6 +47,7 @@
 #include "GafferUI/PlugAdder.h"
 #include "GafferUI/SpacerGadget.h"
 #include "GafferUI/StandardNodule.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -785,7 +786,16 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 				/// \todo Replace renderLine() with a specific method (renderNodeStrikeThrough?) on the Style class
 				/// so that styles can do customised drawing based on knowledge of what is being drawn.
 				Imath::Color4f c;
-				if( m_strikeThroughState == StrikeThroughState::Static )
+				if( const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style ) )
+				{
+					const Color3f &sc = standardStyle->getColor(
+						m_strikeThroughState == StrikeThroughState::Static
+							? ( m_active ? StandardStyle::BypassLineActiveColor : StandardStyle::BypassLineColor )
+							: StandardStyle::BypassLineDynamicColor
+					);
+					c = Color4f( sc.x, sc.y, sc.z, 1.0f );
+				}
+				else if( m_strikeThroughState == StrikeThroughState::Static )
 				{
 					c = m_active ? Color4f( 0.1f, 0.1f, 0.1f, 1.0f ) : Color4f( 0.2f, 0.2f, 0.2f, 1.0f );
 				}

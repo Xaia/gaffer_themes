@@ -103,3 +103,19 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 
 		s.setFont( GafferUI.Style.TextType.LabelText, f )
 		self.assertEqual( len( cs ), 3 )
+
+	def testDefaultColorsUnchanged( self ) :
+
+		s = GafferUI.StandardStyle()
+		expected = {
+			GafferUI.StandardStyle.Color.FocusRegionColor : imath.Color3f( 0.878 ),
+			GafferUI.StandardStyle.Color.DisabledBlendColor : imath.Color3f( 0.26 ),
+			GafferUI.StandardStyle.Color.BypassLineColor : imath.Color3f( 0.2 ),
+			GafferUI.StandardStyle.Color.BypassLineActiveColor : imath.Color3f( 0.1 ),
+			GafferUI.StandardStyle.Color.BypassLineDynamicColor : imath.Color3f( 240 / 255.0, 220 / 255.0, 40 / 255.0 ),
+			GafferUI.StandardStyle.Color.XAxisColor : imath.Color3f( 0.73, 0.17, 0.17 ),
+			GafferUI.StandardStyle.Color.YAxisColor : imath.Color3f( 0.2, 0.57, 0.2 ),
+			GafferUI.StandardStyle.Color.ZAxisColor : imath.Color3f( 0.2, 0.36, 0.74 ),
+		}
+		for token, color in expected.items() :
+			self.assertEqual( s.getColor( token ), color )
