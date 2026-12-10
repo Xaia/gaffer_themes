@@ -134,6 +134,17 @@ void GafferUIModule::bindStyle()
 			.def( "getColor", &StandardStyle::getColor, return_value_policy<copy_const_reference>() )
 			.def( "setFont", &StandardStyle::setFont )
 			.def( "getFont", &getFont )
+			.def( "setNodeHighlightMode", &StandardStyle::setNodeHighlightMode )
+			.def( "getNodeHighlightMode", &StandardStyle::getNodeHighlightMode )
+			.def( "setNodeRingWidth", &StandardStyle::setNodeRingWidth )
+			.def( "getNodeRingWidth", &StandardStyle::getNodeRingWidth )
+			.def( "setNodeRingOffset", &StandardStyle::setNodeRingOffset )
+			.def( "getNodeRingOffset", &StandardStyle::getNodeRingOffset )
+		;
+
+		enum_<StandardStyle::NodeHighlightMode>( "NodeHighlightMode" )
+			.value( "Fill", StandardStyle::NodeHighlightMode::Fill )
+			.value( "Ring", StandardStyle::NodeHighlightMode::Ring )
 		;
 
 		enum_<StandardStyle::Color>( "Color" )

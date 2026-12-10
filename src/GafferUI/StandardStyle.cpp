@@ -520,7 +520,11 @@ float luminance( const Color3f &c )
 IE_CORE_DEFINERUNTIMETYPED( StandardStyle );
 
 StandardStyle::StandardStyle()
-	:	m_highlightState( new IECoreGL::State( /* complete = */ false ) )
+	:	m_highlightState( new IECoreGL::State( /* complete = */ false ) ),
+		m_pixelSize( 0.0f ),
+		m_nodeHighlightMode( NodeHighlightMode::Fill ),
+		m_nodeRingWidth( 2.0f ),
+		m_nodeRingOffset( 4.0f )
 {
 	setFont( LabelText, FontLoader::defaultFontLoader()->load( "VeraBd.ttf" ) );
 	setFontScale( LabelText, 1.0f );
@@ -704,6 +708,24 @@ void StandardStyle::renderFrame( const Imath::Box2f &frame, float borderWidth, S
 
 void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderWidth, State state, const Imath::Color3f *userColor ) const
 {
+	if( state == HighlightedState && m_nodeHighlightMode == NodeHighlightMode::Ring )
+	{
+		const float ringWidth = m_nodeRingWidth * m_pixelSize;
+		const float ringOffset = m_nodeRingOffset * m_pixelSize;
+		// Clamp ring extent to StandardNodeGadget::renderBound() padding (2.0 graph units).
+		const float maxRingExtent = 2.0f;
+		const float clampedTotal = std::min( ringOffset + ringWidth, maxRingExtent );
+		const float clampedWidth = std::min( ringWidth, clampedTotal );
+		if( clampedWidth > 0.0f )
+		{
+			const float outerPadding = borderWidth + clampedTotal;
+			const float ringFraction = std::min( clampedWidth / outerPadding, 1.0f );
+			renderFrameInternal( contents, outerPadding, 0.0f, m_colors[HighlightColor], ringFraction );
+		}
+		renderFrameInternal( contents, borderWidth, 0.15f / borderWidth, colorForState( RaisedColor, NormalState, userColor ) );
+		return;
+	}
+
 	renderFrameInternal( contents, borderWidth, 0.15f / borderWidth, colorForState( RaisedColor, state, userColor ) );
 }
 
@@ -718,6 +740,7 @@ void StandardStyle::renderNodule( float radius, State state, const Imath::Color3
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
 	glUniform1f( g_borderWidthParameter, 0.2f );
+	glUniform1f( g_ringWidthParameter, 0.0f );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -1232,6 +1255,53 @@ float StandardStyle::getFontScale( TextType textType ) const
 	return m_fontScales[textType];
 }
 
+void StandardStyle::setNodeHighlightMode( NodeHighlightMode mode )
+{
+	if( m_nodeHighlightMode == mode )
+	{
+		return;
+	}
+	m_nodeHighlightMode = mode;
+	changedSignal()( this );
+}
+
+StandardStyle::NodeHighlightMode StandardStyle::getNodeHighlightMode() const
+{
+	return m_nodeHighlightMode;
+}
+
+void StandardStyle::setNodeRingWidth( float width )
+{
+	width = std::max( 0.0f, width );
+	if( m_nodeRingWidth == width )
+	{
+		return;
+	}
+	m_nodeRingWidth = width;
+	changedSignal()( this );
+}
+
+float StandardStyle::getNodeRingWidth() const
+{
+	return m_nodeRingWidth;
+}
+
+void StandardStyle::setNodeRingOffset( float offset )
+{
+	offset = std::max( 0.0f, offset );
+	if( m_nodeRingOffset == offset )
+	{
+		return;
+	}
+	m_nodeRingOffset = offset;
+	changedSignal()( this );
+}
+
+float StandardStyle::getNodeRingOffset() const
+{
+	return m_nodeRingOffset;
+}
+
 void StandardStyle::renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const
 {
 	glUniform1i( g_isCurveParameter, 1 );
@@ -1297,7 +1367,7 @@ unsigned int StandardStyle::connectionDisplayList()
 	return g_list;
 }
 
-void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float padding, float borderWidth, const Imath::Color3f &userColor ) const
+void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float padding, float borderWidth, const Imath::Color3f &userColor, float ringWidth ) const
 {
 	Box2f b = contents;
 	V2f p( padding );
@@ -1309,6 +1379,7 @@ void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float pad
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, cornerSizes.x, cornerSizes.y );
 	glUniform1f( g_borderWidthParameter, borderWidth );
+	glUniform1f( g_ringWidthParameter, ringWidth );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -1326,6 +1397,11 @@ void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float pad
 		glVertex2f( b.max.x, b.min.y );
 
 	glEnd();
+
+	if( ringWidth != 0.0f )
+	{
+		glUniform1f( g_ringWidthParameter, 0.0f );
+	}
 }
 
 Imath::Color3f StandardStyle::colorForState( Color c, State s, const Imath::Color3f *userColor ) const
@@ -1449,6 +1525,7 @@ static const std::string &fragmentSource()
 		"uniform bool border;"
 		"uniform vec2 borderRadius;"
 		"uniform float borderWidth;"
+		"uniform float ringWidth;"
 
 		"uniform bool edgeAntiAliasing;"
 
@@ -1483,6 +1560,10 @@ static const std::string &fragmentSource()
 		"		if( borderWidth != 0.0 )"
 		"		{"
 		"			OUTCOLOR = mix( OUTCOLOR, vec4( 0.15, 0.15, 0.15, OUTCOLOR.a ), ieFilteredStep( 1.0 - borderWidth, r ) );"
+		"		}"
+		"		if( ringWidth > 0.0 )"
+		"		{"
+		"			OUTCOLOR.a *= ieFilteredStep( 1.0 - ringWidth, r );"
 		"		}"
 		"		OUTCOLOR.a *= ( 1.0 - ieFilteredStep( 1.0, r ) );"
 		"	}"
@@ -1537,6 +1618,7 @@ static const std::string &fragmentSource()
 int StandardStyle::g_borderParameter;
 int StandardStyle::g_borderRadiusParameter;
 int StandardStyle::g_borderWidthParameter;
+int StandardStyle::g_ringWidthParameter;
 int StandardStyle::g_edgeAntiAliasingParameter;
 int StandardStyle::g_textureParameter;
 int StandardStyle::g_textureTypeParameter;
@@ -1559,6 +1641,7 @@ IECoreGL::Shader *StandardStyle::shader()
 		g_borderParameter = g_shader->uniformParameter( "border" )->location;
 		g_borderRadiusParameter = g_shader->uniformParameter( "borderRadius" )->location;
 		g_borderWidthParameter = g_shader->uniformParameter( "borderWidth" )->location;
+		g_ringWidthParameter = g_shader->uniformParameter( "ringWidth" )->location;
 		g_edgeAntiAliasingParameter = g_shader->uniformParameter( "edgeAntiAliasing" )->location;
 		g_textureParameter = g_shader->uniformParameter( "texture" )->location;
 		g_textureTypeParameter = g_shader->uniformParameter( "textureType" )->location;

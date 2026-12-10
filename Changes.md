@@ -64,6 +64,7 @@ API
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
 - Metadata : `compatibility:childAlias` metadata can now refer to descendants, to account for children moving to a container within the original parent.
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
+- StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
 
 Breaking Changes
 ----------------
