@@ -39,6 +39,7 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
+- CropWindowTool, LightTool : Added optional metadata (`"cropWindowTool"` `borderColor`/`maskColor` and `"lightTool"` `color`/`arcColor`/`disabledColor`) for customising tool overlay colours.
 
 Fixes
 -----
