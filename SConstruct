@@ -2360,6 +2360,22 @@ else :
 
 	sys.stderr.write( "WARNING : Inkscape not found - not building graphics. Check INKSCAPE build variable.\n" )
 
+# Bundled opt-in themes (installed alongside core so they appear in Preferences -> UI -> Theme)
+for themeDir in glob.glob( "themes/*" ) :
+	if not os.path.isdir( themeDir ) :
+		continue
+	for subDir in ( "startup/gui", "python", "graphics" ) :
+		srcDir = os.path.join( themeDir, subDir )
+		if not os.path.isdir( srcDir ) :
+			continue
+		for root, dirs, files in os.walk( srcDir ) :
+			for f in files :
+				if f.endswith( ".pyc" ) :
+					continue
+				srcPath = os.path.join( root, f )
+				relPath = os.path.relpath( srcPath, themeDir )
+				env.Alias( [ "build", "buildCore" ], env.InstallAs( os.path.join( "$BUILD_DIR", relPath ), srcPath ) )
+
 #########################################################################################################
 # Resources
 #########################################################################################################
