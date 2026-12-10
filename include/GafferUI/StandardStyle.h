@@ -88,6 +88,7 @@ class GAFFERUI_API StandardStyle : public Style
 		void renderNodeFrame( const Imath::Box2f &contents, float borderWidth, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
 		void renderNodeFocusRegion( const Imath::Box2f &contents, float borderWidth, State state = NormalState ) const override;
 		void renderNodule( float radius, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
+		void renderNodule( float radius, NoduleShape shape, const Imath::V2f &axis, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
 		void renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
 		Imath::V3f closestPointOnConnection( const Imath::V3f &p, const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const override;
 		void renderAuxiliaryConnection( const Imath::Box2f &srcNodeFrame, const Imath::Box2f &dstNodeFrame, State state ) const override;
@@ -126,17 +127,35 @@ class GAFFERUI_API StandardStyle : public Style
 		void setFontScale( TextType textType, float scale );
 		float getFontScale( TextType textType ) const;
 
+		enum class NodeHighlightMode
+		{
+			Fill,
+			Ring
+		};
+
+		void setNodeHighlightMode( NodeHighlightMode mode );
+		NodeHighlightMode getNodeHighlightMode() const;
+
+		/// Width of the highlight ring in raster pixels when `NodeHighlightMode::Ring` is active.
+		void setNodeRingWidth( float width );
+		float getNodeRingWidth() const;
+
+		/// Gap between the node frame and the highlight ring in raster pixels.
+		void setNodeRingOffset( float offset );
+		float getNodeRingOffset() const;
+
 	private :
 
 		void renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const;
 		static unsigned int connectionDisplayList();
 
-		void renderFrameInternal( const Imath::Box2f &contents, float padding, float borderWidth, const Imath::Color3f &userColor ) const;
+		void renderFrameInternal( const Imath::Box2f &contents, float padding, float borderWidth, const Imath::Color3f &userColor, float ringWidth = 0.0f ) const;
 
 		static IECoreGL::Shader *shader();
 		static int g_borderParameter;
 		static int g_borderRadiusParameter;
 		static int g_borderWidthParameter;
+		static int g_ringWidthParameter;
 		static int g_edgeAntiAliasingParameter;
 		static int g_textureParameter;
 		static int g_textureTypeParameter;
@@ -156,6 +175,9 @@ class GAFFERUI_API StandardStyle : public Style
 
 		IECoreGL::StatePtr m_highlightState;
 		mutable float m_pixelSize;
+		NodeHighlightMode m_nodeHighlightMode;
+		float m_nodeRingWidth;
+		float m_nodeRingOffset;
 
 };
 

@@ -146,3 +146,35 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 		expected = ( "X", "Y", "Z", "XY", "XZ", "YZ", "XYZ" )
 		values = [ getattr( GafferUI.Style.Axes, name ) for name in expected ]
 		self.assertEqual( len( set( values ) ), len( expected ) )
+
+	def testNodeHighlightMode( self ) :
+
+		s = GafferUI.StandardStyle()
+
+		self.assertEqual( s.getNodeHighlightMode(), GafferUI.StandardStyle.NodeHighlightMode.Fill )
+		self.assertAlmostEqual( s.getNodeRingWidth(), 2.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 4.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+
+		s.setNodeHighlightMode( GafferUI.StandardStyle.NodeHighlightMode.Fill )
+		self.assertEqual( len( cs ), 0 )
+
+		s.setNodeHighlightMode( GafferUI.StandardStyle.NodeHighlightMode.Ring )
+		self.assertEqual( s.getNodeHighlightMode(), GafferUI.StandardStyle.NodeHighlightMode.Ring )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setNodeRingWidth( 2.5 )
+		self.assertAlmostEqual( s.getNodeRingWidth(), 2.5 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setNodeRingWidth( 2.5 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setNodeRingOffset( 5.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 5.0 )
+		self.assertEqual( len( cs ), 3 )
+
+		s.setNodeRingOffset( -1.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 0.0 )
+		self.assertEqual( len( cs ), 4 )

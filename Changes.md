@@ -42,6 +42,7 @@ Improvements
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
 - StyleSheet : Moved hardcoded colours and font sizes into the themable token tables. Default appearance is unchanged.
 - GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
+- StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
 
 Fixes
 -----
@@ -73,6 +74,8 @@ API
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
 - StyleSheet : Added `override()` and `reset()` to customise colours and variables before windows are created.
 - ViewportGadget : Added `setBackgroundColor()` and `getBackgroundColor()`.
+- StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
+- Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
 
 Breaking Changes
 ----------------
