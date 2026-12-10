@@ -55,6 +55,7 @@
 #include "Gaffer/UndoScope.h"
 
 #include "IECore/NullObject.h"
+#include "IECore/SimpleTypedData.h"
 
 #include "boost/bind/bind.hpp"
 
@@ -75,6 +76,10 @@ using namespace GafferImageUI;
 
 namespace
 {
+
+const InternedString g_cropWindowToolTarget( "cropWindowTool" );
+const InternedString g_borderColorKey( "borderColor" );
+const InternedString g_maskColorKey( "maskColor" );
 
 void flipNDCOrigin( Box2f &box )
 {
@@ -241,7 +246,12 @@ class CropWindowTool::Rectangle : public GafferUI::Gadget
 				{
 					if( m_masked )
 					{
-						glColor4f( 0.0f, 0.0f, 0.0f, 0.2f );
+						Color4f maskColor( 0.0f, 0.0f, 0.0f, 0.2f );
+						if( ConstColor4fDataPtr d = Metadata::value<Color4fData>( g_cropWindowToolTarget, g_maskColorKey ) )
+						{
+							maskColor = d->readable();
+						}
+						glColor4f( maskColor.r, maskColor.g, maskColor.b, maskColor.a );
 						style->renderSolidRectangle( Box2f(
 							V2f( m_rectangle.min.x - 100000, m_rectangle.min.y ),
 							V2f( m_rectangle.max.x + 100000, m_rectangle.min.y - 100000 )
@@ -262,7 +272,12 @@ class CropWindowTool::Rectangle : public GafferUI::Gadget
 
 					glEnable( GL_LINE_SMOOTH );
 					glLineWidth( 2.5f );
-					glColor4f( 1.0f, 0.33f, 0.33f, 1.0f );
+					Color3f borderColor( 1.0f, 0.33f, 0.33f );
+					if( ConstColor3fDataPtr d = Metadata::value<Color3fData>( g_cropWindowToolTarget, g_borderColorKey ) )
+					{
+						borderColor = d->readable();
+					}
+					glColor4f( borderColor.x, borderColor.y, borderColor.z, 1.0f );
 					style->renderRectangle( m_rectangle );
 				}
 
