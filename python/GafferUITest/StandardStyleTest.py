@@ -103,3 +103,32 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 
 		s.setFont( GafferUI.Style.TextType.LabelText, f )
 		self.assertEqual( len( cs ), 3 )
+
+	def testConnectionSettings( self ) :
+
+		s = GafferUI.StandardStyle()
+
+		self.assertAlmostEqual( s.getConnectionMaxWidth(), 1.5 )
+		self.assertAlmostEqual( s.getConnectionMinWidth(), 0.5 )
+		self.assertAlmostEqual( s.getAuxiliaryConnectionWidth(), 0.2 )
+		self.assertAlmostEqual( s.getConnectionDashLength(), 1.4 )
+		self.assertAlmostEqual( s.getConnectionGapLength(), 1.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+
+		s.setConnectionWidth( 1.5, 0.5 )
+		self.assertEqual( len( cs ), 0 )
+
+		s.setConnectionWidth( 2.5, 0.6 )
+		self.assertAlmostEqual( s.getConnectionMaxWidth(), 2.5 )
+		self.assertAlmostEqual( s.getConnectionMinWidth(), 0.6 )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setAuxiliaryConnectionWidth( 0.15 )
+		self.assertAlmostEqual( s.getAuxiliaryConnectionWidth(), 0.15 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setConnectionDashPattern( 2.0, 1.2 )
+		self.assertAlmostEqual( s.getConnectionDashLength(), 2.0 )
+		self.assertAlmostEqual( s.getConnectionGapLength(), 1.2 )
+		self.assertEqual( len( cs ), 3 )

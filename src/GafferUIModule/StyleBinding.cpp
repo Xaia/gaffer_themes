@@ -92,7 +92,10 @@ void GafferUIModule::bindStyle()
 
 			.def( "renderNodeFrame", &Style::renderNodeFrame )
 			.def( "renderNodule", &Style::renderNodule )
-			.def( "renderConnection", &Style::renderConnection )
+			.def(
+				"renderConnection",
+				static_cast<void (Style::*)( const Imath::V3f &, const Imath::V3f &, const Imath::V3f &, const Imath::V3f &, Style::State, const Imath::Color3f * ) const>( &Style::renderConnection )
+			)
 			.def( "renderBackdrop", &Style::renderBackdrop )
 
 			.def( "renderTranslateHandle", &Style::renderTranslateHandle )
@@ -134,6 +137,14 @@ void GafferUIModule::bindStyle()
 			.def( "getColor", &StandardStyle::getColor, return_value_policy<copy_const_reference>() )
 			.def( "setFont", &StandardStyle::setFont )
 			.def( "getFont", &getFont )
+			.def( "setConnectionWidth", &StandardStyle::setConnectionWidth, ( arg( "maxWidth" ), arg( "minWidth" ) = 0.5f ) )
+			.def( "getConnectionMaxWidth", &StandardStyle::getConnectionMaxWidth )
+			.def( "getConnectionMinWidth", &StandardStyle::getConnectionMinWidth )
+			.def( "setAuxiliaryConnectionWidth", &StandardStyle::setAuxiliaryConnectionWidth )
+			.def( "getAuxiliaryConnectionWidth", &StandardStyle::getAuxiliaryConnectionWidth )
+			.def( "setConnectionDashPattern", &StandardStyle::setConnectionDashPattern )
+			.def( "getConnectionDashLength", &StandardStyle::getConnectionDashLength )
+			.def( "getConnectionGapLength", &StandardStyle::getConnectionGapLength )
 		;
 
 		enum_<StandardStyle::Color>( "Color" )

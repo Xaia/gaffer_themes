@@ -520,7 +520,13 @@ float luminance( const Color3f &c )
 IE_CORE_DEFINERUNTIMETYPED( StandardStyle );
 
 StandardStyle::StandardStyle()
-	:	m_highlightState( new IECoreGL::State( /* complete = */ false ) )
+	:	m_highlightState( new IECoreGL::State( /* complete = */ false ) ),
+		m_pixelSize( 0.0f ),
+		m_connectionMaxWidth( 1.5f ),
+		m_connectionMinWidth( 0.5f ),
+		m_auxiliaryConnectionWidth( 0.2f ),
+		m_connectionDashLength( 1.4f ),
+		m_connectionGapLength( 1.0f )
 {
 	setFont( LabelText, FontLoader::defaultFontLoader()->load( "VeraBd.ttf" ) );
 	setFontScale( LabelText, 1.0f );
@@ -739,12 +745,36 @@ void StandardStyle::renderNodule( float radius, State state, const Imath::Color3
 
 void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor ) const
 {
-	float connectionWidth = min( 1.5f, max( 0.5f, m_pixelSize * 3.0f ) );
+	renderConnection( srcPosition, srcTangent, dstPosition, dstTangent, state, userColor, ConnectionOptions() );
+}
+
+void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor, const ConnectionOptions &options ) const
+{
+	const float widthScale = max( 0.0f, options.widthScale );
+	const float connectionWidth = min( m_connectionMaxWidth, max( m_connectionMinWidth, m_pixelSize * 3.0f ) ) * widthScale;
 	glUniform1f( g_lineWidthParameter, connectionWidth );
+
+	const bool useDash = options.dashed && m_connectionDashLength > 0.0f;
+	if( useDash )
+	{
+		const float curveLength = ( dstPosition - srcPosition ).length() + 2.0f * g_endPointSize;
+		glUniform1f( g_dashLengthParameter, m_connectionDashLength );
+		glUniform1f( g_gapLengthParameter, m_connectionGapLength );
+		glUniform1f( g_curveLengthParameter, curveLength );
+	}
+	else
+	{
+		glUniform1f( g_dashLengthParameter, 0.0f );
+	}
 
 	glColor( colorForState( ConnectionColor, state, userColor ) );
 
 	renderConnectionInternal( srcPosition, srcTangent, dstPosition, dstTangent );
+
+	if( useDash )
+	{
+		glUniform1f( g_dashLengthParameter, 0.0f );
+	}
 }
 
 void StandardStyle::renderAuxiliaryConnection( const Imath::Box2f &srcNodeFrame, const Imath::Box2f &dstNodeFrame, State state ) const
@@ -753,7 +783,8 @@ void StandardStyle::renderAuxiliaryConnection( const Imath::Box2f &srcNodeFrame,
 	glUniform1i( g_borderParameter, 0 );
 	glUniform1i( g_edgeAntiAliasingParameter, 1 );
 	glUniform1i( g_textureTypeParameter, 0 );
-	glUniform1f( g_lineWidthParameter, 0.2 );
+	glUniform1f( g_lineWidthParameter, m_auxiliaryConnectionWidth );
+	glUniform1f( g_dashLengthParameter, 0.0f );
 
 	glColor( colorForState( AuxiliaryConnectionColor, state ) );
 
@@ -804,7 +835,8 @@ void StandardStyle::renderAuxiliaryConnection( const Imath::Box2f &srcNodeFrame,
 
 void StandardStyle::renderAuxiliaryConnection( const Imath::V2f &srcPosition, const Imath::V2f &srcTangent, const Imath::V2f &dstPosition, const Imath::V2f &dstTangent, State state ) const
 {
-	glUniform1f( g_lineWidthParameter, 0.2 );
+	glUniform1f( g_lineWidthParameter, m_auxiliaryConnectionWidth );
+	glUniform1f( g_dashLengthParameter, 0.0f );
 	glColor( colorForState( AuxiliaryConnectionColor, state ) );
 
 	const V3f p0( srcPosition.x, srcPosition.y, 0 );
@@ -1232,6 +1264,68 @@ float StandardStyle::getFontScale( TextType textType ) const
 	return m_fontScales[textType];
 }
 
+void StandardStyle::setConnectionWidth( float maxWidth, float minWidth )
+{
+	minWidth = max( 0.0f, minWidth );
+	maxWidth = max( minWidth, maxWidth );
+	if( m_connectionMaxWidth == maxWidth && m_connectionMinWidth == minWidth )
+	{
+		return;
+	}
+	m_connectionMaxWidth = maxWidth;
+	m_connectionMinWidth = minWidth;
+	changedSignal()( this );
+}
+
+float StandardStyle::getConnectionMaxWidth() const
+{
+	return m_connectionMaxWidth;
+}
+
+float StandardStyle::getConnectionMinWidth() const
+{
+	return m_connectionMinWidth;
+}
+
+void StandardStyle::setAuxiliaryConnectionWidth( float width )
+{
+	width = max( 0.0f, width );
+	if( m_auxiliaryConnectionWidth == width )
+	{
+		return;
+	}
+	m_auxiliaryConnectionWidth = width;
+	changedSignal()( this );
+}
+
+float StandardStyle::getAuxiliaryConnectionWidth() const
+{
+	return m_auxiliaryConnectionWidth;
+}
+
+void StandardStyle::setConnectionDashPattern( float dashLength, float gapLength )
+{
+	dashLength = max( 0.0f, dashLength );
+	gapLength = max( 0.0f, gapLength );
+	if( m_connectionDashLength == dashLength && m_connectionGapLength == gapLength )
+	{
+		return;
+	}
+	m_connectionDashLength = dashLength;
+	m_connectionGapLength = gapLength;
+	changedSignal()( this );
+}
+
+float StandardStyle::getConnectionDashLength() const
+{
+	return m_connectionDashLength;
+}
+
+float StandardStyle::getConnectionGapLength() const
+{
+	return m_connectionGapLength;
+}
+
 void StandardStyle::renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const
 {
 	glUniform1i( g_isCurveParameter, 1 );
@@ -1451,6 +1545,9 @@ static const std::string &fragmentSource()
 		"uniform float borderWidth;"
 
 		"uniform bool edgeAntiAliasing;"
+		"uniform float dashLength;"
+		"uniform float gapLength;"
+		"uniform float curveLength;"
 
 		"uniform int textureType;"
 		"uniform sampler2D texture;\n"
@@ -1490,6 +1587,12 @@ static const std::string &fragmentSource()
 		"	if( edgeAntiAliasing )"
 		"	{"
 		"		OUTCOLOR.a *= ieFilteredPulse( 0.2, 0.8, gl_TexCoord[0].x );"
+		"		if( dashLength > 0.0 )"
+		"		{"
+		"			float period = dashLength + gapLength;"
+		"			float phase = mod( gl_TexCoord[0].y * curveLength, period );"
+		"			OUTCOLOR.a *= ( 1.0 - ieFilteredStep( dashLength, phase ) );"
+		"		}"
 		"	}"
 
 		/// \todo Deal with all colourspace nonsense outside of the shader. Ideally the shader would accept only linear"
@@ -1547,6 +1650,9 @@ int StandardStyle::g_v1Parameter;
 int StandardStyle::g_t0Parameter;
 int StandardStyle::g_t1Parameter;
 int StandardStyle::g_lineWidthParameter;
+int StandardStyle::g_dashLengthParameter;
+int StandardStyle::g_gapLengthParameter;
+int StandardStyle::g_curveLengthParameter;
 
 IECoreGL::Shader *StandardStyle::shader()
 {
@@ -1569,6 +1675,9 @@ IECoreGL::Shader *StandardStyle::shader()
 		g_t0Parameter = g_shader->uniformParameter( "t0" )->location;
 		g_t1Parameter = g_shader->uniformParameter( "t1" )->location;
 		g_lineWidthParameter = g_shader->uniformParameter( "lineWidth" )->location;
+		g_dashLengthParameter = g_shader->uniformParameter( "dashLength" )->location;
+		g_gapLengthParameter = g_shader->uniformParameter( "gapLength" )->location;
+		g_curveLengthParameter = g_shader->uniformParameter( "curveLength" )->location;
 	}
 
 	return g_shader.get();

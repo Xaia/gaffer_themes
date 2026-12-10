@@ -56,6 +56,11 @@ Style::~Style()
 {
 }
 
+void Style::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor, const ConnectionOptions &options ) const
+{
+	renderConnection( srcPosition, srcTangent, dstPosition, dstTangent, state, userColor );
+}
+
 Style::UnarySignal &Style::changedSignal()
 {
 	return m_changedSignal;
