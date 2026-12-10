@@ -835,7 +835,8 @@ ViewportGadget::ViewportGadget( GadgetPtr primaryChild )
 		m_colorBuffer( 0 ),
 		m_depthBuffer( 0 ),
 		m_downsampledFramebuffer( 0 ),
-		m_downsampledFramebufferTexture( 0 )
+		m_downsampledFramebufferTexture( 0 ),
+		m_backgroundColor( 0.26f )
 {
 
 	// Viewport visibility is managed by GadgetWidgets,
@@ -1254,7 +1255,7 @@ void ViewportGadget::render() const
 	camera->setTransform( getCameraTransform() );
 	camera->render( nullptr );
 
-	glClearColor( 0.26f, 0.26f, 0.26f, 1.0f );
+	glClearColor( m_backgroundColor.x, m_backgroundColor.y, m_backgroundColor.z, 1.0f );
 	glClearDepth( 1.0f );
 	glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
@@ -1546,6 +1547,21 @@ void ViewportGadget::setPostProcessShader( Layer layer, const IECoreGL::Shader::
 IECoreGL::Shader::ConstSetupPtr ViewportGadget::getPostProcessShader( Layer layer ) const
 {
 	return m_postProcessShaders.at( std::log2( static_cast<int>( layer ) ) ).setup;
+}
+
+void ViewportGadget::setBackgroundColor( const Imath::Color3f &color )
+{
+	if( color == m_backgroundColor )
+	{
+		return;
+	}
+	m_backgroundColor = color;
+	dirty( DirtyType::Render );
+}
+
+const Imath::Color3f &ViewportGadget::getBackgroundColor() const
+{
+	return m_backgroundColor;
 }
 
 ViewportGadget::UnarySignal &ViewportGadget::renderRequestSignal()
