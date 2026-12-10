@@ -91,7 +91,10 @@ void GafferUIModule::bindStyle()
 			.def( "renderHorizontalRule", &Style::renderHorizontalRule )
 
 			.def( "renderNodeFrame", &Style::renderNodeFrame )
-			.def( "renderNodule", &Style::renderNodule )
+			.def(
+				"renderNodule",
+				static_cast<void (Style::*)( float, Style::State, const Imath::Color3f * ) const>( &Style::renderNodule )
+			)
 			.def( "renderConnection", &Style::renderConnection )
 			.def( "renderBackdrop", &Style::renderBackdrop )
 
@@ -121,6 +124,13 @@ void GafferUIModule::bindStyle()
 			.value( "Y", Style::Y )
 			.value( "Z", Style::Z )
 			.value( "XYZ", Style::XYZ )
+		;
+
+		enum_<Style::NoduleShape>( "NoduleShape" )
+			.value( "Circle", Style::NoduleShape::Circle )
+			.value( "Capsule", Style::NoduleShape::Capsule )
+			.value( "Diamond", Style::NoduleShape::Diamond )
+			.value( "Ring", Style::NoduleShape::Ring )
 		;
 
 		SignalClass<Style::UnarySignal, DefaultSignalCaller<Style::UnarySignal>, UnarySlotCaller>( "UnarySignal" );

@@ -39,6 +39,7 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
+- StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
 
 Fixes
 -----
@@ -65,6 +66,7 @@ API
 - Metadata : `compatibility:childAlias` metadata can now refer to descendants, to account for children moving to a container within the original parent.
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
 - StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
+- Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
 
 Breaking Changes
 ----------------
