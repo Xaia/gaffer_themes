@@ -80,9 +80,7 @@ class Viewer( GafferUI.NodeSetEditor ) :
 	def __init__( self, scriptNode, **kw ) :
 
 		self.__gadgetWidget = GafferUI.GadgetWidget()
-		backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
-		if backgroundColor is not None :
-			self.__gadgetWidget.getViewportGadget().setBackgroundColor( backgroundColor )
+		self.__applyBackgroundColor( self.__gadgetWidget.getViewportGadget() )
 
 		GafferUI.NodeSetEditor.__init__( self, self.__gadgetWidget, scriptNode, nodeSet = scriptNode.focusSet(), **kw )
 
@@ -209,9 +207,7 @@ class Viewer( GafferUI.NodeSetEditor ) :
 						self.__currentView = GafferUI.View.create( plug )
 						if self.__currentView is not None:
 							Gaffer.NodeAlgo.applyUserDefaults( self.__currentView )
-							backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
-							if backgroundColor is not None :
-								self.__currentView.viewportGadget().setBackgroundColor( backgroundColor )
+							self.__applyBackgroundColor( self.__currentView.viewportGadget() )
 							self.__connectGlobalEditTarget( self.__currentView )
 							self.__views.append( self.__currentView )
 					# if we succeeded in getting a suitable view, then
@@ -316,7 +312,9 @@ class Viewer( GafferUI.NodeSetEditor ) :
 			text = "Select a node to view"
 			icon = "viewerSelectPrompt.png"
 		else :
-			self.__gadgetWidget.setViewportGadget( GafferUI.ViewportGadget() )
+			viewport = GafferUI.ViewportGadget()
+			self.__applyBackgroundColor( viewport )
+			self.__gadgetWidget.setViewportGadget( viewport )
 			return
 
 		image = GafferUI.ImageGadget( icon )
@@ -338,9 +336,17 @@ class Viewer( GafferUI.NodeSetEditor ) :
 		column.setPadding( imath.Box3f( imath.V3f( -10 ), imath.V3f( 10 ) ) )
 
 		viewport = GafferUI.ViewportGadget( column )
+		self.__applyBackgroundColor( viewport )
 		viewport.frame( column.bound() )
 		viewport.setCameraEditable( False )
 		self.__gadgetWidget.setViewportGadget( viewport )
+
+	@staticmethod
+	def __applyBackgroundColor( viewportGadget ) :
+
+		backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
+		if backgroundColor is not None :
+			viewportGadget.setBackgroundColor( backgroundColor )
 
 GafferUI.Editor.registerType( "Viewer", Viewer )
 
