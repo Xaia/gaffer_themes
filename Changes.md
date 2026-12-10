@@ -79,6 +79,7 @@ API
 - Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
 - Style : Added `ConnectionOptions` and a default-forwarding `renderConnection()` overload accepting connection width scale and dash options.
 - StandardStyle : Added `setConnectionWidth()`, `setAuxiliaryConnectionWidth()`, `setConnectionDashPattern()` and corresponding getters.
+- StandardStyle : Added `FocusRegionColor`, `DisabledBlendColor`, `BypassLineColor`, `BypassLineActiveColor`, `BypassLineDynamicColor`, `XAxisColor`, `YAxisColor` and `ZAxisColor` colour tokens.
 
 Breaking Changes
 ----------------
@@ -113,6 +114,7 @@ Breaking Changes
 - EditScopeAlgo : Removed `acquireSetEdits()` function.
 - RampPlug : Moved point plugs to a `points` child container. Old `.gfr` files are converted automatically on load.
 - SceneAlgo : Made `context` member of `History` objects const. The Python binding of the `context` property now returns a copy. Use `getContext( _copy = False )` if you need access to the stored context and are confident you're not modifying anything.
+- StandardStyle : Appended entries to the `Color` enum, changing the value of `LastColor` (ABI).
 
 Build
 -----
