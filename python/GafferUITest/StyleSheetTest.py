@@ -36,6 +36,8 @@
 
 import unittest
 
+from PySide6 import QtGui
+
 import GafferUI
 import GafferUITest
 
@@ -88,6 +90,90 @@ class StyleSheetTest( GafferUITest.TestCase ) :
 
 		self.assertEqual( GafferUI._StyleSheet._themeVariables["font"], "10px" )
 		self.assertEqual( GafferUI._StyleSheet._themeVariables["monospaceFontSize"], "11px" )
+
+	def testDefaultUnchanged( self ) :
+
+		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], ( 119, 156, 189 ) )
+		self.assertEqual( GafferUI._StyleSheet._themeVariables["roundedCornerRadius"], "6px" )
+		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColor" ), QtGui.QColor.fromRgb( 119, 156, 189 ) )
+		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColorTransparent" ), QtGui.QColor.fromRgb( 119, 156, 189, 100 ) )
+		self.assertIn( "rgb(119, 156, 189)", GafferUI._StyleSheet._styleSheet )
+
+	def testOverrideColors( self ) :
+
+		self.addCleanup( GafferUI._StyleSheet.reset )
+
+		colorsRef = GafferUI._StyleSheet._styleColors
+		substitutionsRef = GafferUI._StyleSheet.substitutions
+
+		GafferUI._StyleSheet.override( colors = { "brightColor" : ( 90, 162, 240 ) } )
+
+		# Must update module dicts in place so existing `from ._StyleSheet import _styleColors`
+		# references observe the override.
+		self.assertIs( GafferUI._StyleSheet._styleColors, colorsRef )
+		self.assertIs( GafferUI._StyleSheet.substitutions, substitutionsRef )
+		self.assertEqual( colorsRef["brightColor"], ( 90, 162, 240 ) )
+		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColor" ), QtGui.QColor.fromRgb( 90, 162, 240 ) )
+		self.assertIn( "rgb(90, 162, 240)", GafferUI._StyleSheet._styleSheet )
+		self.assertNotIn( "rgb(119, 156, 189)", GafferUI._StyleSheet._styleSheet )
+
+		window = GafferUI.Window()
+		self.assertIn( "rgb(90, 162, 240)", window._qtWidget().styleSheet() )
+
+	def testOverrideVariables( self ) :
+
+		self.addCleanup( GafferUI._StyleSheet.reset )
+
+		variablesRef = GafferUI._StyleSheet._themeVariables
+
+		GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : "8px" } )
+
+		self.assertIs( GafferUI._StyleSheet._themeVariables, variablesRef )
+		self.assertEqual( variablesRef["roundedCornerRadius"], "8px" )
+		self.assertIn( "border-radius: 8px;", GafferUI._StyleSheet._styleSheet )
+
+		window = GafferUI.Window()
+		self.assertIn( "border-radius: 8px;", window._qtWidget().styleSheet() )
+
+	def testReset( self ) :
+
+		defaultSheet = GafferUI._StyleSheet._styleSheet
+		defaultBright = GafferUI._StyleSheet._styleColors["brightColor"]
+		colorsRef = GafferUI._StyleSheet._styleColors
+		variablesRef = GafferUI._StyleSheet._themeVariables
+
+		GafferUI._StyleSheet.override(
+			colors = { "brightColor" : ( 10, 20, 30 ) },
+			variables = { "roundedCornerRadius" : "9px" },
+		)
+		self.assertNotEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+
+		GafferUI._StyleSheet.reset()
+
+		self.assertIs( GafferUI._StyleSheet._styleColors, colorsRef )
+		self.assertIs( GafferUI._StyleSheet._themeVariables, variablesRef )
+		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], defaultBright )
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+
+	def testInvalidOverrideDoesNotMutate( self ) :
+
+		defaultSheet = GafferUI._StyleSheet._styleSheet
+
+		with self.assertRaises( ValueError ) :
+			GafferUI._StyleSheet.override(
+				colors = {
+					"brightColor" : ( 90, 162, 240 ),
+					"foreground" : ( 1, 2 ),
+				}
+			)
+
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], ( 119, 156, 189 ) )
+
+		with self.assertRaises( ValueError ) :
+			GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : 8 } )
+
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
 
 if __name__ == "__main__" :
 	unittest.main()

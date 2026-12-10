@@ -6,6 +6,7 @@ Features
 
 - PromotePointInstances : Added a new node for promoting point instances to "hero" scene locations. This replaces a similar node previously provided as part of GafferUSD and which is now deprecated.
 - Arnold : Added ArnoldCamera node to make it easier to create non-standard Arnold cameras such as fisheye and spherical cameras.
+- Themes : Added `GafferUI.Themes` registry, the `ui.theme` preference and the `GAFFER_UI_THEME` environment variable, allowing the look of the UI to be customised by extensions. The default theme leaves the UI unchanged.
 
 Improvements
 ------------
@@ -57,6 +58,7 @@ Fixes
 - PlugLayout : Fixed failure to update custom widgets when `activator` or `visibilityActivator` metadata registrations changed.
 - Serialisation : Fixed `modulePath()` results when passing a type rather than an instance.
 - Style : Fixed Python binding of `setDefaultStyle()`, which previously called `getDefaultStyle()`.
+- StyleSheet : Fixed `styleColor()` for RGBA colour tokens.
 
 API
 ---
@@ -68,6 +70,7 @@ API
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
 - Style : Added Python bindings for `TextType.HeadingText`, `TextType.LastText`, `Axes.XY`, `Axes.XZ` and `Axes.YZ`.
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
+- StyleSheet : Added `override()` and `reset()` to customise colours and variables before windows are created.
 
 Breaking Changes
 ----------------

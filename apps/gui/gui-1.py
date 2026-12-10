@@ -84,6 +84,7 @@ class gui( Gaffer.Application ) :
 
 	def _run( self, args ) :
 
+		GafferUI.Themes.applyCurrent( self.root() )
 		GafferUI.ScriptWindow.connect( self.root() )
 
 		# Must start the event loop before adding scripts,
