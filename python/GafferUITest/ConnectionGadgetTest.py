@@ -121,3 +121,28 @@ class ConnectionGadgetTest( GafferUITest.TestCase ) :
 		c2 = GafferUI.ConnectionGadget.create( ng1.nodule( n1["sum"] ), ng2.nodule( n2["op2"] ) )
 		self.assertTrue( isinstance( c2, GafferUI.StandardConnectionGadget ) )
 		self.assertEqual( c2.getToolTip( IECore.LineSegment3f() ), "myToolTip" )
+
+	def testWidthAndStyleMetadata( self ) :
+
+		s = Gaffer.ScriptNode()
+		s["n1"] = GafferTest.AddNode()
+		s["n2"] = GafferTest.AddNode()
+		s["n2"]["op1"].setInput( s["n1"]["sum"] )
+
+		g = GafferUI.GraphGadget( s )
+		v = GafferUI.ViewportGadget( g )
+
+		cs = GafferTest.CapturingSlot( v.renderRequestSignal() )
+
+		Gaffer.Metadata.registerValue( s["n2"]["op1"], "connectionGadget:width", 1.8 )
+		self.assertEqual( len( cs ), 1 )
+
+		# Setting the same width again should not trigger a redundant redraw.
+		Gaffer.Metadata.registerValue( s["n2"]["op1"], "connectionGadget:width", 1.8 )
+		self.assertEqual( len( cs ), 1 )
+
+		Gaffer.Metadata.registerValue( s["n2"]["op1"], "connectionGadget:style", "dashed" )
+		self.assertEqual( len( cs ), 2 )
+
+		Gaffer.Metadata.registerValue( s["n2"]["op1"], "connectionGadget:style", "solid" )
+		self.assertEqual( len( cs ), 3 )

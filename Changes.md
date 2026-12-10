@@ -43,6 +43,7 @@ Improvements
 - StyleSheet : Moved hardcoded colours and font sizes into the themable token tables. Default appearance is unchanged.
 - GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
 - StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
+- GraphEditor : Added `connectionGadget:width` and `connectionGadget:style` (`"solid"` / `"dashed"`) plug metadata for customising connection thickness and dash style.
 
 Fixes
 -----
@@ -76,6 +77,8 @@ API
 - ViewportGadget : Added `setBackgroundColor()` and `getBackgroundColor()`.
 - StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
 - Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
+- Style : Added `ConnectionOptions` and a default-forwarding `renderConnection()` overload accepting connection width scale and dash options.
+- StandardStyle : Added `setConnectionWidth()`, `setAuxiliaryConnectionWidth()`, `setConnectionDashPattern()` and corresponding getters.
 
 Breaking Changes
 ----------------

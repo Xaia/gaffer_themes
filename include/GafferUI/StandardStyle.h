@@ -90,6 +90,7 @@ class GAFFERUI_API StandardStyle : public Style
 		void renderNodule( float radius, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
 		void renderNodule( float radius, NoduleShape shape, const Imath::V2f &axis, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
 		void renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const override;
+		void renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor, const ConnectionOptions &options ) const override;
 		Imath::V3f closestPointOnConnection( const Imath::V3f &p, const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const override;
 		void renderAuxiliaryConnection( const Imath::Box2f &srcNodeFrame, const Imath::Box2f &dstNodeFrame, State state ) const override;
 		void renderAuxiliaryConnection( const Imath::V2f &srcPosition, const Imath::V2f &srcTangent, const Imath::V2f &dstPosition, const Imath::V2f &dstTangent, State state ) const override;
@@ -144,6 +145,23 @@ class GAFFERUI_API StandardStyle : public Style
 		void setNodeRingOffset( float offset );
 		float getNodeRingOffset() const;
 
+		/// Controls the maximum and minimum connection line width in graph units.
+		/// Defaults to `( 1.5, 0.5 )`.
+		void setConnectionWidth( float maxWidth, float minWidth = 0.5f );
+		float getConnectionMaxWidth() const;
+		float getConnectionMinWidth() const;
+
+		/// Controls the auxiliary connection line width in graph units.
+		/// Defaults to `0.2`.
+		void setAuxiliaryConnectionWidth( float width );
+		float getAuxiliaryConnectionWidth() const;
+
+		/// Controls dash and gap lengths (in graph units) for dashed connections.
+		/// Defaults to `( 1.4, 1.0 )`.
+		void setConnectionDashPattern( float dashLength, float gapLength );
+		float getConnectionDashLength() const;
+		float getConnectionGapLength() const;
+
 	private :
 
 		void renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const;
@@ -166,6 +184,9 @@ class GAFFERUI_API StandardStyle : public Style
 		static int g_t0Parameter;
 		static int g_t1Parameter;
 		static int g_lineWidthParameter;
+		static int g_dashLengthParameter;
+		static int g_gapLengthParameter;
+		static int g_curveLengthParameter;
 
 		Imath::Color3f colorForState( Color c, State s, const Imath::Color3f *userColor = nullptr ) const;
 		std::array<Imath::Color3f, LastColor> m_colors;
@@ -178,6 +199,11 @@ class GAFFERUI_API StandardStyle : public Style
 		NodeHighlightMode m_nodeHighlightMode;
 		float m_nodeRingWidth;
 		float m_nodeRingOffset;
+		float m_connectionMaxWidth;
+		float m_connectionMinWidth;
+		float m_auxiliaryConnectionWidth;
+		float m_connectionDashLength;
+		float m_connectionGapLength;
 
 };
 
