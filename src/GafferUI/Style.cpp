@@ -56,6 +56,11 @@ Style::~Style()
 {
 }
 
+void Style::renderNodule( float radius, NoduleShape shape, const Imath::V2f &axis, State state, const Imath::Color3f *userColor ) const
+{
+	renderNodule( radius, state, userColor );
+}
+
 Style::UnarySignal &Style::changedSignal()
 {
 	return m_changedSignal;

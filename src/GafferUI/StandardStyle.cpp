@@ -760,6 +760,89 @@ void StandardStyle::renderNodule( float radius, State state, const Imath::Color3
 	glEnd();
 }
 
+void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::V2f &axis, State state, const Imath::Color3f *userColor ) const
+{
+	if( shape == NoduleShape::Circle )
+	{
+		renderNodule( radius, state, userColor );
+		return;
+	}
+
+	glUniform1i( g_isCurveParameter, 0 );
+	glUniform1i( g_borderParameter, 1 );
+	glUniform1i( g_edgeAntiAliasingParameter, 0 );
+	glUniform1i( g_textureTypeParameter, 0 );
+
+	glColor( colorForState( RaisedColor, state, userColor ) );
+
+	if( shape == NoduleShape::Capsule )
+	{
+		const float minorRatio = 0.55f;
+		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
+		const float hx = vertical ? radius * minorRatio : radius;
+		const float hy = vertical ? radius : radius * minorRatio;
+		const float rx = vertical ? 0.5f : 0.5f * minorRatio;
+		const float ry = vertical ? 0.5f * minorRatio : 0.5f;
+
+		glUniform2f( g_borderRadiusParameter, rx, ry );
+		glUniform1f( g_borderWidthParameter, 0.2f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+
+		glBegin( GL_QUADS );
+
+			glTexCoord2f( 0, 0 );
+			glVertex2f( -hx, -hy );
+			glTexCoord2f( 1, 0 );
+			glVertex2f( hx, -hy );
+			glTexCoord2f( 1, 1 );
+			glVertex2f( hx, hy );
+			glTexCoord2f( 0, 1 );
+			glVertex2f( -hx, hy );
+
+		glEnd();
+	}
+	else if( shape == NoduleShape::Diamond )
+	{
+		glUniform2f( g_borderRadiusParameter, 0.15f, 0.15f );
+		glUniform1f( g_borderWidthParameter, 0.2f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+
+		glBegin( GL_QUADS );
+
+			glTexCoord2f( 0, 0 );
+			glVertex2f( 0.0f, -radius );
+			glTexCoord2f( 1, 0 );
+			glVertex2f( radius, 0.0f );
+			glTexCoord2f( 1, 1 );
+			glVertex2f( 0.0f, radius );
+			glTexCoord2f( 0, 1 );
+			glVertex2f( -radius, 0.0f );
+
+		glEnd();
+	}
+	else if( shape == NoduleShape::Ring )
+	{
+		glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
+		glUniform1f( g_borderWidthParameter, 0.0f );
+		glUniform1f( g_ringWidthParameter, 0.42f );
+
+		glBegin( GL_QUADS );
+
+			glTexCoord2f( 0, 0 );
+			glVertex2f( -radius, -radius );
+			glTexCoord2f( 0, 1 );
+			glVertex2f( radius, -radius );
+			glTexCoord2f( 1, 1 );
+			glVertex2f( radius, radius );
+			glTexCoord2f( 1, 0 );
+			glVertex2f( -radius, radius );
+
+		glEnd();
+
+		glUniform1f( g_ringWidthParameter, 0.0f );
+	}
+}
+
 void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor ) const
 {
 	float connectionWidth = min( 1.5f, max( 0.5f, m_pixelSize * 3.0f ) );

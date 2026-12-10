@@ -38,6 +38,7 @@
 #pragma once
 
 #include "GafferUI/Nodule.h"
+#include "GafferUI/Style.h"
 
 #include "Gaffer/Plug.h"
 
@@ -96,12 +97,14 @@ class GAFFERUI_API StandardNodule : public Nodule
 		void plugMetadataChanged( const Gaffer::Plug *plug, IECore::InternedString key );
 
 		bool updateUserColor();
+		bool updateShape();
 
 		bool m_labelVisible;
 		bool m_draggingConnection;
 		Imath::V3f m_dragPosition;
 		Imath::V3f m_dragTangent;
 		std::optional<Imath::Color3f> m_userColor;
+		Style::NoduleShape m_shape;
 
 		static NoduleTypeDescription<StandardNodule> g_noduleTypeDescription;
 
