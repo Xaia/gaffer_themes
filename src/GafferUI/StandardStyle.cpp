@@ -79,27 +79,6 @@ namespace
 
 const float g_endPointSize = 2.0f;
 
-Imath::Color4f colorForAxes( Style::Axes axes )
-{
-	switch( axes )
-	{
-		case Style::X :
-			return Color4f( 0.73, 0.17, 0.17, 1.0f );
-		case Style::Y :
-			return Color4f( 0.2, 0.57, 0.2, 1.0f );
-		case Style::Z :
-			return Color4f( 0.2, 0.36, 0.74, 1.0f );
-		case Style::XY :
-			return ( colorForAxes( Style::X ) + colorForAxes( Style::Y ) ) * 0.5;
-		case Style::XZ :
-			return ( colorForAxes( Style::X ) + colorForAxes( Style::Z ) ) * 0.5;
-		case Style::YZ :
-			return ( colorForAxes( Style::Y ) + colorForAxes( Style::Z ) ) * 0.5;
-		default :
-			return Color4f( 0.8, 0.8, 0.8, 0.0f );
-	}
-}
-
 IECoreGL::GroupPtr line( const V3f &p0, const V3f &p1 )
 {
 	IntVectorDataPtr vertsPerCurve = new IntVectorData();
@@ -299,7 +278,6 @@ IECoreGL::GroupPtr translateHandle( Style::Axes axes, bool forSelection )
 	}
 
 	IECoreGL::GroupPtr group = new IECoreGL::Group;
-	group->getState()->add( new IECoreGL::Color( colorForAxes( axes ) ) );
 	group->getState()->add(
 		new IECoreGL::ShaderStateComponent( ShaderLoader::defaultShaderLoader(), TextureLoader::defaultTextureLoader(), "", "", IECoreGL::Shader::constantFragmentSource(), new CompoundObject )
 	);
@@ -372,7 +350,6 @@ IECoreGL::GroupPtr rotateHandle( Style::Axes axes, bool forSelection )
 	{
 		group->addChild( torus( forSelection ) );
 
-		group->getState()->add( new IECoreGL::Color( colorForAxes( axes ) ) );
 		group->getState()->add(
 			new IECoreGL::ShaderStateComponent( ShaderLoader::defaultShaderLoader(), TextureLoader::defaultTextureLoader(), "", "", IECoreGL::Shader::constantFragmentSource(), new CompoundObject )
 		);
@@ -443,7 +420,6 @@ IECoreGL::GroupPtr scaleHandle( Style::Axes axes, bool forSelection )
 		}
 		group->addChild( cubeGroup );
 
-		group->getState()->add( new IECoreGL::Color( colorForAxes( axes ) ) );
 		group->getState()->add(
 			new IECoreGL::ShaderStateComponent( ShaderLoader::defaultShaderLoader(), TextureLoader::defaultTextureLoader(), "", "", IECoreGL::Shader::constantFragmentSource(), new CompoundObject )
 		);
@@ -522,6 +498,12 @@ IE_CORE_DEFINERUNTIMETYPED( StandardStyle );
 StandardStyle::StandardStyle()
 	:	m_highlightState( new IECoreGL::State( /* complete = */ false ) )
 {
+	m_colors.fill( Color3f( -1.0f ) );
+	for( auto &state : m_axesStates )
+	{
+		state = new IECoreGL::State( /* complete = */ false );
+	}
+
 	setFont( LabelText, FontLoader::defaultFontLoader()->load( "VeraBd.ttf" ) );
 	setFontScale( LabelText, 1.0f );
 
@@ -539,6 +521,14 @@ StandardStyle::StandardStyle()
 	setColor( ConnectionColor, Color3f( 0.6, 0.6, 0.6 ) );
 	setColor( AuxiliaryConnectionColor, Color3f( 0.3, 0.45, 0.3 ) );
 	setColor( AnimationCurveColor, Color3f( 1.0, 1.0, 1.0 ) );
+	setColor( FocusRegionColor, Color3f( 0.878f ) );
+	setColor( DisabledBlendColor, Color3f( 0.26f ) );
+	setColor( BypassLineColor, Color3f( 0.2f ) );
+	setColor( BypassLineActiveColor, Color3f( 0.1f ) );
+	setColor( BypassLineDynamicColor, Color3f( 240 / 255.0f, 220 / 255.0f, 40 / 255.0f ) );
+	setColor( XAxisColor, Color3f( 0.73f, 0.17f, 0.17f ) );
+	setColor( YAxisColor, Color3f( 0.2f, 0.57f, 0.2f ) );
+	setColor( ZAxisColor, Color3f( 0.2f, 0.36f, 0.74f ) );
 }
 
 StandardStyle::~StandardStyle()
@@ -709,7 +699,7 @@ void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderW
 
 void StandardStyle::renderNodeFocusRegion( const Imath::Box2f &contents, float borderWidth, State state ) const
 {
-	renderFrameInternal( contents, borderWidth, 0.0f, Color3f( 0.878f ) );
+	renderFrameInternal( contents, borderWidth, 0.0f, m_colors[FocusRegionColor] );
 }
 
 void StandardStyle::renderNodule( float radius, State state, const Imath::Color3f *userColor ) const
@@ -1076,6 +1066,7 @@ void StandardStyle::renderTranslateHandle( Axes axes, State state ) const
 {
 	IECoreGL::State::bindBaseState();
 	IECoreGL::State *glState = const_cast<IECoreGL::State *>( IECoreGL::State::defaultState() );
+	IECoreGL::State::ScopedBinding axesColor( *m_axesStates[axes], *glState );
 	IECoreGL::State::ScopedBinding highlight( *m_highlightState, *glState, state == HighlightedState );
 	IECoreGL::State::ScopedBinding disabled( *disabledState(), *glState, state == DisabledState );
 	const bool forSelection = IECoreGL::Selector::currentSelector() != nullptr;
@@ -1086,6 +1077,7 @@ void StandardStyle::renderRotateHandle( Axes axes, State state, const Imath::V3f
 {
 	IECoreGL::State::bindBaseState();
 	IECoreGL::State *glState = const_cast<IECoreGL::State *>( IECoreGL::State::defaultState() );
+	IECoreGL::State::ScopedBinding axesColor( *m_axesStates[axes], *glState );
 	IECoreGL::State::ScopedBinding highlight( *m_highlightState, *glState, state == HighlightedState );
 	IECoreGL::State::ScopedBinding disabled( *disabledState(), *glState, state == DisabledState );
 
@@ -1112,6 +1104,7 @@ void StandardStyle::renderScaleHandle( Axes axes, State state ) const
 {
 	IECoreGL::State::bindBaseState();
 	IECoreGL::State *glState = const_cast<IECoreGL::State *>( IECoreGL::State::defaultState() );
+	IECoreGL::State::ScopedBinding axesColor( *m_axesStates[axes], *glState );
 	IECoreGL::State::ScopedBinding highlight( *m_highlightState, *glState, state == HighlightedState );
 	IECoreGL::State::ScopedBinding disabled( *disabledState(), *glState, state == DisabledState );
 	const bool forSelection = IECoreGL::Selector::currentSelector() != nullptr;
@@ -1192,6 +1185,10 @@ void StandardStyle::setColor( Color c, Imath::Color3f v )
 	if( c == HighlightColor )
 	{
 		m_highlightState->add( new IECoreGL::Color( Color4f( v[0], v[1], v[2], 1.0f ) ), /* override = */ true );
+	}
+	else if( c == XAxisColor || c == YAxisColor || c == ZAxisColor )
+	{
+		updateAxesStates();
 	}
 
 	changedSignal()( this );
@@ -1337,22 +1334,42 @@ Imath::Color3f StandardStyle::colorForState( Color c, State s, const Imath::Colo
 	}
 	else if( s == Style::DisabledState )
 	{
+		const Color3f &blendColor = m_colors[DisabledBlendColor];
 		if( c == ConnectionColor )
 		{
-			result = lerp( result, Color3f( 0.26 ), 0.5 ); // Desaturate 50%
-			result *= 0.31 / luminance( result ); // Fix luminance to a bit brighter than background
+			result = lerp( result, blendColor, 0.5 ); // Desaturate 50%
+			result *= ( luminance( blendColor ) + 0.05f ) / max( luminance( result ), 1e-4f ); // Fix luminance to a bit brighter than background
 		}
 		else if( c == ForegroundColor )
 		{
-			result = lerp( result, Color3f( 0.26 ), 0.5 );
+			result = lerp( result, blendColor, 0.5 );
 		}
 		else
 		{
-			result = lerp( result, Color3f( 0.26 ), 0.75 );
+			result = lerp( result, blendColor, 0.75 );
 		}
 	}
 
 	return result;
+}
+
+void StandardStyle::updateAxesStates()
+{
+	auto setAxisState = [this]( Axes axes, const Color4f &c ) {
+		m_axesStates[axes]->add( new IECoreGL::Color( c ), /* override = */ false );
+	};
+
+	const Color3f &x = m_colors[XAxisColor];
+	const Color3f &y = m_colors[YAxisColor];
+	const Color3f &z = m_colors[ZAxisColor];
+
+	setAxisState( Style::X, Color4f( x.x, x.y, x.z, 1.0f ) );
+	setAxisState( Style::Y, Color4f( y.x, y.y, y.z, 1.0f ) );
+	setAxisState( Style::Z, Color4f( z.x, z.y, z.z, 1.0f ) );
+	setAxisState( Style::XY, Color4f( ( x.x + y.x ) * 0.5f, ( x.y + y.y ) * 0.5f, ( x.z + y.z ) * 0.5f, 1.0f ) );
+	setAxisState( Style::XZ, Color4f( ( x.x + z.x ) * 0.5f, ( x.y + z.y ) * 0.5f, ( x.z + z.z ) * 0.5f, 1.0f ) );
+	setAxisState( Style::YZ, Color4f( ( y.x + z.x ) * 0.5f, ( y.y + z.y ) * 0.5f, ( y.z + z.z ) * 0.5f, 1.0f ) );
+	setAxisState( Style::XYZ, Color4f( 0.8f, 0.8f, 0.8f, 0.0f ) );
 }
 
 //////////////////////////////////////////////////////////////////////////

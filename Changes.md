@@ -64,6 +64,7 @@ API
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
 - Metadata : `compatibility:childAlias` metadata can now refer to descendants, to account for children moving to a container within the original parent.
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
+- StandardStyle : Added `FocusRegionColor`, `DisabledBlendColor`, `BypassLineColor`, `BypassLineActiveColor`, `BypassLineDynamicColor`, `XAxisColor`, `YAxisColor` and `ZAxisColor` colour tokens.
 
 Breaking Changes
 ----------------
@@ -98,6 +99,7 @@ Breaking Changes
 - EditScopeAlgo : Removed `acquireSetEdits()` function.
 - RampPlug : Moved point plugs to a `points` child container. Old `.gfr` files are converted automatically on load.
 - SceneAlgo : Made `context` member of `History` objects const. The Python binding of the `context` property now returns a copy. Use `getContext( _copy = False )` if you need access to the stored context and are confident you're not modifying anything.
+- StandardStyle : Appended entries to the `Color` enum, changing the value of `LastColor` (ABI).
 
 Build
 -----
