@@ -44,6 +44,10 @@
 
 #include "IECoreScene/Camera.h"
 
+IECORE_PUSH_DEFAULT_VISIBILITY
+#include "Imath/ImathColor.h"
+IECORE_POP_DEFAULT_VISIBILITY
+
 #include <array>
 #include <chrono>
 
@@ -283,6 +287,11 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		void setPostProcessShader( Layer layer, const IECoreGL::Shader::ConstSetupPtr &postProcessShader );
 		IECoreGL::Shader::ConstSetupPtr getPostProcessShader( Layer layer ) const;
 
+		/// Sets the clear colour used when rendering the viewport background.
+		/// Defaults to `( 0.26, 0.26, 0.26 )`.
+		void setBackgroundColor( const Imath::Color3f &color );
+		const Imath::Color3f &getBackgroundColor() const;
+
 		/// Selection
 		/// =========
 		///
@@ -448,6 +457,8 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		mutable GLuint m_depthBuffer;
 		mutable GLuint m_downsampledFramebuffer;
 		mutable GLuint m_downsampledFramebufferTexture;
+
+		Imath::Color3f m_backgroundColor;
 
 		struct PostProcessShader
 		{

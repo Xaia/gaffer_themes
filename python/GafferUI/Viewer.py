@@ -80,6 +80,9 @@ class Viewer( GafferUI.NodeSetEditor ) :
 	def __init__( self, scriptNode, **kw ) :
 
 		self.__gadgetWidget = GafferUI.GadgetWidget()
+		backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
+		if backgroundColor is not None :
+			self.__gadgetWidget.getViewportGadget().setBackgroundColor( backgroundColor )
 
 		GafferUI.NodeSetEditor.__init__( self, self.__gadgetWidget, scriptNode, nodeSet = scriptNode.focusSet(), **kw )
 
@@ -206,6 +209,9 @@ class Viewer( GafferUI.NodeSetEditor ) :
 						self.__currentView = GafferUI.View.create( plug )
 						if self.__currentView is not None:
 							Gaffer.NodeAlgo.applyUserDefaults( self.__currentView )
+							backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
+							if backgroundColor is not None :
+								self.__currentView.viewportGadget().setBackgroundColor( backgroundColor )
 							self.__connectGlobalEditTarget( self.__currentView )
 							self.__views.append( self.__currentView )
 					# if we succeeded in getting a suitable view, then

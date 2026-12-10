@@ -41,6 +41,7 @@ Improvements
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
 - StyleSheet : Moved hardcoded colours and font sizes into the themable token tables. Default appearance is unchanged.
+- GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
 
 Fixes
 -----
@@ -71,6 +72,7 @@ API
 - Style : Added Python bindings for `TextType.HeadingText`, `TextType.LastText`, `Axes.XY`, `Axes.XZ` and `Axes.YZ`.
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
 - StyleSheet : Added `override()` and `reset()` to customise colours and variables before windows are created.
+- ViewportGadget : Added `setBackgroundColor()` and `getBackgroundColor()`.
 
 Breaking Changes
 ----------------
