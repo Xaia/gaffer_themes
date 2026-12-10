@@ -165,28 +165,22 @@ _themeVariables = {
 	"monospaceFontFamily" : '"Menlo", "SFMono-Regular", "Consolas", "Liberation Mono", monospace'
 }
 
+_defaultStyleColors = dict( _styleColors )
+_defaultThemeVariables = dict( _themeVariables )
+
 substitutions = {}
-
-for k, v in _styleColors.items() :
-	if len( v ) == 3 :
-		substitutions[k] = "rgb({0}, {1}, {2})".format( *v )
-	elif len( v ) == 4 :
-		substitutions[k] = "rgba({0}, {1}, {2}, {3})".format( *v )
-
-substitutions.update( _themeVariables )
+_styleSheet = ""
 
 def styleColor( key ) :
 	color = _styleColors.get( key, (0, 0, 0,) )
 
-	if len( color ) == 3 :
+	if len( color ) in ( 3, 4 ) :
 		return QtGui.QColor.fromRgb( *color )
-	elif len( color ) == 4 :
-		return QtGui.QColor.fromRgba( *color )
 
 	return QtGui.QColor()
 
 ## \todo Unify with GafferUI.Style for colours at least.
-_styleSheet = string.Template(
+_styleSheetTemplate = string.Template(
 
 	# General Rules:
 	#
@@ -1831,4 +1825,53 @@ _styleSheet = string.Template(
 
 	"""
 
-).substitute( substitutions )
+)
+
+def _buildStyleSheet() :
+
+	global _styleSheet
+
+	substitutions.clear()
+	for k, v in _styleColors.items() :
+		if len( v ) == 3 :
+			substitutions[k] = "rgb({0}, {1}, {2})".format( *v )
+		elif len( v ) == 4 :
+			substitutions[k] = "rgba({0}, {1}, {2}, {3})".format( *v )
+
+	substitutions.update( _themeVariables )
+	_styleSheet = _styleSheetTemplate.substitute( substitutions )
+
+def override( colors = None, variables = None ) :
+
+	validatedColors = {}
+	if colors is not None :
+		for k, v in colors.items() :
+			t = tuple( v )
+			if len( t ) not in ( 3, 4 ) :
+				raise ValueError( "Color \"{}\" must be a 3- or 4-tuple of RGB/RGBA values".format( k ) )
+			validatedColors[k] = t
+
+	validatedVariables = {}
+	if variables is not None :
+		for k, v in variables.items() :
+			if not isinstance( v, str ) :
+				raise ValueError( "Variable \"{}\" must be a string".format( k ) )
+			validatedVariables[k] = v
+
+	if validatedColors :
+		_styleColors.update( validatedColors )
+	if validatedVariables :
+		_themeVariables.update( validatedVariables )
+
+	if validatedColors or validatedVariables :
+		_buildStyleSheet()
+
+def reset() :
+
+	_styleColors.clear()
+	_styleColors.update( _defaultStyleColors )
+	_themeVariables.clear()
+	_themeVariables.update( _defaultThemeVariables )
+	_buildStyleSheet()
+
+_buildStyleSheet()
