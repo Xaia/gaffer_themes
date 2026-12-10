@@ -39,6 +39,7 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
+- StyleSheet : Moved hardcoded colours and font sizes into the themable token tables. Default appearance is unchanged.
 
 Fixes
 -----
