@@ -39,6 +39,7 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
+- GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
 
 Fixes
 -----
@@ -64,6 +65,7 @@ API
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
 - Metadata : `compatibility:childAlias` metadata can now refer to descendants, to account for children moving to a container within the original parent.
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
+- ViewportGadget : Added `setBackgroundColor()` and `getBackgroundColor()`.
 
 Breaking Changes
 ----------------

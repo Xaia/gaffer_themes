@@ -107,6 +107,9 @@ class GraphEditor( GafferUI.Editor ) :
 		viewportGadget = GafferUI.ViewportGadget()
 		viewportGadget.setPreciseMotionAllowed( False )
 		viewportGadget.setMaxPlanarZoom( imath.V2f( 25 ) )
+		backgroundColor = Gaffer.Metadata.value( "graphEditor", "backgroundColor" )
+		if backgroundColor is not None :
+			viewportGadget.setBackgroundColor( backgroundColor )
 
 		self.__gadgetWidget = GafferUI.GadgetWidget( gadget = viewportGadget )
 
