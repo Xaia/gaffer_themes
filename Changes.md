@@ -44,6 +44,7 @@ Improvements
 - GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
 - StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
 - GraphEditor : Added `connectionGadget:width` and `connectionGadget:style` (`"solid"` / `"dashed"`) plug metadata for customising connection thickness and dash style.
+- CropWindowTool, LightTool : Added optional metadata (`"cropWindowTool"` `borderColor`/`maskColor` and `"lightTool"` `color`/`arcColor`/`disabledColor`) for customising tool overlay colours.
 
 Fixes
 -----
