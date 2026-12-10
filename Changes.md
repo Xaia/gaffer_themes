@@ -55,6 +55,7 @@ Fixes
 - LightTool : Fixed messaging for parameters which were not editable, for example because they originated in a SceneReader.
 - PlugLayout : Fixed failure to update custom widgets when `activator` or `visibilityActivator` metadata registrations changed.
 - Serialisation : Fixed `modulePath()` results when passing a type rather than an instance.
+- StyleSheet : Fixed `styleColor()` for RGBA colour tokens.
 
 API
 ---
@@ -64,6 +65,7 @@ API
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
 - Metadata : `compatibility:childAlias` metadata can now refer to descendants, to account for children moving to a container within the original parent.
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
+- StyleSheet : Added `override()` and `reset()` to customise colours and variables before windows are created.
 
 Breaking Changes
 ----------------

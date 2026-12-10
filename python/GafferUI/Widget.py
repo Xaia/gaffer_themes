@@ -44,7 +44,7 @@ import IECore
 
 import Gaffer
 import GafferUI
-from ._StyleSheet import _styleSheet
+from . import _StyleSheet
 
 from PySide6 import QtCore
 from PySide6 import QtGui
@@ -913,7 +913,7 @@ class Widget( Gaffer.Signals.Trackable, metaclass = _WidgetMetaclass ) :
 
 	def _setStyleSheet( self ):
 
-		self.__qtWidget.setStyleSheet( _styleSheet )
+		self.__qtWidget.setStyleSheet( _StyleSheet._styleSheet )
 
 	@classmethod
 	def __styleClassName( cls ) :
