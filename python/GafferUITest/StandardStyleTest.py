@@ -135,3 +135,22 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 		s.setNodeRingOffset( -1.0 )
 		self.assertAlmostEqual( s.getNodeRingOffset(), 0.0 )
 		self.assertEqual( len( cs ), 4 )
+
+	def testNodeFocusModeAndBackdropCornerRadius( self ) :
+
+		s = GafferUI.StandardStyle()
+		self.assertEqual( s.getNodeFocusMode(), GafferUI.StandardStyle.NodeFocusMode.Region )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 0.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+		s.setNodeFocusMode( GafferUI.StandardStyle.NodeFocusMode.Badge )
+		self.assertEqual( s.getNodeFocusMode(), GafferUI.StandardStyle.NodeFocusMode.Badge )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setBackdropCornerRadius( 1.0 )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 1.0 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setBackdropCornerRadius( -2.0 )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 0.0 )
+		self.assertEqual( len( cs ), 3 )

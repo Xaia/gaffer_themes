@@ -150,11 +150,20 @@ void GafferUIModule::bindStyle()
 			.def( "getNodeRingWidth", &StandardStyle::getNodeRingWidth )
 			.def( "setNodeRingOffset", &StandardStyle::setNodeRingOffset )
 			.def( "getNodeRingOffset", &StandardStyle::getNodeRingOffset )
+			.def( "setNodeFocusMode", &StandardStyle::setNodeFocusMode )
+			.def( "getNodeFocusMode", &StandardStyle::getNodeFocusMode )
+			.def( "setBackdropCornerRadius", &StandardStyle::setBackdropCornerRadius )
+			.def( "getBackdropCornerRadius", &StandardStyle::getBackdropCornerRadius )
 		;
 
 		enum_<StandardStyle::NodeHighlightMode>( "NodeHighlightMode" )
 			.value( "Fill", StandardStyle::NodeHighlightMode::Fill )
 			.value( "Ring", StandardStyle::NodeHighlightMode::Ring )
+		;
+
+		enum_<StandardStyle::NodeFocusMode>( "NodeFocusMode" )
+			.value( "Region", StandardStyle::NodeFocusMode::Region )
+			.value( "Badge", StandardStyle::NodeFocusMode::Badge )
 		;
 
 		enum_<StandardStyle::Color>( "Color" )
