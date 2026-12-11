@@ -10,6 +10,7 @@ Features
 Improvements
 ------------
 
+- StandardNodeGadget : Added `nodeGadget:typeLabelVisible` metadata to optionally display a muted node type subtitle below renamed nodes.
 - USD :
   - UsdGeomPointInstancers now always render as optimised native PointInstancer objects. The legacy adaptor which rendered them via an Instancer node has been removed, along with the Viewer's "Expand USD Instancers" menu item.
   - Fixed loading when a primvars:* attribute conflicts with a primitive variable loaded from a schema attribute, for instance `PointBased.points`. The schema attribute now takes precedence and a warning is emitted.

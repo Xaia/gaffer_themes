@@ -58,6 +58,7 @@
 #include "Gaffer/PlugAlgo.h"
 #include "Gaffer/ScriptNode.h"
 #include "Gaffer/StandardSet.h"
+#include "Gaffer/StringPlug.h"
 #include "Gaffer/TypedObjectPlug.h"
 
 #include "IECoreGL/Texture.h"
@@ -570,6 +571,7 @@ static IECore::InternedString g_shapeKey( "nodeGadget:shape" );
 static IECore::InternedString g_focusGadgetVisibleKey( "nodeGadget:focusGadgetVisible" );
 static IECore::InternedString g_inputNoduleLabelsVisibleKey( "nodeGadget:inputNoduleLabelsVisible" );
 static IECore::InternedString g_outputNoduleLabelsVisibleKey( "nodeGadget:outputNoduleLabelsVisible" );
+static IECore::InternedString g_typeLabelVisibleKey( "nodeGadget:typeLabelVisible" );
 static IECore::InternedString g_iconKey( "icon" );
 static IECore::InternedString g_iconScaleKey( "iconScale" );
 static IECore::InternedString g_errorGadgetName( "__error" );
@@ -592,6 +594,7 @@ StandardNodeGadget::StandardNodeGadget( Gaffer::NodePtr node, bool auxiliary  )
 		m_userColor( 0 ),
 		m_oval( false ),
 		m_auxiliary( auxiliary ),
+		m_hasDefaultContents( true ),
 		m_focusGadget( new FocusGadget( this ) )
 {
 
@@ -692,13 +695,14 @@ StandardNodeGadget::StandardNodeGadget( Gaffer::NodePtr node, bool auxiliary  )
 		addChild( column );
 	}
 
-	setContents( new NameGadget( node ) );
+	updateDefaultContents();
 
 	// connect to the signals we need in order to operate
 	////////////////////////////////////////////////////////
 
 	node->errorSignal().connect( boost::bind( &StandardNodeGadget::error, this, ::_1, ::_2, ::_3 ) );
 	node->plugDirtiedSignal().connect( boost::bind( &StandardNodeGadget::plugDirtied, this, ::_1 ) );
+	node->nameChangedSignal().connect( boost::bind( &StandardNodeGadget::updateDefaultContents, this ) );
 
 	dragEnterSignal().connect( boost::bind( &StandardNodeGadget::dragEnter, this, ::_1, ::_2 ) );
 	dragMoveSignal().connect( boost::bind( &StandardNodeGadget::dragMove, this, ::_1, ::_2 ) );
@@ -874,10 +878,82 @@ void StandardNodeGadget::updateFromContextTracker( const ContextTracker *context
 
 void StandardNodeGadget::updateTextDimming()
 {
+	const bool dimmed = !( m_active || getHighlighted() );
 	if( auto text = IECore::runTimeCast<TextGadget>( getContents() ) )
 	{
-		text->setDimmed( !( m_active || getHighlighted() ) );
+		text->setDimmed( dimmed );
 	}
+	else if( auto container = IECore::runTimeCast<LinearContainer>( getContents() ) )
+	{
+		if( auto nameText = container->getChild<TextGadget>( 0 ) )
+		{
+			nameText->setDimmed( dimmed );
+		}
+	}
+}
+
+void StandardNodeGadget::updateDefaultContents()
+{
+	if( !m_hasDefaultContents )
+	{
+		return;
+	}
+
+	bool showTypeLabel = false;
+	if( IECore::ConstBoolDataPtr d = Metadata::value<IECore::BoolData>( node(), g_typeLabelVisibleKey ) )
+	{
+		showTypeLabel = d->readable();
+	}
+
+	std::string typeLabel;
+	if( showTypeLabel )
+	{
+		typeLabel = node()->typeName();
+		const size_t colonPos = typeLabel.rfind( ':' );
+		if( colonPos != std::string::npos )
+		{
+			typeLabel = typeLabel.substr( colonPos + 1 );
+		}
+
+		if( typeLabel.find( "Shader" ) != std::string::npos || typeLabel.find( "Light" ) != std::string::npos )
+		{
+			if( const auto *namePlug = node()->getChild<StringPlug>( "name" ) )
+			{
+				if( !namePlug->getInput() )
+				{
+					const std::string shaderName = namePlug->getValue();
+					if( !shaderName.empty() )
+					{
+						const size_t sepPos = shaderName.find_last_of( "/:" );
+						typeLabel = sepPos != std::string::npos ? shaderName.substr( sepPos + 1 ) : shaderName;
+					}
+				}
+			}
+		}
+	}
+
+	if( showTypeLabel && !typeLabel.empty() && typeLabel != node()->getName().string() )
+	{
+		LinearContainerPtr column = new LinearContainer(
+			"defaultContents",
+			LinearContainer::Y,
+			LinearContainer::Min,
+			0.18f,
+			LinearContainer::Decreasing
+		);
+		column->addChild( new NameGadget( node() ) );
+		TextGadgetPtr subtitle = new TextGadget( typeLabel );
+		subtitle->setTransform( M44f().scale( V3f( 0.68f ) ) );
+		subtitle->setDimmed( true );
+		column->addChild( subtitle );
+		contentsContainer()->setChild( column );
+	}
+	else
+	{
+		contentsContainer()->setChild( new NameGadget( node() ) );
+	}
+
+	updateTextDimming();
 }
 
 unsigned StandardNodeGadget::layerMask() const
@@ -1042,6 +1118,7 @@ const IndividualContainer *StandardNodeGadget::contentsContainer() const
 
 void StandardNodeGadget::setContents( GadgetPtr contents )
 {
+	m_hasDefaultContents = false;
 	contentsContainer()->setChild( contents );
 }
 
@@ -1317,6 +1394,10 @@ void StandardNodeGadget::nodeMetadataChanged( IECore::InternedString key )
 	else if( key == g_inputNoduleLabelsVisibleKey || key == g_outputNoduleLabelsVisibleKey )
 	{
 		applyNoduleLabelVisibilityMetadata();
+	}
+	else if( key == g_typeLabelVisibleKey )
+	{
+		updateDefaultContents();
 	}
 }
 

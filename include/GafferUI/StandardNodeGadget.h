@@ -164,6 +164,7 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		void updateIcon();
 		bool updateShape();
 		void updateFocusGadgetVisibility();
+		void updateDefaultContents();
 		void updateTextDimming();
 
 		friend class StandardNodule;
@@ -188,6 +189,7 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		std::optional<Imath::Color3f> m_userColor;
 		bool m_oval;
 		bool m_auxiliary;
+		bool m_hasDefaultContents;
 
 		GadgetPtr m_focusGadget;
 
