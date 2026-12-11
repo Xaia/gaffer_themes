@@ -108,11 +108,15 @@ _styleColors = {
 
 	"brightColor" : (119, 156, 189),
 	"brightColorTransparent" : (119, 156, 189, 100),
+	"brightColorForeground" : (255, 255, 255),
 
 	# $foreground is the standard Text/marker color.
 
 	"foreground" : (224, 224, 224),
 	"foregroundFaded" : (163, 163, 163),
+	"foregroundHighlighted" : (176, 216, 251),
+
+	"borderColor" : (85, 85, 85),
 
 	"errorColor" : (255, 85, 85),
 	"animatedColor" : (128, 152, 94),
@@ -154,6 +158,42 @@ _styleColors = {
 	"inspectorSourceEditScope" : ( 48, 100, 153, 60 ),
 	"inspectorSourceDownstream" : ( 239, 198, 24, 104 ),
 
+	# Diff Frame Variants
+
+	"diffA" : ( 181, 30, 0, 80 ),
+	"diffB" : ( 34, 159, 0, 80 ),
+	"diffAB" : ( 170, 170, 170, 60 ),
+	"diffOther" : ( 70, 184, 255, 25 ),
+
+	# Viewport Overlays
+
+	"overlayBackground" : ( 42, 42, 42, 240 ),
+	"overlayBorderColor" : ( 30, 30, 30, 240 ),
+
+	# Menu Bar and EditScope Buttons
+
+	"menuBarButtonBorder" : ( 70, 70, 70 ),
+	"menuBarButtonHighlight" : ( 108, 108, 108 ),
+	"menuBarButtonBackground" : ( 91, 91, 91 ),
+	"menuBarButtonLowlight" : ( 81, 81, 81 ),
+
+	"editScopeButtonBorder" : ( 46, 75, 107 ),
+	"editScopeButtonBorderHighlight" : ( 75, 113, 155 ),
+	"editScopeButtonHighlight" : ( 69, 113, 161 ),
+	"editScopeButtonBackground" : ( 48, 99, 153 ),
+	"editScopeButtonLowlight" : ( 54, 88, 125 ),
+
+	# Sliders and Timeline
+
+	"sliderTickColor" : ( 0, 0, 0 ),
+	"sliderTrackColor" : ( 0, 0, 0, 0 ),
+	"sliderFillColor" : ( 0, 0, 0, 0 ),
+	"sliderHandleColor" : ( 128, 128, 128 ),
+	"sliderHandleHighlightColor" : ( 119, 156, 255 ),
+	"sliderHandleBorderColor" : ( 0, 0, 0 ),
+	"timelinePlayheadColor" : ( 240, 220, 40 ),
+	"timelineHoverPlayheadColor" : ( 120, 120, 120 ),
+
 }
 
 _themeVariables = {
@@ -161,14 +201,17 @@ _themeVariables = {
 	"widgetCornerRadius" : "4px",
 	"controlCornerRadius" : "2px",
 	"toolOverlayInset" : "44px",
+	"font" : "10px",
 	## \todo Use a font that we bundle with Gaffer, so that it's the same on all platforms.
-	"monospaceFontFamily" : '"Menlo", "SFMono-Regular", "Consolas", "Liberation Mono", monospace'
+	"monospaceFontFamily" : '"Menlo", "SFMono-Regular", "Consolas", "Liberation Mono", monospace',
+	"monospaceFontSize" : "11px"
 }
 
 _defaultStyleColors = dict( _styleColors )
 _defaultThemeVariables = dict( _themeVariables )
 
 substitutions = {}
+_extraStyleSheet = ""
 _styleSheet = ""
 
 def styleColor( key ) :
@@ -224,10 +267,10 @@ _styleSheetTemplate = string.Template(
 	"""
 	*[gafferClasses~="GafferUI.Window"] {
 		color: $foreground;
-		font: 10px;
+		font: $font;
 		etch-disabled-text: 0;
 		background-color: $backgroundDarker;
-		border: 1px solid #555555;
+		border: 1px solid $borderColor;
 	}
 
 	QWidget {
@@ -237,14 +280,14 @@ _styleSheetTemplate = string.Template(
 	QLabel, QCheckBox, QPushButton, QComboBox, QMenu, QMenuBar,
 	QTabBar, QLineEdit, QAbstractItemView, QPlainTextEdit, QDateTimeEdit {
 		color: $foreground;
-		font: 10px;
+		font: $font;
 		etch-disabled-text: 0;
 		selection-background-color: $brightColor;
 		outline: none;
 	}
 
 	QLabel[gafferHighlighted="true"] {
-		color: #b0d8fb;
+		color: $foregroundHighlighted;
 	}
 
 	QLabel#gafferPlugLabel[gafferShowValueChangedIndicator="true"] {
@@ -410,7 +453,7 @@ _styleSheetTemplate = string.Template(
 
 	QPlainTextEdit[gafferRole="Code"] {
 		font-family: $monospaceFontFamily;
-		font-size: 11px;
+		font-size: $monospaceFontSize;
 		background-color: $backgroundDark;
 	}
 
@@ -525,7 +568,7 @@ _styleSheetTemplate = string.Template(
 	}
 
 	QPushButton[gafferWithFrame="true"]:pressed {
-		color: white;
+		color: $brightColorForeground;
 		background-color:	$brightColor;
 	}
 
@@ -836,7 +879,7 @@ _styleSheetTemplate = string.Template(
 	QSplitterHandle:hover {}
 
 	QMenu::item:selected, QMenuBar::item:selected, QSplitter::handle:hover {
-		color: white;
+		color: $brightColorForeground;
 		background-color: $brightColor;
 	}
 
@@ -1507,19 +1550,19 @@ _styleSheetTemplate = string.Template(
 	 */
 
 	*[gafferDiff="A"] {
-		background: solid rgba( 181, 30, 0, 80 );
+		background: solid $diffA;
 	}
 
 	*[gafferDiff="B"] {
-		background: solid rgba( 34, 159, 0, 80 );
+		background: solid $diffB;
 	}
 
 	*[gafferDiff="AB"] {
-		background: solid rgba( 170, 170, 170, 60 );
+		background: solid $diffAB;
 	}
 
 	*[gafferDiff="Other"] {
-		background: solid rgba( 70, 184, 255, 25 );
+		background: solid $diffOther;
 	}
 
 	*[gafferAlternate="true"] {
@@ -1548,8 +1591,8 @@ _styleSheetTemplate = string.Template(
 	*[gafferClass="GafferSceneUI.PaintToolUI._StatusWidget"],
 	*[gafferClass="GafferSceneUI._SceneViewInspector"] > QFrame
 	{
-		background: rgba( 42, 42, 42, 240 );
-		border-color: rgba( 30, 30, 30, 240 );
+		background: $overlayBackground;
+		border-color: $overlayBorderColor;
 		border-radius: 2px;
 		padding: 2px;
 	}
@@ -1561,10 +1604,10 @@ _styleSheetTemplate = string.Template(
 
 	#gafferMenuBarWidgetContainer QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"]
 	{
-		border: 1px solid rgb( 70, 70, 70 );
-		border-top-color: rgb( 108, 108, 108 );
-		border-left-color: rgb( 108, 108, 108 );
-		background-color : qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 rgb( 108, 108, 108 ), stop: 0.1 rgb( 91, 91, 91 ), stop: 0.90 rgb( 81, 81, 81 ));
+		border: 1px solid $menuBarButtonBorder;
+		border-top-color: $menuBarButtonHighlight;
+		border-left-color: $menuBarButtonHighlight;
+		background-color : qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 $menuBarButtonHighlight, stop: 0.1 $menuBarButtonBackground, stop: 0.90 $menuBarButtonLowlight);
 		margin-top: 2px;
 		margin-bottom: 2px;
 		min-height: 14px;
@@ -1573,10 +1616,10 @@ _styleSheetTemplate = string.Template(
 	*[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"],
 	#gafferMenuBarWidgetContainer *[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"]
 	{
-		border: 1px solid rgb( 46, 75, 107 );
-		border-top-color: rgb( 75, 113, 155 );
-		border-left-color: rgb( 75, 113, 155 );
-		background-color : qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 rgb( 69, 113, 161 ), stop: 0.1 rgb( 48, 99, 153 ), stop: 0.90 rgb( 54, 88, 125 ));
+		border: 1px solid $editScopeButtonBorder;
+		border-top-color: $editScopeButtonBorderHighlight;
+		border-left-color: $editScopeButtonBorderHighlight;
+		background-color : qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1, stop: 0 $editScopeButtonHighlight, stop: 0.1 $editScopeButtonBackground, stop: 0.90 $editScopeButtonLowlight);
 		margin-top: 2px;
 		margin-bottom: 2px;
 		min-height: 14px;
@@ -1602,7 +1645,7 @@ _styleSheetTemplate = string.Template(
 	{
 		font-family: $monospaceFontFamily;
 		font-weight:bold;
-		font-size: 11px;
+		font-size: $monospaceFontSize;
 		background: $background;
 		border: 1px solid $background;
 		border-top-color: $backgroundMidLowlight;
@@ -1840,8 +1883,12 @@ def _buildStyleSheet() :
 
 	substitutions.update( _themeVariables )
 	_styleSheet = _styleSheetTemplate.substitute( substitutions )
+	if _extraStyleSheet :
+		_styleSheet += "\n" + string.Template( _extraStyleSheet ).safe_substitute( substitutions )
 
-def override( colors = None, variables = None ) :
+def override( colors = None, variables = None, extraStyleSheet = None ) :
+
+	global _extraStyleSheet
 
 	validatedColors = {}
 	if colors is not None :
@@ -1858,20 +1905,28 @@ def override( colors = None, variables = None ) :
 				raise ValueError( "Variable \"{}\" must be a string".format( k ) )
 			validatedVariables[k] = v
 
+	if extraStyleSheet is not None and not isinstance( extraStyleSheet, str ) :
+		raise ValueError( "extraStyleSheet must be a string" )
+
 	if validatedColors :
 		_styleColors.update( validatedColors )
 	if validatedVariables :
 		_themeVariables.update( validatedVariables )
+	if extraStyleSheet is not None :
+		_extraStyleSheet = extraStyleSheet
 
-	if validatedColors or validatedVariables :
+	if validatedColors or validatedVariables or extraStyleSheet is not None :
 		_buildStyleSheet()
 
 def reset() :
+
+	global _extraStyleSheet
 
 	_styleColors.clear()
 	_styleColors.update( _defaultStyleColors )
 	_themeVariables.clear()
 	_themeVariables.update( _defaultThemeVariables )
+	_extraStyleSheet = ""
 	_buildStyleSheet()
 
 _buildStyleSheet()
