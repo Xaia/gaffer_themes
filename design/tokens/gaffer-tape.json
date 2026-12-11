@@ -1,0 +1,868 @@
+{
+  "$schema": "gaffer-theme/1",
+  "id": "gaffer-tape",
+  "name": "Gaffer Tape",
+  "pitch": "Matte black stage with glow-tape chartreuse and gel-magenta keys - a signature look that makes selection and focus impossible to miss.",
+  "sourceVerifiedAgainst": "GafferHQ/gaffer main @ 3cce433 (2026-12-09)",
+  "typography": {
+    "uiFamily": "Geist",
+    "monoFamily": "Geist Mono",
+    "glFontFile": "Geist-Medium.ttf",
+    "sizePx": {
+      "body": 12,
+      "small": 11,
+      "heading": 13,
+      "mono": 11
+    },
+    "weights": {
+      "body": 400,
+      "label": 500,
+      "heading": 600
+    },
+    "tabs": {
+      "textTransform": "uppercase",
+      "letterSpacing": "0.08em",
+      "family": "Geist Mono"
+    }
+  },
+  "shape": {
+    "radiusPx": {
+      "rounded": 8,
+      "widget": 6,
+      "control": 4,
+      "node": 8,
+      "nodule": 5
+    },
+    "borderStyle": "tonal",
+    "borderWidthPx": 1,
+    "focusRing": "1px brightColor"
+  },
+  "spacing": {
+    "unit": 4,
+    "panelGap": 6,
+    "tabHeight": 30,
+    "rowHeight": 26,
+    "fieldHeight": 22,
+    "padX": 10,
+    "padY": 4,
+    "sectionGap": 14
+  },
+  "palette": {
+    "s0": {
+      "hex": "#070708"
+    },
+    "s1": {
+      "hex": "#0c0c0d"
+    },
+    "s2": {
+      "hex": "#111113"
+    },
+    "s3": {
+      "hex": "#161618"
+    },
+    "s4": {
+      "hex": "#1c1c1f"
+    },
+    "s5": {
+      "hex": "#252529"
+    },
+    "s6": {
+      "hex": "#3c3c43"
+    },
+    "border": {
+      "hex": "#232327"
+    },
+    "fg": {
+      "hex": "#efefef"
+    },
+    "fgFaded": {
+      "hex": "#a8a8af"
+    },
+    "fgDisabled": {
+      "hex": "#6a6a72"
+    },
+    "accent": {
+      "hex": "#c6f03a"
+    },
+    "accentHover": {
+      "hex": "#d6ff5a"
+    },
+    "accentFg": {
+      "hex": "#0f1300"
+    },
+    "selectionBg": {
+      "hex": "#3a4a10"
+    },
+    "error": {
+      "hex": "#ff5146"
+    },
+    "warning": {
+      "hex": "#ffb020"
+    },
+    "info": {
+      "hex": "#8fd3ff"
+    },
+    "success": {
+      "hex": "#c6f03a"
+    },
+    "animated": {
+      "hex": "#5a1f3e"
+    },
+    "animatedFg": {
+      "hex": "#ffe3f0"
+    },
+    "playhead": {
+      "hex": "#ff4f9a"
+    },
+    "graphBg": {
+      "hex": "#0f0f10"
+    },
+    "viewerBg": {
+      "hex": "#383838"
+    },
+    "focus": {
+      "hex": "#ff4f9a"
+    }
+  },
+  "nodes": {
+    "default": {
+      "hex": "#2c2c31",
+      "metadataTargets": [
+        "StandardStyle.RaisedColor (no metadata)"
+      ],
+      "labelContrast": 12.74
+    },
+    "sceneProcessor": {
+      "hex": "#5b2a55",
+      "metadataTargets": [
+        "GafferScene.SceneProcessor"
+      ],
+      "labelContrast": 10.1
+    },
+    "sceneElementProcessor": {
+      "hex": "#233f63",
+      "metadataTargets": [
+        "GafferScene.SceneElementProcessor"
+      ],
+      "labelContrast": 9.81
+    },
+    "globalsProcessor": {
+      "hex": "#2f5a2a",
+      "metadataTargets": [
+        "GafferScene.GlobalsProcessor"
+      ],
+      "labelContrast": 7.36
+    },
+    "transform": {
+      "hex": "#6a3a1c",
+      "metadataTargets": [
+        "GafferScene.Transform",
+        "GafferScene.Constraint"
+      ],
+      "labelContrast": 8.62
+    },
+    "task": {
+      "hex": "#8c1f2a",
+      "metadataTargets": [
+        "GafferDispatch.TaskNode"
+      ],
+      "labelContrast": 8.22
+    },
+    "shader": {
+      "hex": "#12545a",
+      "metadataTargets": [
+        "GafferScene.Shader (fallback; see doc - per-shader key '<type>:<name>')"
+      ],
+      "labelContrast": 7.89
+    },
+    "subGraph": {
+      "hex": "#222226",
+      "metadataTargets": [
+        "Gaffer.SubGraph",
+        "Gaffer.BoxIO"
+      ],
+      "labelContrast": 14.54
+    },
+    "editScope": {
+      "hex": "#1f4f80",
+      "metadataTargets": [
+        "Gaffer.EditScope"
+      ],
+      "labelContrast": 7.74
+    },
+    "expression": {
+      "hex": "#33552a",
+      "metadataTargets": [
+        "Gaffer.Expression",
+        "Gaffer.Random",
+        "Gaffer.RandomChoice",
+        "Gaffer.Animation"
+      ],
+      "labelContrast": 7.79
+    },
+    "spreadsheet": {
+      "hex": "#6b5312",
+      "metadataTargets": [
+        "Gaffer.Spreadsheet"
+      ],
+      "labelContrast": 6.71
+    },
+    "backdrop": {
+      "hex": "#141416",
+      "metadataTargets": [
+        "Gaffer.Backdrop"
+      ],
+      "labelContrast": 16.88
+    }
+  },
+  "nodeText": "#f5f5f5",
+  "plugs": {
+    "scene": {
+      "hex": "#7aa7ff",
+      "target": "GafferScene.ScenePlug"
+    },
+    "filter": {
+      "hex": "#ffb020",
+      "target": "GafferScene.FilterPlug"
+    },
+    "shader": {
+      "hex": "#22e0c6",
+      "target": "shader output plugs (Shader 'out'; register per shader type)"
+    },
+    "task": {
+      "hex": "#ff5146",
+      "target": "GafferDispatch.TaskNode.TaskPlug"
+    },
+    "float": {
+      "hex": "#9aa6b8",
+      "target": "Gaffer.FloatPlug"
+    },
+    "int": {
+      "hex": "#b4bccb",
+      "target": "Gaffer.IntPlug"
+    },
+    "color": {
+      "hex": "#ffd23c",
+      "target": "Gaffer.Color3fPlug"
+    },
+    "v3f": {
+      "hex": "#ff6a5a",
+      "target": "Gaffer.V3fPlug"
+    },
+    "string": {
+      "hex": "#d08bff",
+      "target": "Gaffer.StringPlug"
+    },
+    "bool": {
+      "hex": "#c6f03a",
+      "target": "Gaffer.BoolPlug"
+    },
+    "default": {
+      "hex": "#8a8a92",
+      "target": "StandardStyle.ConnectionColor"
+    }
+  },
+  "states": {
+    "hover": {
+      "widgetBackground": "#2a2a2c",
+      "fieldBackground": "#323236",
+      "nodeBorderLighten": 0.22,
+      "wireLighten": 0.25
+    },
+    "selected": {
+      "accent": "#c6f03a",
+      "textOnAccent": "#0f1300",
+      "rowFill": "#3a4a10",
+      "nodeRing": {
+        "color": "#c6f03a",
+        "widthPx": 2.5,
+        "offsetPx": 4
+      },
+      "nodeFillLighten": 0.1,
+      "wire": {
+        "color": "#c6f03a",
+        "widthPx": 2.6,
+        "haloAlpha": 0.28
+      }
+    },
+    "focus": {
+      "fieldBorder": "#c6f03a",
+      "focusNodeFrame": "#ff4f9a"
+    },
+    "error": {
+      "color": "#ff5146",
+      "fieldFill": "#552f2f",
+      "fieldBorder": "#ff5146"
+    },
+    "animated": {
+      "fill": "#5a1f3e",
+      "text": "#ffe3f0"
+    },
+    "disabled": {
+      "text": "#6a6a72",
+      "nodeRule": "Gaffer colorForState: lerp(color, 0.26 grey, 0.75); proposal: lerp toward graphBg"
+    }
+  },
+  "gaffer": {
+    "_StyleSheet._styleColors": {
+      "backgroundDarkest": [
+        7,
+        7,
+        8
+      ],
+      "backgroundDarker": [
+        12,
+        12,
+        13
+      ],
+      "backgroundDark": [
+        17,
+        17,
+        19
+      ],
+      "backgroundDarkTransparent": [
+        17,
+        17,
+        19,
+        100
+      ],
+      "backgroundDarkHighlight": [
+        29,
+        29,
+        31
+      ],
+      "backgroundLowlight": [
+        19,
+        19,
+        21
+      ],
+      "backgroundMidLowlight": [
+        21,
+        21,
+        23
+      ],
+      "background": [
+        22,
+        22,
+        24
+      ],
+      "backgroundAlt": [
+        20,
+        20,
+        22
+      ],
+      "backgroundHighlight": [
+        34,
+        34,
+        36
+      ],
+      "backgroundRaisedLowlight": [
+        25,
+        25,
+        27
+      ],
+      "backgroundRaised": [
+        28,
+        28,
+        31
+      ],
+      "backgroundRaisedAlt": [
+        26,
+        26,
+        29
+      ],
+      "backgroundRaisedHighlight": [
+        39,
+        39,
+        42
+      ],
+      "valueEditorBackgroundReadOnly": [
+        30,
+        30,
+        32
+      ],
+      "backgroundLightLowlight": [
+        33,
+        33,
+        36
+      ],
+      "backgroundLight": [
+        37,
+        37,
+        41
+      ],
+      "backgroundLightHighlight": [
+        48,
+        48,
+        52
+      ],
+      "backgroundLighter": [
+        60,
+        60,
+        67
+      ],
+      "brightColor": [
+        198,
+        240,
+        58
+      ],
+      "brightColorTransparent": [
+        198,
+        240,
+        58,
+        100
+      ],
+      "foreground": [
+        239,
+        239,
+        239
+      ],
+      "foregroundFaded": [
+        168,
+        168,
+        175
+      ],
+      "errorColor": [
+        255,
+        81,
+        70
+      ],
+      "animatedColor": [
+        90,
+        31,
+        62
+      ],
+      "foregroundError": [
+        255,
+        81,
+        70
+      ],
+      "foregroundWarning": [
+        255,
+        176,
+        32
+      ],
+      "foregroundInfo": [
+        143,
+        211,
+        255
+      ],
+      "foregroundDebug": [
+        168,
+        168,
+        175
+      ],
+      "tintLighterSubtle": [
+        255,
+        255,
+        255,
+        10
+      ],
+      "tintLighter": [
+        255,
+        255,
+        255,
+        20
+      ],
+      "tintLighterStrong": [
+        255,
+        255,
+        255,
+        40
+      ],
+      "tintLighterStronger": [
+        255,
+        255,
+        255,
+        100
+      ],
+      "tintDarkerSubtle": [
+        0,
+        0,
+        0,
+        10
+      ],
+      "tintDarker": [
+        0,
+        0,
+        0,
+        20
+      ],
+      "tintDarkerStrong": [
+        0,
+        0,
+        0,
+        40
+      ],
+      "tintDarkerStronger": [
+        0,
+        0,
+        0,
+        70
+      ],
+      "backgroundLightHighlightAdjoined": [
+        44,
+        44,
+        47
+      ],
+      "backgroundDarkHighlightAdjoined": [
+        37,
+        37,
+        40
+      ],
+      "inspectorSourceUpstream": [
+        255,
+        255,
+        255,
+        20
+      ],
+      "inspectorSourceEditScope": [
+        31,
+        79,
+        128,
+        60
+      ],
+      "inspectorSourceDownstream": [
+        255,
+        176,
+        32,
+        104
+      ]
+    },
+    "_StyleSheet._styleColors.newKeys": {
+      "brightColorForeground": [
+        15,
+        19,
+        0
+      ],
+      "brightColorHover": [
+        214,
+        255,
+        90
+      ],
+      "selectionBackground": [
+        58,
+        74,
+        16
+      ],
+      "foregroundDisabled": [
+        106,
+        106,
+        114
+      ],
+      "borderColor": [
+        35,
+        35,
+        39
+      ],
+      "playheadColor": [
+        255,
+        79,
+        154
+      ],
+      "warningColor": [
+        255,
+        176,
+        32
+      ],
+      "animatedForeground": [
+        255,
+        227,
+        240
+      ]
+    },
+    "_StyleSheet._themeVariables": {
+      "roundedCornerRadius": "8px",
+      "widgetCornerRadius": "6px",
+      "controlCornerRadius": "4px",
+      "toolOverlayInset": "44px",
+      "monospaceFontFamily": "\"Geist Mono\", \"Menlo\", \"Consolas\", \"Liberation Mono\", monospace",
+      "fontFamily": "\"Geist\"",
+      "fontSize": "12px",
+      "fontSizeSmall": "11px",
+      "fontSizeHeading": "13px",
+      "monospaceFontSize": "11px",
+      "tabTextTransform": "uppercase",
+      "panelGap": "6px"
+    },
+    "StandardStyle.Color": {
+      "BackgroundColor": {
+        "hex": "#0f0f10",
+        "rgb": [
+          0.0588,
+          0.0588,
+          0.0627
+        ]
+      },
+      "SunkenColor": {
+        "hex": "#0c0c0d",
+        "rgb": [
+          0.0471,
+          0.0471,
+          0.051
+        ]
+      },
+      "RaisedColor": {
+        "hex": "#2c2c31",
+        "rgb": [
+          0.1725,
+          0.1725,
+          0.1922
+        ]
+      },
+      "ForegroundColor": {
+        "hex": "#f5f5f5",
+        "rgb": [
+          0.9608,
+          0.9608,
+          0.9608
+        ]
+      },
+      "HighlightColor": {
+        "hex": "#c6f03a",
+        "rgb": [
+          0.7765,
+          0.9412,
+          0.2275
+        ]
+      },
+      "ConnectionColor": {
+        "hex": "#8a8a92",
+        "rgb": [
+          0.5412,
+          0.5412,
+          0.5725
+        ]
+      },
+      "AuxiliaryConnectionColor": {
+        "hex": "#5f5f64",
+        "rgb": [
+          0.3725,
+          0.3725,
+          0.3922
+        ]
+      },
+      "AnimationCurveColor": {
+        "hex": "#efefef",
+        "rgb": [
+          0.9373,
+          0.9373,
+          0.9373
+        ]
+      }
+    },
+    "StandardStyle.fonts": {
+      "LabelText": "Geist-Medium.ttf",
+      "BodyText": "Geist-Regular.ttf"
+    },
+    "Metadata": {
+      "nodeGadget:color": {
+        "GafferScene.SceneProcessor": [
+          0.3569,
+          0.1647,
+          0.3333
+        ],
+        "GafferScene.SceneElementProcessor": [
+          0.1373,
+          0.2471,
+          0.3882
+        ],
+        "GafferScene.GlobalsProcessor": [
+          0.1843,
+          0.3529,
+          0.1647
+        ],
+        "GafferScene.Transform": [
+          0.4157,
+          0.2275,
+          0.1098
+        ],
+        "GafferScene.Constraint": [
+          0.4157,
+          0.2275,
+          0.1098
+        ],
+        "GafferDispatch.TaskNode": [
+          0.549,
+          0.1216,
+          0.1647
+        ],
+        "Gaffer.SubGraph": [
+          0.1333,
+          0.1333,
+          0.149
+        ],
+        "Gaffer.BoxIO": [
+          0.1333,
+          0.1333,
+          0.149
+        ],
+        "Gaffer.EditScope": [
+          0.1216,
+          0.3098,
+          0.502
+        ],
+        "Gaffer.Expression": [
+          0.2,
+          0.3333,
+          0.1647
+        ],
+        "Gaffer.Random": [
+          0.2,
+          0.3333,
+          0.1647
+        ],
+        "Gaffer.RandomChoice": [
+          0.2,
+          0.3333,
+          0.1647
+        ],
+        "Gaffer.Animation": [
+          0.2,
+          0.3333,
+          0.1647
+        ],
+        "Gaffer.Spreadsheet": [
+          0.4196,
+          0.3255,
+          0.0706
+        ],
+        "Gaffer.Backdrop": [
+          0.0784,
+          0.0784,
+          0.0863
+        ]
+      },
+      "nodule:color": {
+        "GafferScene.ScenePlug": [
+          0.4784,
+          0.6549,
+          1.0
+        ],
+        "GafferScene.FilterPlug": [
+          1.0,
+          0.6902,
+          0.1255
+        ],
+        "GafferDispatch.TaskNode.TaskPlug": [
+          1.0,
+          0.3176,
+          0.2745
+        ],
+        "Gaffer.FloatPlug": [
+          0.6039,
+          0.651,
+          0.7216
+        ],
+        "Gaffer.IntPlug": [
+          0.7059,
+          0.7373,
+          0.7961
+        ],
+        "Gaffer.Color3fPlug": [
+          1.0,
+          0.8235,
+          0.2353
+        ],
+        "Gaffer.V3fPlug": [
+          1.0,
+          0.4157,
+          0.3529
+        ],
+        "Gaffer.StringPlug": [
+          0.8157,
+          0.5451,
+          1.0
+        ],
+        "Gaffer.BoolPlug": [
+          0.7765,
+          0.9412,
+          0.2275
+        ]
+      },
+      "connectionGadget:color": {
+        "GafferScene.ScenePlug": [
+          0.4784,
+          0.6549,
+          1.0
+        ],
+        "GafferScene.FilterPlug": [
+          1.0,
+          0.6902,
+          0.1255
+        ],
+        "GafferDispatch.TaskNode.TaskPlug": [
+          1.0,
+          0.3176,
+          0.2745
+        ],
+        "Gaffer.FloatPlug": [
+          0.6039,
+          0.651,
+          0.7216
+        ],
+        "Gaffer.IntPlug": [
+          0.7059,
+          0.7373,
+          0.7961
+        ],
+        "Gaffer.Color3fPlug": [
+          1.0,
+          0.8235,
+          0.2353
+        ],
+        "Gaffer.V3fPlug": [
+          1.0,
+          0.4157,
+          0.3529
+        ],
+        "Gaffer.StringPlug": [
+          0.8157,
+          0.5451,
+          1.0
+        ],
+        "Gaffer.BoolPlug": [
+          0.7765,
+          0.9412,
+          0.2275
+        ]
+      },
+      "shaderNodeFallback": [
+        0.0706,
+        0.3294,
+        0.3529
+      ],
+      "shaderPlugColor": [
+        0.1333,
+        0.8784,
+        0.7765
+      ]
+    },
+    "hardcodedPython": {
+      "GafferUI/Slider.py": {
+        "positionFill": "#c6f03a",
+        "positionFillDisabled": "#3c3c43",
+        "outline": "#070708"
+      },
+      "GafferUI/Timeline.py": {
+        "frameIndicator": "#ff4f9a",
+        "frameIndicatorDisabled": "#6a6a72"
+      },
+      "GafferUI/ColorSwatch.py": {
+        "highlightBorder": "#c6f03a",
+        "errorBorder": "#ff5146"
+      }
+    },
+    "cppOnly": {
+      "ViewportGadget.clearColor.graphEditor": "#0f0f10",
+      "ViewportGadget.clearColor.viewer": "#383838",
+      "StandardStyle.focusRegionColor": "#ff4f9a",
+      "StandardStyle.connectionWidthPx": {
+        "normal": 1.8,
+        "selected": 2.6
+      },
+      "StandardStyle.nodeCornerRadiusPx": 8,
+      "StandardStyle.disabledBlendTarget": "#0f0f10"
+    }
+  }
+}
