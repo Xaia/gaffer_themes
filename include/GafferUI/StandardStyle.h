@@ -120,6 +120,7 @@ class GAFFERUI_API StandardStyle : public Style
 			XAxisColor,
 			YAxisColor,
 			ZAxisColor,
+			NodeBorderColor,
 			LastColor
 		};
 
@@ -145,6 +146,7 @@ class GAFFERUI_API StandardStyle : public Style
 		static int g_borderParameter;
 		static int g_borderRadiusParameter;
 		static int g_borderWidthParameter;
+		static int g_borderColorParameter;
 		static int g_edgeAntiAliasingParameter;
 		static int g_textureParameter;
 		static int g_textureTypeParameter;

@@ -529,6 +529,7 @@ StandardStyle::StandardStyle()
 	setColor( XAxisColor, Color3f( 0.73f, 0.17f, 0.17f ) );
 	setColor( YAxisColor, Color3f( 0.2f, 0.57f, 0.2f ) );
 	setColor( ZAxisColor, Color3f( 0.2f, 0.36f, 0.74f ) );
+	setColor( NodeBorderColor, Color3f( 0.15f ) );
 }
 
 StandardStyle::~StandardStyle()
@@ -708,6 +709,7 @@ void StandardStyle::renderNodule( float radius, State state, const Imath::Color3
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
 	glUniform1f( g_borderWidthParameter, 0.2f );
+	glUniform3fv( g_borderColorParameter, 1, Color3f( 0.15f ).getValue() );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -1306,6 +1308,7 @@ void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float pad
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, cornerSizes.x, cornerSizes.y );
 	glUniform1f( g_borderWidthParameter, borderWidth );
+	glUniform3fv( g_borderColorParameter, 1, m_colors[NodeBorderColor].getValue() );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -1466,6 +1469,7 @@ static const std::string &fragmentSource()
 		"uniform bool border;"
 		"uniform vec2 borderRadius;"
 		"uniform float borderWidth;"
+		"uniform vec3 borderColor;"
 
 		"uniform bool edgeAntiAliasing;"
 
@@ -1499,7 +1503,7 @@ static const std::string &fragmentSource()
 
 		"		if( borderWidth != 0.0 )"
 		"		{"
-		"			OUTCOLOR = mix( OUTCOLOR, vec4( 0.15, 0.15, 0.15, OUTCOLOR.a ), ieFilteredStep( 1.0 - borderWidth, r ) );"
+		"			OUTCOLOR = mix( OUTCOLOR, vec4( borderColor, OUTCOLOR.a ), ieFilteredStep( 1.0 - borderWidth, r ) );"
 		"		}"
 		"		OUTCOLOR.a *= ( 1.0 - ieFilteredStep( 1.0, r ) );"
 		"	}"
@@ -1554,6 +1558,7 @@ static const std::string &fragmentSource()
 int StandardStyle::g_borderParameter;
 int StandardStyle::g_borderRadiusParameter;
 int StandardStyle::g_borderWidthParameter;
+int StandardStyle::g_borderColorParameter;
 int StandardStyle::g_edgeAntiAliasingParameter;
 int StandardStyle::g_textureParameter;
 int StandardStyle::g_textureTypeParameter;
@@ -1576,6 +1581,7 @@ IECoreGL::Shader *StandardStyle::shader()
 		g_borderParameter = g_shader->uniformParameter( "border" )->location;
 		g_borderRadiusParameter = g_shader->uniformParameter( "borderRadius" )->location;
 		g_borderWidthParameter = g_shader->uniformParameter( "borderWidth" )->location;
+		g_borderColorParameter = g_shader->uniformParameter( "borderColor" )->location;
 		g_edgeAntiAliasingParameter = g_shader->uniformParameter( "edgeAntiAliasing" )->location;
 		g_textureParameter = g_shader->uniformParameter( "texture" )->location;
 		g_textureTypeParameter = g_shader->uniformParameter( "textureType" )->location;

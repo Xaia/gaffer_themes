@@ -153,6 +153,7 @@ void GafferUIModule::bindStyle()
 			.value( "XAxisColor", StandardStyle::XAxisColor )
 			.value( "YAxisColor", StandardStyle::YAxisColor )
 			.value( "ZAxisColor", StandardStyle::ZAxisColor )
+			.value( "NodeBorderColor", StandardStyle::NodeBorderColor )
 			.value( "LastColor", StandardStyle::LastColor )
 		;
 	}

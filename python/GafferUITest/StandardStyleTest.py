@@ -116,6 +116,7 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 			GafferUI.StandardStyle.Color.XAxisColor : imath.Color3f( 0.73, 0.17, 0.17 ),
 			GafferUI.StandardStyle.Color.YAxisColor : imath.Color3f( 0.2, 0.57, 0.2 ),
 			GafferUI.StandardStyle.Color.ZAxisColor : imath.Color3f( 0.2, 0.36, 0.74 ),
+			GafferUI.StandardStyle.Color.NodeBorderColor : imath.Color3f( 0.15 ),
 		}
 		for token, color in expected.items() :
 			self.assertEqual( s.getColor( token ), color )
