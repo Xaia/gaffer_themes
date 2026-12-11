@@ -43,6 +43,54 @@ import GafferUITest
 
 class StyleSheetTest( GafferUITest.TestCase ) :
 
+	def testAllTokensSubstituted( self ) :
+
+		self.assertNotIn( "$", GafferUI._StyleSheet._styleSheet )
+
+	def testStyleColorsValid( self ) :
+
+		for key, value in GafferUI._StyleSheet._styleColors.items() :
+			self.assertIn( len( value ), ( 3, 4 ), msg = key )
+			for channel in value :
+				self.assertIsInstance( channel, int, msg = key )
+				self.assertGreaterEqual( channel, 0, msg = key )
+				self.assertLessEqual( channel, 255, msg = key )
+			self.assertIn( key, GafferUI._StyleSheet.substitutions )
+
+	def testThemeVariablesValid( self ) :
+
+		for key, value in GafferUI._StyleSheet._themeVariables.items() :
+			self.assertIsInstance( value, str, msg = key )
+			self.assertEqual( GafferUI._StyleSheet.substitutions[key], value )
+
+	def testDefaultTokens( self ) :
+
+		expectedColors = {
+			"borderColor" : ( 85, 85, 85 ),
+			"foregroundHighlighted" : ( 176, 216, 251 ),
+			"brightColorForeground" : ( 255, 255, 255 ),
+			"diffA" : ( 181, 30, 0, 80 ),
+			"diffB" : ( 34, 159, 0, 80 ),
+			"diffAB" : ( 170, 170, 170, 60 ),
+			"diffOther" : ( 70, 184, 255, 25 ),
+			"overlayBackground" : ( 42, 42, 42, 240 ),
+			"overlayBorderColor" : ( 30, 30, 30, 240 ),
+			"menuBarButtonBorder" : ( 70, 70, 70 ),
+			"menuBarButtonHighlight" : ( 108, 108, 108 ),
+			"menuBarButtonBackground" : ( 91, 91, 91 ),
+			"menuBarButtonLowlight" : ( 81, 81, 81 ),
+			"editScopeButtonBorder" : ( 46, 75, 107 ),
+			"editScopeButtonBorderHighlight" : ( 75, 113, 155 ),
+			"editScopeButtonHighlight" : ( 69, 113, 161 ),
+			"editScopeButtonBackground" : ( 48, 99, 153 ),
+			"editScopeButtonLowlight" : ( 54, 88, 125 ),
+		}
+		for key, expected in expectedColors.items() :
+			self.assertEqual( GafferUI._StyleSheet._styleColors[key], expected )
+
+		self.assertEqual( GafferUI._StyleSheet._themeVariables["font"], "10px" )
+		self.assertEqual( GafferUI._StyleSheet._themeVariables["monospaceFontSize"], "11px" )
+
 	def testDefaultUnchanged( self ) :
 
 		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], ( 119, 156, 189 ) )
@@ -125,7 +173,26 @@ class StyleSheetTest( GafferUITest.TestCase ) :
 		with self.assertRaises( ValueError ) :
 			GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : 8 } )
 
+		with self.assertRaises( ValueError ) :
+			GafferUI._StyleSheet.override( extraStyleSheet = 123 )
+
 		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+
+	def testOverrideExtraStyleSheet( self ) :
+
+		self.addCleanup( GafferUI._StyleSheet.reset )
+
+		defaultSheet = GafferUI._StyleSheet._styleSheet
+		GafferUI._StyleSheet.override(
+			colors = { "brightColor" : ( 90, 162, 240 ) },
+			extraStyleSheet = "QTabBar::tab:selected { border-bottom: 2px solid $brightColor; }",
+		)
+
+		self.assertIn( "border-bottom: 2px solid rgb(90, 162, 240);", GafferUI._StyleSheet._styleSheet )
+
+		GafferUI._StyleSheet.reset()
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+		self.assertNotIn( "border-bottom: 2px solid", GafferUI._StyleSheet._styleSheet )
 
 if __name__ == "__main__" :
 	unittest.main()
