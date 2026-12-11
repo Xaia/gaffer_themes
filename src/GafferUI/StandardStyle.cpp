@@ -809,15 +809,16 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 	if( shape == NoduleShape::Capsule )
 	{
-		const float minorRatio = 0.55f;
+		const float majorScale = 1.45f;
+		const float minorRatio = 0.52f;
 		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
-		const float hx = vertical ? radius * minorRatio : radius;
-		const float hy = vertical ? radius : radius * minorRatio;
-		const float rx = vertical ? 0.5f : 0.5f * minorRatio;
-		const float ry = vertical ? 0.5f * minorRatio : 0.5f;
+		const float hx = vertical ? radius * minorRatio : radius * majorScale;
+		const float hy = vertical ? radius * majorScale : radius * minorRatio;
+		const float rx = vertical ? 0.5f : 0.5f * ( minorRatio / majorScale );
+		const float ry = vertical ? 0.5f * ( minorRatio / majorScale ) : 0.5f;
 
 		glUniform2f( g_borderRadiusParameter, rx, ry );
-		glUniform1f( g_borderWidthParameter, 0.2f );
+		glUniform1f( g_borderWidthParameter, 0.18f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
 
 		glBegin( GL_QUADS );
@@ -835,6 +836,7 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 	}
 	else if( shape == NoduleShape::Diamond )
 	{
+		const float r = radius * 1.08f;
 		glUniform2f( g_borderRadiusParameter, 0.15f, 0.15f );
 		glUniform1f( g_borderWidthParameter, 0.2f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
@@ -842,20 +844,38 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 		glBegin( GL_QUADS );
 
 			glTexCoord2f( 0, 0 );
-			glVertex2f( 0.0f, -radius );
+			glVertex2f( 0.0f, -r );
 			glTexCoord2f( 1, 0 );
-			glVertex2f( radius, 0.0f );
+			glVertex2f( r, 0.0f );
 			glTexCoord2f( 1, 1 );
-			glVertex2f( 0.0f, radius );
+			glVertex2f( 0.0f, r );
 			glTexCoord2f( 0, 1 );
-			glVertex2f( -radius, 0.0f );
+			glVertex2f( -r, 0.0f );
 
 		glEnd();
 	}
 	else if( shape == NoduleShape::Ring )
 	{
+		const float innerR = radius * 0.75f;
 		glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
 		glUniform1f( g_borderWidthParameter, 0.0f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+		glColor( m_colors[BackgroundColor] );
+
+		glBegin( GL_QUADS );
+
+			glTexCoord2f( 0, 0 );
+			glVertex2f( -innerR, -innerR );
+			glTexCoord2f( 0, 1 );
+			glVertex2f( innerR, -innerR );
+			glTexCoord2f( 1, 1 );
+			glVertex2f( innerR, innerR );
+			glTexCoord2f( 1, 0 );
+			glVertex2f( -innerR, innerR );
+
+		glEnd();
+
+		glColor( colorForState( RaisedColor, state, userColor ) );
 		glUniform1f( g_ringWidthParameter, 0.42f );
 
 		glBegin( GL_QUADS );
