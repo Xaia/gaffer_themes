@@ -223,7 +223,10 @@ class ThemesTest( GafferUITest.TestCase ) :
 
 			def styleSheet( self ) :
 				calls.append( "styleSheet" )
-				return GafferUI.Themes.StyleSheet( colors = { "brightColor" : ( 90, 162, 240 ) } )
+				return GafferUI.Themes.StyleSheet(
+					colors = { "brightColor" : ( 90, 162, 240 ) },
+					extraStyleSheet = "/* test-extra */ QTabBar::tab:selected { border-bottom: 2px solid $brightColor; }",
+				)
 
 			def configureStyle( self, style ) :
 				calls.append( "configureStyle" )
@@ -240,6 +243,7 @@ class ThemesTest( GafferUITest.TestCase ) :
 		self.assertEqual( GafferUI.Themes.applyCurrent( self.__makeApplicationRoot( "__test_alpha" ) ), "__test_alpha" )
 		self.assertEqual( calls, [ "styleSheet", "configureStyle", "registerMetadata", "activate" ] )
 		self.assertIn( "rgb(90, 162, 240)", GafferUI._StyleSheet._styleSheet )
+		self.assertIn( "/* test-extra */", GafferUI._StyleSheet._styleSheet )
 
 		with IECore.CapturingMessageHandler() as mh :
 			self.assertEqual( GafferUI.Themes.applyCurrent( self.__makeApplicationRoot( "__test_beta" ) ), "__test_alpha" )

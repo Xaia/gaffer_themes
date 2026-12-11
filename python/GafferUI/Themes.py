@@ -46,10 +46,11 @@ API_VERSION = 1
 
 class StyleSheet :
 
-	def __init__( self, colors = None, variables = None ) :
+	def __init__( self, colors = None, variables = None, extraStyleSheet = None ) :
 
 		self.colors = colors
 		self.variables = variables
+		self.extraStyleSheet = extraStyleSheet
 
 class Theme :
 
@@ -211,7 +212,11 @@ def applyCurrent( applicationRoot = None ) :
 	try :
 		sheet = theme.styleSheet()
 		if sheet is not None :
-			GafferUI._StyleSheet.override( colors = sheet.colors, variables = sheet.variables )
+			GafferUI._StyleSheet.override(
+				colors = sheet.colors,
+				variables = sheet.variables,
+				extraStyleSheet = sheet.extraStyleSheet,
+			)
 	except Exception :
 		IECore.msg(
 			IECore.Msg.Level.Error,

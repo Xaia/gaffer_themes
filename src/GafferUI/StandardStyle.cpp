@@ -501,6 +501,8 @@ StandardStyle::StandardStyle()
 		m_nodeHighlightMode( NodeHighlightMode::Fill ),
 		m_nodeRingWidth( 2.0f ),
 		m_nodeRingOffset( 4.0f ),
+		m_nodeFocusMode( NodeFocusMode::Region ),
+		m_backdropCornerRadius( 0.0f ),
 		m_connectionMaxWidth( 1.5f ),
 		m_connectionMinWidth( 0.5f ),
 		m_auxiliaryConnectionWidth( 0.2f ),
@@ -538,6 +540,7 @@ StandardStyle::StandardStyle()
 	setColor( XAxisColor, Color3f( 0.73f, 0.17f, 0.17f ) );
 	setColor( YAxisColor, Color3f( 0.2f, 0.57f, 0.2f ) );
 	setColor( ZAxisColor, Color3f( 0.2f, 0.36f, 0.74f ) );
+	setColor( NodeBorderColor, Color3f( 0.15f ) );
 }
 
 StandardStyle::~StandardStyle()
@@ -726,6 +729,36 @@ void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderW
 
 void StandardStyle::renderNodeFocusRegion( const Imath::Box2f &contents, float borderWidth, State state ) const
 {
+	if( m_nodeFocusMode == NodeFocusMode::Badge )
+	{
+		const std::string label = "FOCUS";
+		const float textScale = 0.72f;
+		const Box3f rawTextBound = textBound( LabelText, label );
+		const Box3f rawCharBound = characterBound( LabelText );
+		const float textWidth = rawTextBound.size().x * textScale;
+		const float textHeight = rawCharBound.size().y * textScale;
+
+		const float padX = 0.7f;
+		const float padY = 0.34f;
+		const float pillCorner = 0.42f;
+		const float badgeLeft = contents.min.x + 0.15f;
+		const float badgeBottom = contents.max.y + 0.35f;
+
+		const Box2f innerBox(
+			V2f( badgeLeft + pillCorner, badgeBottom + pillCorner ),
+			V2f( badgeLeft + textWidth + 2.0f * padX - pillCorner, badgeBottom + textHeight + 2.0f * padY - pillCorner )
+		);
+		renderFrameInternal( innerBox, pillCorner, 0.0f, m_colors[FocusRegionColor] );
+
+		const Color4f badgeTextColor( 0.043f, 0.071f, 0.125f, 1.0f );
+		glPushMatrix();
+			glTranslatef( badgeLeft + padX - rawTextBound.min.x * textScale, badgeBottom + padY, 0.0f );
+			glScalef( textScale, textScale, 1.0f );
+			renderText( LabelText, label, Style::NormalState, &badgeTextColor );
+		glPopMatrix();
+		return;
+	}
+
 	renderFrameInternal( contents, borderWidth, 0.0f, m_colors[FocusRegionColor] );
 }
 
@@ -735,6 +768,7 @@ void StandardStyle::renderNodule( float radius, State state, const Imath::Color3
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
 	glUniform1f( g_borderWidthParameter, 0.2f );
+	glUniform3fv( g_borderColorParameter, 1, Color3f( 0.15f ).getValue() );
 	glUniform1f( g_ringWidthParameter, 0.0f );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
@@ -765,6 +799,7 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 	glUniform1i( g_isCurveParameter, 0 );
 	glUniform1i( g_borderParameter, 1 );
+	glUniform3fv( g_borderColorParameter, 1, Color3f( 0.15f ).getValue() );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -772,15 +807,16 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 	if( shape == NoduleShape::Capsule )
 	{
-		const float minorRatio = 0.55f;
+		const float majorScale = 1.45f;
+		const float minorRatio = 0.52f;
 		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
-		const float hx = vertical ? radius * minorRatio : radius;
-		const float hy = vertical ? radius : radius * minorRatio;
-		const float rx = vertical ? 0.5f : 0.5f * minorRatio;
-		const float ry = vertical ? 0.5f * minorRatio : 0.5f;
+		const float hx = vertical ? radius * minorRatio : radius * majorScale;
+		const float hy = vertical ? radius * majorScale : radius * minorRatio;
+		const float rx = vertical ? 0.5f : 0.5f * ( minorRatio / majorScale );
+		const float ry = vertical ? 0.5f * ( minorRatio / majorScale ) : 0.5f;
 
 		glUniform2f( g_borderRadiusParameter, rx, ry );
-		glUniform1f( g_borderWidthParameter, 0.2f );
+		glUniform1f( g_borderWidthParameter, 0.18f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
 
 		glBegin( GL_QUADS );
@@ -798,6 +834,7 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 	}
 	else if( shape == NoduleShape::Diamond )
 	{
+		const float r = radius * 1.08f;
 		glUniform2f( g_borderRadiusParameter, 0.15f, 0.15f );
 		glUniform1f( g_borderWidthParameter, 0.2f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
@@ -805,20 +842,39 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 		glBegin( GL_QUADS );
 
 			glTexCoord2f( 0, 0 );
-			glVertex2f( 0.0f, -radius );
+			glVertex2f( 0.0f, -r );
 			glTexCoord2f( 1, 0 );
-			glVertex2f( radius, 0.0f );
+			glVertex2f( r, 0.0f );
 			glTexCoord2f( 1, 1 );
-			glVertex2f( 0.0f, radius );
+			glVertex2f( 0.0f, r );
 			glTexCoord2f( 0, 1 );
-			glVertex2f( -radius, 0.0f );
+			glVertex2f( -r, 0.0f );
 
 		glEnd();
 	}
 	else if( shape == NoduleShape::Ring )
 	{
+		// Fill interior with canvas background so the node edge does not cut through the hollow ring.
+		const float innerR = radius * 0.75f;
 		glUniform2f( g_borderRadiusParameter, 0.5f, 0.5f );
 		glUniform1f( g_borderWidthParameter, 0.0f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+		glColor( m_colors[BackgroundColor] );
+
+		glBegin( GL_QUADS );
+
+			glTexCoord2f( 0, 0 );
+			glVertex2f( -innerR, -innerR );
+			glTexCoord2f( 0, 1 );
+			glVertex2f( innerR, -innerR );
+			glTexCoord2f( 1, 1 );
+			glVertex2f( innerR, innerR );
+			glTexCoord2f( 1, 0 );
+			glVertex2f( -innerR, innerR );
+
+		glEnd();
+
+		glColor( colorForState( RaisedColor, state, userColor ) );
 		glUniform1f( g_ringWidthParameter, 0.42f );
 
 		glBegin( GL_QUADS );
@@ -1135,6 +1191,20 @@ void StandardStyle::renderAnimationKey( const Imath::V2f &position, State state,
 
 void StandardStyle::renderBackdrop( const Imath::Box2f &box, State state, const Imath::Color3f *userColor ) const
 {
+	if( m_backdropCornerRadius > 0.0f )
+	{
+		const V2f s = box.size();
+		const float r = std::min( m_backdropCornerRadius, std::min( s.x, s.y ) * 0.45f );
+		const Box2f inner( box.min + V2f( r ), box.max - V2f( r ) );
+		if( state == HighlightedState )
+		{
+			const float ringW = std::max( 0.15f, m_pixelSize * 2.0f );
+			renderFrameInternal( inner, r + ringW, 0.0f, m_colors[HighlightColor], std::min( ringW / ( r + ringW ), 1.0f ) );
+		}
+		renderFrameInternal( inner, r, std::min( 0.14f / std::max( r, 0.25f ), 0.35f ), userColor ? *userColor : m_colors[RaisedColor] );
+		return;
+	}
+
 	glColor( userColor ? *userColor : m_colors[RaisedColor] );
 
 	renderSolidRectangle( box );
@@ -1413,6 +1483,37 @@ float StandardStyle::getNodeRingOffset() const
 	return m_nodeRingOffset;
 }
 
+void StandardStyle::setNodeFocusMode( NodeFocusMode mode )
+{
+	if( m_nodeFocusMode == mode )
+	{
+		return;
+	}
+	m_nodeFocusMode = mode;
+	changedSignal()( this );
+}
+
+StandardStyle::NodeFocusMode StandardStyle::getNodeFocusMode() const
+{
+	return m_nodeFocusMode;
+}
+
+void StandardStyle::setBackdropCornerRadius( float radius )
+{
+	radius = std::max( 0.0f, radius );
+	if( m_backdropCornerRadius == radius )
+	{
+		return;
+	}
+	m_backdropCornerRadius = radius;
+	changedSignal()( this );
+}
+
+float StandardStyle::getBackdropCornerRadius() const
+{
+	return m_backdropCornerRadius;
+}
+
 void StandardStyle::setConnectionWidth( float maxWidth, float minWidth )
 {
 	minWidth = max( 0.0f, minWidth );
@@ -1552,6 +1653,7 @@ void StandardStyle::renderFrameInternal( const Imath::Box2f &contents, float pad
 	glUniform1i( g_borderParameter, 1 );
 	glUniform2f( g_borderRadiusParameter, cornerSizes.x, cornerSizes.y );
 	glUniform1f( g_borderWidthParameter, borderWidth );
+	glUniform3fv( g_borderColorParameter, 1, m_colors[NodeBorderColor].getValue() );
 	glUniform1f( g_ringWidthParameter, ringWidth );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
@@ -1718,6 +1820,7 @@ static const std::string &fragmentSource()
 		"uniform bool border;"
 		"uniform vec2 borderRadius;"
 		"uniform float borderWidth;"
+		"uniform vec3 borderColor;"
 		"uniform float ringWidth;"
 
 		"uniform bool edgeAntiAliasing;"
@@ -1755,7 +1858,7 @@ static const std::string &fragmentSource()
 
 		"		if( borderWidth != 0.0 )"
 		"		{"
-		"			OUTCOLOR = mix( OUTCOLOR, vec4( 0.15, 0.15, 0.15, OUTCOLOR.a ), ieFilteredStep( 1.0 - borderWidth, r ) );"
+		"			OUTCOLOR = mix( OUTCOLOR, vec4( borderColor, OUTCOLOR.a ), ieFilteredStep( 1.0 - borderWidth, r ) );"
 		"		}"
 		"		if( ringWidth > 0.0 )"
 		"		{"
@@ -1820,6 +1923,7 @@ static const std::string &fragmentSource()
 int StandardStyle::g_borderParameter;
 int StandardStyle::g_borderRadiusParameter;
 int StandardStyle::g_borderWidthParameter;
+int StandardStyle::g_borderColorParameter;
 int StandardStyle::g_ringWidthParameter;
 int StandardStyle::g_edgeAntiAliasingParameter;
 int StandardStyle::g_textureParameter;
@@ -1846,6 +1950,7 @@ IECoreGL::Shader *StandardStyle::shader()
 		g_borderParameter = g_shader->uniformParameter( "border" )->location;
 		g_borderRadiusParameter = g_shader->uniformParameter( "borderRadius" )->location;
 		g_borderWidthParameter = g_shader->uniformParameter( "borderWidth" )->location;
+		g_borderColorParameter = g_shader->uniformParameter( "borderColor" )->location;
 		g_ringWidthParameter = g_shader->uniformParameter( "ringWidth" )->location;
 		g_edgeAntiAliasingParameter = g_shader->uniformParameter( "edgeAntiAliasing" )->location;
 		g_textureParameter = g_shader->uniformParameter( "texture" )->location;

@@ -268,11 +268,19 @@ class _TimelineSlider( GafferUI.Slider ) :
 
 		GafferUI.Slider.__init__( self, value, min, max, **kw )
 
+	def _drawBackground( self, painter ) :
+
+		self._drawTicks( painter )
+
 	def _drawValue( self, painter, value, position, state ) :
 
 		size = self.size()
 
-		color = QtGui.QColor( 120, 120, 120 ) if state == state.DisabledState else QtGui.QColor( 240, 220, 40 )
+		color = (
+			GafferUI._StyleSheet.styleColor( "timelineHoverPlayheadColor" )
+			if state == state.DisabledState
+			else GafferUI._StyleSheet.styleColor( "timelinePlayheadColor" )
+		)
 		painter.setPen( color )
 
 		# Draw vertical line at position if it is inside the

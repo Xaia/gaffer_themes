@@ -160,6 +160,10 @@ void GafferUIModule::bindStyle()
 			.def( "getNodeRingWidth", &StandardStyle::getNodeRingWidth )
 			.def( "setNodeRingOffset", &StandardStyle::setNodeRingOffset )
 			.def( "getNodeRingOffset", &StandardStyle::getNodeRingOffset )
+			.def( "setNodeFocusMode", &StandardStyle::setNodeFocusMode )
+			.def( "getNodeFocusMode", &StandardStyle::getNodeFocusMode )
+			.def( "setBackdropCornerRadius", &StandardStyle::setBackdropCornerRadius )
+			.def( "getBackdropCornerRadius", &StandardStyle::getBackdropCornerRadius )
 			.def( "setConnectionWidth", &StandardStyle::setConnectionWidth, ( arg( "maxWidth" ), arg( "minWidth" ) = 0.5f ) )
 			.def( "getConnectionMaxWidth", &StandardStyle::getConnectionMaxWidth )
 			.def( "getConnectionMinWidth", &StandardStyle::getConnectionMinWidth )
@@ -173,6 +177,11 @@ void GafferUIModule::bindStyle()
 		enum_<StandardStyle::NodeHighlightMode>( "NodeHighlightMode" )
 			.value( "Fill", StandardStyle::NodeHighlightMode::Fill )
 			.value( "Ring", StandardStyle::NodeHighlightMode::Ring )
+		;
+
+		enum_<StandardStyle::NodeFocusMode>( "NodeFocusMode" )
+			.value( "Region", StandardStyle::NodeFocusMode::Region )
+			.value( "Badge", StandardStyle::NodeFocusMode::Badge )
 		;
 
 		enum_<StandardStyle::Color>( "Color" )
@@ -192,6 +201,7 @@ void GafferUIModule::bindStyle()
 			.value( "XAxisColor", StandardStyle::XAxisColor )
 			.value( "YAxisColor", StandardStyle::YAxisColor )
 			.value( "ZAxisColor", StandardStyle::ZAxisColor )
+			.value( "NodeBorderColor", StandardStyle::NodeBorderColor )
 			.value( "LastColor", StandardStyle::LastColor )
 		;
 	}

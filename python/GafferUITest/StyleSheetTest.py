@@ -173,7 +173,26 @@ class StyleSheetTest( GafferUITest.TestCase ) :
 		with self.assertRaises( ValueError ) :
 			GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : 8 } )
 
+		with self.assertRaises( ValueError ) :
+			GafferUI._StyleSheet.override( extraStyleSheet = 123 )
+
 		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+
+	def testOverrideExtraStyleSheet( self ) :
+
+		self.addCleanup( GafferUI._StyleSheet.reset )
+
+		defaultSheet = GafferUI._StyleSheet._styleSheet
+		GafferUI._StyleSheet.override(
+			colors = { "brightColor" : ( 90, 162, 240 ) },
+			extraStyleSheet = "QTabBar::tab:selected { border-bottom: 2px solid $brightColor; }",
+		)
+
+		self.assertIn( "border-bottom: 2px solid rgb(90, 162, 240);", GafferUI._StyleSheet._styleSheet )
+
+		GafferUI._StyleSheet.reset()
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+		self.assertNotIn( "border-bottom: 2px solid", GafferUI._StyleSheet._styleSheet )
 
 if __name__ == "__main__" :
 	unittest.main()

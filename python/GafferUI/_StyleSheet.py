@@ -183,6 +183,17 @@ _styleColors = {
 	"editScopeButtonBackground" : ( 48, 99, 153 ),
 	"editScopeButtonLowlight" : ( 54, 88, 125 ),
 
+	# Sliders and Timeline
+
+	"sliderTickColor" : ( 0, 0, 0 ),
+	"sliderTrackColor" : ( 0, 0, 0, 0 ),
+	"sliderFillColor" : ( 0, 0, 0, 0 ),
+	"sliderHandleColor" : ( 128, 128, 128 ),
+	"sliderHandleHighlightColor" : ( 119, 156, 255 ),
+	"sliderHandleBorderColor" : ( 0, 0, 0 ),
+	"timelinePlayheadColor" : ( 240, 220, 40 ),
+	"timelineHoverPlayheadColor" : ( 120, 120, 120 ),
+
 }
 
 _themeVariables = {
@@ -200,6 +211,7 @@ _defaultStyleColors = dict( _styleColors )
 _defaultThemeVariables = dict( _themeVariables )
 
 substitutions = {}
+_extraStyleSheet = ""
 _styleSheet = ""
 
 def styleColor( key ) :
@@ -1871,8 +1883,12 @@ def _buildStyleSheet() :
 
 	substitutions.update( _themeVariables )
 	_styleSheet = _styleSheetTemplate.substitute( substitutions )
+	if _extraStyleSheet :
+		_styleSheet += "\n" + string.Template( _extraStyleSheet ).safe_substitute( substitutions )
 
-def override( colors = None, variables = None ) :
+def override( colors = None, variables = None, extraStyleSheet = None ) :
+
+	global _extraStyleSheet
 
 	validatedColors = {}
 	if colors is not None :
@@ -1889,20 +1905,28 @@ def override( colors = None, variables = None ) :
 				raise ValueError( "Variable \"{}\" must be a string".format( k ) )
 			validatedVariables[k] = v
 
+	if extraStyleSheet is not None and not isinstance( extraStyleSheet, str ) :
+		raise ValueError( "extraStyleSheet must be a string" )
+
 	if validatedColors :
 		_styleColors.update( validatedColors )
 	if validatedVariables :
 		_themeVariables.update( validatedVariables )
+	if extraStyleSheet is not None :
+		_extraStyleSheet = extraStyleSheet
 
-	if validatedColors or validatedVariables :
+	if validatedColors or validatedVariables or extraStyleSheet is not None :
 		_buildStyleSheet()
 
 def reset() :
+
+	global _extraStyleSheet
 
 	_styleColors.clear()
 	_styleColors.update( _defaultStyleColors )
 	_themeVariables.clear()
 	_themeVariables.update( _defaultThemeVariables )
+	_extraStyleSheet = ""
 	_buildStyleSheet()
 
 _buildStyleSheet()
