@@ -264,6 +264,28 @@ class Slider( GafferUI.Widget ) :
 	# the drawing of the background.
 	def _drawBackground( self, painter ) :
 
+		trackColor = GafferUI._StyleSheet.styleColor( "sliderTrackColor" )
+		if trackColor.alpha() > 0 :
+			size = self.size()
+			trackHeight = 4.0
+			trackY = ( size.y - trackHeight ) * 0.5
+			trackRadius = trackHeight * 0.5
+			painter.setPen( QtCore.Qt.PenStyle.NoPen )
+			painter.setBrush( QtGui.QBrush( trackColor ) )
+			painter.drawRoundedRect( QtCore.QRectF( 0.0, trackY, float( size.x ), trackHeight ), trackRadius, trackRadius )
+
+			fillColor = GafferUI._StyleSheet.styleColor( "sliderFillColor" )
+			if fillColor.alpha() > 0 and len( self.__values ) == 1 :
+				fillWidth = max( 0.0, min( float( size.x ), self.__valueToPosition( self.__values[0] ) ) )
+				if fillWidth > 0.0 :
+					painter.setBrush( QtGui.QBrush( fillColor ) )
+					painter.drawRoundedRect( QtCore.QRectF( 0.0, trackY, fillWidth, trackHeight ), trackRadius, trackRadius )
+			return
+
+		self._drawTicks( painter )
+
+	def _drawTicks( self, painter ) :
+
 		size = self.size()
 		valueRange = self.__max - self.__min
 		if valueRange == 0 :
@@ -277,6 +299,8 @@ class Slider( GafferUI.Widget ) :
 		flooredLogTickStep = math.floor( logTickStep )
 		tickStep = math.pow( 10, flooredLogTickStep )
 		blend = (logTickStep - flooredLogTickStep)
+
+		baseTickColor = GafferUI._StyleSheet.styleColor( "sliderTickColor" )
 
 		tickValue = math.floor( self.__min / tickStep ) * tickStep
 		i = 0
@@ -309,7 +333,7 @@ class Slider( GafferUI.Widget ) :
 
 			pen = QtGui.QPen()
 			pen.setWidth( 0 )
-			pen.setColor( QtGui.QColor( 0, 0, 0, alpha * 255 ) )
+			pen.setColor( QtGui.QColor( baseTickColor.red(), baseTickColor.green(), baseTickColor.blue(), int( alpha * baseTickColor.alpha() ) ) )
 			painter.setPen( pen )
 
 			painter.drawLine( x, size.y, x, size.y * ( 1 - height ) )
@@ -329,14 +353,14 @@ class Slider( GafferUI.Widget ) :
 
 		size = self.size()
 
-		pen = QtGui.QPen( QtGui.QColor( 0, 0, 0, 255 ) )
+		pen = QtGui.QPen( GafferUI._StyleSheet.styleColor( "sliderHandleBorderColor" ) )
 		pen.setWidth( 1 )
 		painter.setPen( pen )
 
 		if state == state.NormalState :
-			color = QtGui.QColor( 128, 128, 128, 255 )
+			color = GafferUI._StyleSheet.styleColor( "sliderHandleColor" )
 		else :
-			color = QtGui.QColor( 119, 156, 255, 255 )
+			color = GafferUI._StyleSheet.styleColor( "sliderHandleHighlightColor" )
 		painter.setBrush( QtGui.QBrush( color ) )
 
 		if state == state.DisabledState :

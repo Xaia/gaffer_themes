@@ -183,6 +183,17 @@ _styleColors = {
 	"editScopeButtonBackground" : ( 48, 99, 153 ),
 	"editScopeButtonLowlight" : ( 54, 88, 125 ),
 
+	# Sliders and Timeline
+
+	"sliderTickColor" : ( 0, 0, 0 ),
+	"sliderTrackColor" : ( 0, 0, 0, 0 ),
+	"sliderFillColor" : ( 0, 0, 0, 0 ),
+	"sliderHandleColor" : ( 128, 128, 128 ),
+	"sliderHandleHighlightColor" : ( 119, 156, 255 ),
+	"sliderHandleBorderColor" : ( 0, 0, 0 ),
+	"timelinePlayheadColor" : ( 240, 220, 40 ),
+	"timelineHoverPlayheadColor" : ( 120, 120, 120 ),
+
 }
 
 _themeVariables = {
