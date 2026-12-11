@@ -39,6 +39,7 @@
 #include "GafferUI/GraphGadget.h"
 #include "GafferUI/ImageGadget.h"
 #include "GafferUI/Pointer.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -385,9 +386,22 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 		/// \todo Add `Style::renderBackdropTitleBar()` method so that
 		/// we don't have to hardcode the drawing here.
 		glPushAttrib( GL_CURRENT_BIT );
+			const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
 			if( m_hovered )
 			{
-				glColor4f( 0.466, 0.612, 0.741, 1.0f );
+				if( standardStyle )
+				{
+					const Color3f &c = standardStyle->getColor( StandardStyle::HighlightColor );
+					glColor4f( c.x, c.y, c.z, 1.0f );
+				}
+				else
+				{
+					glColor4f( 0.466, 0.612, 0.741, 1.0f );
+				}
+			}
+			else if( standardStyle && standardStyle->getBackdropCornerRadius() > 0.0f )
+			{
+				glColor4f( 1.0f, 1.0f, 1.0f, 0.06f );
 			}
 			else
 			{

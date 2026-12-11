@@ -524,7 +524,9 @@ StandardStyle::StandardStyle()
 		m_pixelSize( 0.0f ),
 		m_nodeHighlightMode( NodeHighlightMode::Fill ),
 		m_nodeRingWidth( 2.0f ),
-		m_nodeRingOffset( 4.0f )
+		m_nodeRingOffset( 4.0f ),
+		m_nodeFocusMode( NodeFocusMode::Region ),
+		m_backdropCornerRadius( 0.0f )
 {
 	setFont( LabelText, FontLoader::defaultFontLoader()->load( "VeraBd.ttf" ) );
 	setFontScale( LabelText, 1.0f );
@@ -731,6 +733,36 @@ void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderW
 
 void StandardStyle::renderNodeFocusRegion( const Imath::Box2f &contents, float borderWidth, State state ) const
 {
+	if( m_nodeFocusMode == NodeFocusMode::Badge )
+	{
+		const std::string label = "FOCUS";
+		const float textScale = 0.72f;
+		const Box3f rawTextBound = textBound( LabelText, label );
+		const Box3f rawCharBound = characterBound( LabelText );
+		const float textWidth = rawTextBound.size().x * textScale;
+		const float textHeight = rawCharBound.size().y * textScale;
+
+		const float padX = 0.7f;
+		const float padY = 0.34f;
+		const float pillCorner = 0.42f;
+		const float badgeLeft = contents.min.x + 0.15f;
+		const float badgeBottom = contents.max.y + 0.35f;
+
+		const Box2f innerBox(
+			V2f( badgeLeft + pillCorner, badgeBottom + pillCorner ),
+			V2f( badgeLeft + textWidth + 2.0f * padX - pillCorner, badgeBottom + textHeight + 2.0f * padY - pillCorner )
+		);
+		renderFrameInternal( innerBox, pillCorner, 0.0f, m_colors[HighlightColor] );
+
+		const Color4f badgeTextColor( 0.043f, 0.071f, 0.125f, 1.0f );
+		glPushMatrix();
+			glTranslatef( badgeLeft + padX - rawTextBound.min.x * textScale, badgeBottom + padY, 0.0f );
+			glScalef( textScale, textScale, 1.0f );
+			renderText( LabelText, label, Style::NormalState, &badgeTextColor );
+		glPopMatrix();
+		return;
+	}
+
 	renderFrameInternal( contents, borderWidth, 0.0f, Color3f( 0.878f ) );
 }
 
@@ -1031,6 +1063,20 @@ void StandardStyle::renderAnimationKey( const Imath::V2f &position, State state,
 
 void StandardStyle::renderBackdrop( const Imath::Box2f &box, State state, const Imath::Color3f *userColor ) const
 {
+	if( m_backdropCornerRadius > 0.0f )
+	{
+		const V2f s = box.size();
+		const float r = std::min( m_backdropCornerRadius, std::min( s.x, s.y ) * 0.45f );
+		const Box2f inner( box.min + V2f( r ), box.max - V2f( r ) );
+		if( state == HighlightedState )
+		{
+			const float ringW = std::max( 0.15f, m_pixelSize * 2.0f );
+			renderFrameInternal( inner, r + ringW, 0.0f, m_colors[HighlightColor], std::min( ringW / ( r + ringW ), 1.0f ) );
+		}
+		renderFrameInternal( inner, r, std::min( 0.14f / std::max( r, 0.25f ), 0.35f ), userColor ? *userColor : m_colors[RaisedColor] );
+		return;
+	}
+
 	glColor( userColor ? *userColor : m_colors[RaisedColor] );
 
 	renderSolidRectangle( box );
@@ -1300,6 +1346,37 @@ void StandardStyle::setNodeRingOffset( float offset )
 float StandardStyle::getNodeRingOffset() const
 {
 	return m_nodeRingOffset;
+}
+
+void StandardStyle::setNodeFocusMode( NodeFocusMode mode )
+{
+	if( m_nodeFocusMode == mode )
+	{
+		return;
+	}
+	m_nodeFocusMode = mode;
+	changedSignal()( this );
+}
+
+StandardStyle::NodeFocusMode StandardStyle::getNodeFocusMode() const
+{
+	return m_nodeFocusMode;
+}
+
+void StandardStyle::setBackdropCornerRadius( float radius )
+{
+	radius = std::max( 0.0f, radius );
+	if( m_backdropCornerRadius == radius )
+	{
+		return;
+	}
+	m_backdropCornerRadius = radius;
+	changedSignal()( this );
+}
+
+float StandardStyle::getBackdropCornerRadius() const
+{
+	return m_backdropCornerRadius;
 }
 
 void StandardStyle::renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const

@@ -47,6 +47,7 @@
 #include "GafferUI/PlugAdder.h"
 #include "GafferUI/SpacerGadget.h"
 #include "GafferUI/StandardNodule.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -289,7 +290,12 @@ class FocusGadget : public Gadget
 
 				if( !isSelectionRender( reason ) )
 				{
-					style->renderImage( Box2f( center - size, center + size ), focusIconTexture( focussed, m_mouseOver) );
+					const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+					const bool badgeFocusMode = standardStyle && standardStyle->getNodeFocusMode() == StandardStyle::NodeFocusMode::Badge;
+					if( !badgeFocusMode || m_mouseOver || this == g_hoveredFocus )
+					{
+						style->renderImage( Box2f( center - size, center + size ), focusIconTexture( focussed, m_mouseOver) );
+					}
 				}
 				else
 				{

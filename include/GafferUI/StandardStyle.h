@@ -143,6 +143,19 @@ class GAFFERUI_API StandardStyle : public Style
 		void setNodeRingOffset( float offset );
 		float getNodeRingOffset() const;
 
+		enum class NodeFocusMode
+		{
+			Region,
+			Badge
+		};
+
+		void setNodeFocusMode( NodeFocusMode mode );
+		NodeFocusMode getNodeFocusMode() const;
+
+		/// Corner radius in graph units for backdrops. Defaults to `0.0` (sharp rectangle).
+		void setBackdropCornerRadius( float radius );
+		float getBackdropCornerRadius() const;
+
 	private :
 
 		void renderConnectionInternal( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent ) const;
@@ -177,6 +190,8 @@ class GAFFERUI_API StandardStyle : public Style
 		NodeHighlightMode m_nodeHighlightMode;
 		float m_nodeRingWidth;
 		float m_nodeRingOffset;
+		NodeFocusMode m_nodeFocusMode;
+		float m_backdropCornerRadius;
 
 };
 
