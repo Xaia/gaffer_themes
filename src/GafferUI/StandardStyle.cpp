@@ -893,6 +893,41 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 		glUniform1f( g_ringWidthParameter, 0.0f );
 	}
+	else if( shape == NoduleShape::HollowCapsule )
+	{
+		const float majorScale = 1.45f;
+		const float minorRatio = 0.52f;
+		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
+		const float hx = vertical ? radius * minorRatio : radius * majorScale;
+		const float hy = vertical ? radius * majorScale : radius * minorRatio;
+		const float rx = vertical ? 0.5f : 0.5f * ( minorRatio / majorScale );
+		const float ry = vertical ? 0.5f * ( minorRatio / majorScale ) : 0.5f;
+
+		// Fill interior with canvas background so the node edge does not cut through
+		glUniform2f( g_borderRadiusParameter, rx, ry );
+		glUniform1f( g_borderWidthParameter, 0.0f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+		glColor( m_colors[BackgroundColor] );
+
+		glBegin( GL_QUADS );
+			glTexCoord2f( 0, 0 ); glVertex2f( -hx * 0.88f, -hy * 0.88f );
+			glTexCoord2f( 1, 0 ); glVertex2f( hx * 0.88f, -hy * 0.88f );
+			glTexCoord2f( 1, 1 ); glVertex2f( hx * 0.88f, hy * 0.88f );
+			glTexCoord2f( 0, 1 ); glVertex2f( -hx * 0.88f, hy * 0.88f );
+		glEnd();
+
+		glColor( colorForState( RaisedColor, state, userColor ) );
+		glUniform1f( g_ringWidthParameter, 0.42f );
+
+		glBegin( GL_QUADS );
+			glTexCoord2f( 0, 0 ); glVertex2f( -hx, -hy );
+			glTexCoord2f( 1, 0 ); glVertex2f( hx, -hy );
+			glTexCoord2f( 1, 1 ); glVertex2f( hx, hy );
+			glTexCoord2f( 0, 1 ); glVertex2f( -hx, hy );
+		glEnd();
+
+		glUniform1f( g_ringWidthParameter, 0.0f );
+	}
 }
 
 void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor ) const

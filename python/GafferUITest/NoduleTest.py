@@ -51,7 +51,7 @@ class NoduleTest( GafferUITest.TestCase ) :
 
 		self.assertEqual(
 			set( GafferUI.Style.NoduleShape.names.keys() ),
-			{ "Circle", "Capsule", "Diamond", "Ring" }
+			{ "Circle", "Capsule", "Diamond", "Ring", "HollowCapsule" }
 		)
 
 		s = Gaffer.ScriptNode()
@@ -66,15 +66,15 @@ class NoduleTest( GafferUITest.TestCase ) :
 
 		cs = GafferTest.CapturingSlot( v.renderRequestSignal() )
 
-		for shape in ( "capsule", "diamond", "ring", "circle" ) :
+		for shape in ( "capsule", "diamond", "ring", "hollowCapsule", "circle" ) :
 			Gaffer.Metadata.registerValue( s["n"]["op1"], "nodule:shape", shape )
 			self.assertEqual( nodule.bound(), expectedBound )
 
-		self.assertEqual( len( cs ), 4 )
+		self.assertEqual( len( cs ), 5 )
 
 		# Setting the same shape again should not request a redundant redraw.
 		Gaffer.Metadata.registerValue( s["n"]["op1"], "nodule:shape", "circle" )
-		self.assertEqual( len( cs ), 4 )
+		self.assertEqual( len( cs ), 5 )
 
 	def test( self ) :
 

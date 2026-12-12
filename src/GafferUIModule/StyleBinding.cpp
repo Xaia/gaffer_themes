@@ -131,6 +131,7 @@ void GafferUIModule::bindStyle()
 			.value( "Capsule", Style::NoduleShape::Capsule )
 			.value( "Diamond", Style::NoduleShape::Diamond )
 			.value( "Ring", Style::NoduleShape::Ring )
+			.value( "HollowCapsule", Style::NoduleShape::HollowCapsule )
 		;
 
 		SignalClass<Style::UnarySignal, DefaultSignalCaller<Style::UnarySignal>, UnarySlotCaller>( "UnarySignal" );
