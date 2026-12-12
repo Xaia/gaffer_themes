@@ -270,7 +270,58 @@ class _TimelineSlider( GafferUI.Slider ) :
 
 	def _drawBackground( self, painter ) :
 
+		if GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0 :
+			self.__drawThemedRuler( painter )
+			return
+
 		self._drawTicks( painter )
+
+	def __drawThemedRuler( self, painter ) :
+
+		size = self.size()
+		minVal, maxVal, _, _ = self.getRange()
+		valueRange = maxVal - minVal
+		if valueRange <= 0 or size.x <= 0 :
+			return
+
+		tickColor = GafferUI._StyleSheet.styleColor( "sliderTickColor" )
+		majorColor = QtGui.QColor( tickColor )
+		majorColor.setAlpha( 140 )
+		minorColor = QtGui.QColor( tickColor )
+		minorColor.setAlpha( 60 )
+
+		# Choose clean major tick step so major labels stay ~65-95px apart
+		targetMajor = max( 1.0, valueRange / max( 1.0, size.x / 80.0 ) )
+		majorStep = 1
+		for candidate in ( 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000 ) :
+			if candidate >= targetMajor :
+				majorStep = candidate
+				break
+		else :
+			majorStep = int( targetMajor )
+
+		minorStep = max( 1, majorStep // 5 ) if majorStep >= 5 else 1
+
+		font = painter.font()
+		font.setPixelSize( 9 )
+		painter.setFont( font )
+
+		firstMinor = int( minVal // minorStep ) * minorStep
+		v = firstMinor
+		while v <= maxVal :
+			if v >= minVal :
+				x = size.x * ( v - minVal ) / valueRange
+				isMajor = ( v % majorStep == 0 ) or ( v == int( minVal ) )
+				if isMajor :
+					painter.setPen( majorColor )
+					painter.drawLine( QtCore.QPointF( x, size.y - 10 ), QtCore.QPointF( x, size.y ) )
+					label = str( int( v ) )
+					if x + 18 < size.x :
+						painter.drawText( int( x ) + 3, 10, label )
+				else :
+					painter.setPen( minorColor )
+					painter.drawLine( QtCore.QPointF( x, size.y - 5 ), QtCore.QPointF( x, size.y ) )
+			v += minorStep
 
 	def _drawValue( self, painter, value, position, state ) :
 
@@ -282,6 +333,8 @@ class _TimelineSlider( GafferUI.Slider ) :
 			else GafferUI._StyleSheet.styleColor( "timelinePlayheadColor" )
 		)
 		painter.setPen( color )
+
+		themed = GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0
 
 		# Draw vertical line at position if it is inside the
 		# widget, otherwise draw a triangle pointing to where
@@ -317,6 +370,24 @@ class _TimelineSlider( GafferUI.Slider ) :
 			position = max( min( int( position ) - ( lineWidth / 2 ), size.x - lineWidth ), 0 )
 			painter.fillRect( position, 0, lineWidth, size.y, color )
 
+			if themed and state != state.DisabledState :
+				painter.setRenderHint( QtGui.QPainter.RenderHint.Antialiasing, True )
+				painter.setPen( QtCore.Qt.PenStyle.NoPen )
+				painter.setBrush( QtGui.QBrush( color ) )
+				cx = position + 1.0
+				painter.drawPolygon(
+					QtGui.QPolygonF(
+						[
+							QtCore.QPointF( cx - 4.5, 0.0 ),
+							QtCore.QPointF( cx + 4.5, 0.0 ),
+							QtCore.QPointF( cx + 4.5, 5.0 ),
+							QtCore.QPointF( cx, 9.0 ),
+							QtCore.QPointF( cx - 4.5, 5.0 ),
+						]
+					)
+				)
+				painter.setPen( color )
+
 		# Draw frame number to the left of the playhead (unless we'd go off the
 		# edge). Most cursors are pointing to the left so this makes it easier
 		# to read the number when hovering.
@@ -327,6 +398,13 @@ class _TimelineSlider( GafferUI.Slider ) :
 
 		frameText = GafferUI.NumericWidget.valueToString( value )
 		frameTextSize = QtGui.QFontMetrics( painter.font() ).size( QtCore.Qt.TextFlag.TextSingleLine, frameText )
+
+		if themed and state != state.DisabledState :
+			textX = position + 7
+			if textX + frameTextSize.width() + 4 > size.x :
+				textX = position - frameTextSize.width() - 7
+			painter.drawText( textX, frameTextSize.height(), frameText )
+			return
 
 		textMargin = 6
 		textX = position - frameTextSize.width() - textMargin
