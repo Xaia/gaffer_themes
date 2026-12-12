@@ -154,6 +154,10 @@ class GAFFERUI_API GraphGadget : public ContainerGadget
 		size_t downstreamNodeGadgets( const Gaffer::Node *node, std::vector<NodeGadget *> &downstreamNodeGadgets, size_t degreesOfSeparation = std::numeric_limits<size_t>::max() );
 		size_t downstreamNodeGadgets( const Gaffer::Node *node, std::vector<const NodeGadget *> &downstreamNodeGadgets, size_t degreesOfSeparation = std::numeric_limits<size_t>::max() ) const;
 
+		/// Returns true if `node` is currently selected or lies on the upstream
+		/// path feeding a selected node (within a 24-node traversal budget).
+		bool isUpstreamOfSelection( const Gaffer::Node *node ) const;
+
 		/// Finds all the NodeGadgets connected to the specified node
 		/// and appends them to the specified vector. Returns the new size of the vector.
 		/// \note Here "connected" nodes are defined as nodes at the end of
@@ -306,9 +310,12 @@ class GAFFERUI_API GraphGadget : public ContainerGadget
 		GraphLayoutPtr m_layout;
 
 		void applyFocusContexts();
+		void updateUpstreamOfSelection() const;
 
 		ContextTrackerPtr m_contextTracker;
 		Gaffer::Signals::ScopedConnection m_contextTrackerChangedConnection;
+		mutable bool m_upstreamOfSelectionDirty;
+		mutable std::unordered_set<const Gaffer::Node *> m_upstreamOfSelection;
 
 };
 

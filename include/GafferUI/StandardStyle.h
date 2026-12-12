@@ -167,6 +167,14 @@ class GAFFERUI_API StandardStyle : public Style
 		void setBackdropCornerRadius( float radius );
 		float getBackdropCornerRadius() const;
 
+		/// Controls whether a subtle dot grid is rendered behind the graph canvas.
+		/// Defaults to `false`.
+		void setGraphGridVisible( bool visible );
+		bool getGraphGridVisible() const;
+
+		/// Returns the current size of one raster pixel in gadget units (updated on `bind()`).
+		float pixelSize() const;
+
 		/// Controls the maximum and minimum connection line width in graph units.
 		/// Defaults to `( 1.5, 0.5 )`.
 		void setConnectionWidth( float maxWidth, float minWidth = 0.5f );
@@ -226,6 +234,7 @@ class GAFFERUI_API StandardStyle : public Style
 		float m_nodeRingOffset;
 		NodeFocusMode m_nodeFocusMode;
 		float m_backdropCornerRadius;
+		bool m_graphGridVisible;
 		float m_connectionMaxWidth;
 		float m_connectionMinWidth;
 		float m_auxiliaryConnectionWidth;

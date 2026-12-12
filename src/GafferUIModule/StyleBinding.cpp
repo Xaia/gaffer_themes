@@ -139,6 +139,7 @@ void GafferUIModule::bindStyle()
 			.value( "Capsule", Style::NoduleShape::Capsule )
 			.value( "Diamond", Style::NoduleShape::Diamond )
 			.value( "Ring", Style::NoduleShape::Ring )
+			.value( "HollowCapsule", Style::NoduleShape::HollowCapsule )
 		;
 
 		SignalClass<Style::UnarySignal, DefaultSignalCaller<Style::UnarySignal>, UnarySlotCaller>( "UnarySignal" );
@@ -164,6 +165,8 @@ void GafferUIModule::bindStyle()
 			.def( "getNodeFocusMode", &StandardStyle::getNodeFocusMode )
 			.def( "setBackdropCornerRadius", &StandardStyle::setBackdropCornerRadius )
 			.def( "getBackdropCornerRadius", &StandardStyle::getBackdropCornerRadius )
+			.def( "setGraphGridVisible", &StandardStyle::setGraphGridVisible )
+			.def( "getGraphGridVisible", &StandardStyle::getGraphGridVisible )
 			.def( "setConnectionWidth", &StandardStyle::setConnectionWidth, ( arg( "maxWidth" ), arg( "minWidth" ) = 0.5f ) )
 			.def( "getConnectionMaxWidth", &StandardStyle::getConnectionMaxWidth )
 			.def( "getConnectionMinWidth", &StandardStyle::getConnectionMinWidth )

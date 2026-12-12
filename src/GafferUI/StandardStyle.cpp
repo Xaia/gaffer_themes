@@ -503,6 +503,7 @@ StandardStyle::StandardStyle()
 		m_nodeRingOffset( 4.0f ),
 		m_nodeFocusMode( NodeFocusMode::Region ),
 		m_backdropCornerRadius( 0.0f ),
+		m_graphGridVisible( false ),
 		m_connectionMaxWidth( 1.5f ),
 		m_connectionMinWidth( 0.5f ),
 		m_auxiliaryConnectionWidth( 0.2f ),
@@ -706,21 +707,90 @@ void StandardStyle::renderFrame( const Imath::Box2f &frame, float borderWidth, S
 
 void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderWidth, State state, const Imath::Color3f *userColor ) const
 {
-	if( state == HighlightedState && m_nodeHighlightMode == NodeHighlightMode::Ring )
+	if( m_nodeHighlightMode == NodeHighlightMode::Ring )
 	{
-		const float ringWidth = m_nodeRingWidth * m_pixelSize;
-		const float ringOffset = m_nodeRingOffset * m_pixelSize;
-		// Clamp ring extent to StandardNodeGadget::renderBound() padding (2.0 graph units).
-		const float maxRingExtent = 2.0f;
-		const float clampedTotal = std::min( ringOffset + ringWidth, maxRingExtent );
-		const float clampedWidth = std::min( ringWidth, clampedTotal );
-		if( clampedWidth > 0.0f )
+		const bool forSelection = IECoreGL::Selector::currentSelector() != nullptr;
+
+		// Preserve exact outer box size while giving rectangular node cards
+		// the sleeker 8px-style corner radius (oval nodes pass borderWidth > 0.78).
+		Box2f frameContents = contents;
+		float frameRadius = borderWidth;
+		if( borderWidth <= 0.55f )
 		{
-			const float outerPadding = borderWidth + clampedTotal;
-			const float ringFraction = std::min( clampedWidth / outerPadding, 1.0f );
-			renderFrameInternal( contents, outerPadding, 0.0f, m_colors[HighlightColor], ringFraction );
+			const Box2f fullBox( contents.min - V2f( borderWidth ), contents.max + V2f( borderWidth ) );
+			const V2f fullSize = fullBox.size();
+			const float targetRadius = std::min( 0.78f, std::min( fullSize.x, fullSize.y ) * 0.45f );
+			if( targetRadius > borderWidth )
+			{
+				frameRadius = targetRadius;
+				frameContents = Box2f( fullBox.min + V2f( frameRadius ), fullBox.max - V2f( frameRadius ) );
+			}
 		}
-		renderFrameInternal( contents, borderWidth, 0.15f / borderWidth, colorForState( RaisedColor, NormalState, userColor ) );
+
+		if( !forSelection )
+		{
+			// Subtle drop shadow directly behind card
+			glUniform1i( g_isCurveParameter, 0 );
+			glUniform1i( g_borderParameter, 1 );
+			const Box2f shadowBox(
+				frameContents.min - V2f( frameRadius ) + V2f( 0.0f, -0.22f ),
+				frameContents.max + V2f( frameRadius ) + V2f( 0.0f, -0.22f )
+			);
+			const V2f shadowCorners = V2f( frameRadius ) / shadowBox.size();
+			glUniform2f( g_borderRadiusParameter, shadowCorners.x, shadowCorners.y );
+			glUniform1f( g_borderWidthParameter, 0.0f );
+			glUniform1f( g_ringWidthParameter, 0.0f );
+			glUniform1i( g_edgeAntiAliasingParameter, 0 );
+			glUniform1i( g_textureTypeParameter, 0 );
+			glColor4f( 0.0f, 0.0f, 0.0f, 0.28f );
+			glBegin( GL_QUADS );
+				glTexCoord2f( 0, 0 ); glVertex2f( shadowBox.min.x, shadowBox.min.y );
+				glTexCoord2f( 0, 1 ); glVertex2f( shadowBox.min.x, shadowBox.max.y );
+				glTexCoord2f( 1, 1 ); glVertex2f( shadowBox.max.x, shadowBox.max.y );
+				glTexCoord2f( 1, 0 ); glVertex2f( shadowBox.max.x, shadowBox.min.y );
+			glEnd();
+		}
+
+		if( state == HighlightedState )
+		{
+			const float ringWidth = m_nodeRingWidth * m_pixelSize;
+			const float ringOffset = m_nodeRingOffset * m_pixelSize;
+			// Clamp ring extent to StandardNodeGadget::renderBound() padding (2.0 graph units).
+			const float maxRingExtent = 2.0f;
+			const float clampedTotal = std::min( ringOffset + ringWidth, maxRingExtent );
+			const float clampedWidth = std::min( ringWidth, clampedTotal );
+			if( clampedWidth > 0.0f )
+			{
+				const float outerPadding = frameRadius + clampedTotal;
+				if( !forSelection )
+				{
+					// Translucent 7% azure inner halo between card and ring
+					const Box2f haloBox( frameContents.min - V2f( outerPadding ), frameContents.max + V2f( outerPadding ) );
+					const V2f haloCorners = V2f( outerPadding ) / haloBox.size();
+					glUniform1i( g_isCurveParameter, 0 );
+					glUniform1i( g_borderParameter, 1 );
+					glUniform2f( g_borderRadiusParameter, haloCorners.x, haloCorners.y );
+					glUniform1f( g_borderWidthParameter, 0.0f );
+					glUniform1f( g_ringWidthParameter, 0.0f );
+					glUniform1i( g_edgeAntiAliasingParameter, 0 );
+					glUniform1i( g_textureTypeParameter, 0 );
+					const Color3f &hc = m_colors[HighlightColor];
+					glColor4f( hc.x, hc.y, hc.z, 0.08f );
+					glBegin( GL_QUADS );
+						glTexCoord2f( 0, 0 ); glVertex2f( haloBox.min.x, haloBox.min.y );
+						glTexCoord2f( 0, 1 ); glVertex2f( haloBox.min.x, haloBox.max.y );
+						glTexCoord2f( 1, 1 ); glVertex2f( haloBox.max.x, haloBox.max.y );
+						glTexCoord2f( 1, 0 ); glVertex2f( haloBox.max.x, haloBox.min.y );
+					glEnd();
+				}
+				const float ringFraction = std::min( clampedWidth / outerPadding, 1.0f );
+				renderFrameInternal( frameContents, outerPadding, 0.0f, m_colors[HighlightColor], ringFraction );
+			}
+			renderFrameInternal( frameContents, frameRadius, 0.13f / frameRadius, colorForState( RaisedColor, NormalState, userColor ) );
+			return;
+		}
+
+		renderFrameInternal( frameContents, frameRadius, 0.13f / frameRadius, colorForState( RaisedColor, state, userColor ) );
 		return;
 	}
 
@@ -732,29 +802,72 @@ void StandardStyle::renderNodeFocusRegion( const Imath::Box2f &contents, float b
 	if( m_nodeFocusMode == NodeFocusMode::Badge )
 	{
 		const std::string label = "FOCUS";
-		const float textScale = 0.72f;
+		const float textScale = 0.68f;
 		const Box3f rawTextBound = textBound( LabelText, label );
 		const Box3f rawCharBound = characterBound( LabelText );
 		const float textWidth = rawTextBound.size().x * textScale;
 		const float textHeight = rawCharBound.size().y * textScale;
 
-		const float padX = 0.7f;
+		const float padX = 0.6f;
 		const float padY = 0.34f;
+		const float iconWidth = 1.05f;
+		const float iconGap = 0.35f;
 		const float pillCorner = 0.42f;
 		const float badgeLeft = contents.min.x + 0.15f;
-		const float badgeBottom = contents.max.y + 0.35f;
+		const float badgeBottom = contents.max.y + 0.45f;
+		const float totalWidth = padX + iconWidth + iconGap + textWidth + padX;
+		const float totalHeight = textHeight + 2.0f * padY;
 
 		const Box2f innerBox(
 			V2f( badgeLeft + pillCorner, badgeBottom + pillCorner ),
-			V2f( badgeLeft + textWidth + 2.0f * padX - pillCorner, badgeBottom + textHeight + 2.0f * padY - pillCorner )
+			V2f( badgeLeft + totalWidth - pillCorner, badgeBottom + totalHeight - pillCorner )
 		);
 		renderFrameInternal( innerBox, pillCorner, 0.0f, m_colors[FocusRegionColor] );
 
-		const Color4f badgeTextColor( 0.043f, 0.071f, 0.125f, 1.0f );
+		// Crisp eye glyph in dark ink (#0b1220)
+		const Color4f badgeInk( 0.043f, 0.071f, 0.125f, 1.0f );
+		const float eyeCx = badgeLeft + padX + iconWidth * 0.5f;
+		const float eyeCy = badgeBottom + totalHeight * 0.5f;
+		const float eyeRx = iconWidth * 0.48f;
+		const float eyeRy = textHeight * 0.36f;
+
+		glUniform1i( g_isCurveParameter, 0 );
+		glUniform1i( g_borderParameter, 0 );
+		glUniform1i( g_edgeAntiAliasingParameter, 0 );
+		glUniform1i( g_textureTypeParameter, 0 );
+		glColor( badgeInk );
+
+		GLfloat prevLineWidth = 1.0f;
+		glGetFloatv( GL_LINE_WIDTH, &prevLineWidth );
+		glEnable( GL_LINE_SMOOTH );
+		glLineWidth( 1.4f );
+		glBegin( GL_LINE_LOOP );
+			const int eyeSteps = 16;
+			for( int i = 0; i < eyeSteps; ++i )
+			{
+				const float a = 2.0f * (float)M_PI * i / eyeSteps;
+				const float x = cosf( a ) * eyeRx;
+				const float y = sinf( a ) * eyeRy * ( 1.0f - 0.15f * fabsf( cosf( a ) ) );
+				glVertex2f( eyeCx + x, eyeCy + y );
+			}
+		glEnd();
+		glLineWidth( prevLineWidth );
+
+		// Pupil disc
+		const float pupilR = eyeRy * 0.45f;
+		glBegin( GL_TRIANGLE_FAN );
+			glVertex2f( eyeCx, eyeCy );
+			for( int i = 0; i <= 12; ++i )
+			{
+				const float a = 2.0f * (float)M_PI * i / 12;
+				glVertex2f( eyeCx + cosf( a ) * pupilR, eyeCy + sinf( a ) * pupilR );
+			}
+		glEnd();
+
 		glPushMatrix();
-			glTranslatef( badgeLeft + padX - rawTextBound.min.x * textScale, badgeBottom + padY, 0.0f );
+			glTranslatef( badgeLeft + padX + iconWidth + iconGap - rawTextBound.min.x * textScale, badgeBottom + padY, 0.0f );
 			glScalef( textScale, textScale, 1.0f );
-			renderText( LabelText, label, Style::NormalState, &badgeTextColor );
+			renderText( LabelText, label, Style::NormalState, &badgeInk );
 		glPopMatrix();
 		return;
 	}
@@ -892,6 +1005,41 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 		glUniform1f( g_ringWidthParameter, 0.0f );
 	}
+	else if( shape == NoduleShape::HollowCapsule )
+	{
+		const float majorScale = 1.45f;
+		const float minorRatio = 0.52f;
+		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
+		const float hx = vertical ? radius * minorRatio : radius * majorScale;
+		const float hy = vertical ? radius * majorScale : radius * minorRatio;
+		const float rx = vertical ? 0.5f : 0.5f * ( minorRatio / majorScale );
+		const float ry = vertical ? 0.5f * ( minorRatio / majorScale ) : 0.5f;
+
+		// Fill interior with canvas background so the node edge does not cut through
+		glUniform2f( g_borderRadiusParameter, rx, ry );
+		glUniform1f( g_borderWidthParameter, 0.0f );
+		glUniform1f( g_ringWidthParameter, 0.0f );
+		glColor( m_colors[BackgroundColor] );
+
+		glBegin( GL_QUADS );
+			glTexCoord2f( 0, 0 ); glVertex2f( -hx * 0.88f, -hy * 0.88f );
+			glTexCoord2f( 1, 0 ); glVertex2f( hx * 0.88f, -hy * 0.88f );
+			glTexCoord2f( 1, 1 ); glVertex2f( hx * 0.88f, hy * 0.88f );
+			glTexCoord2f( 0, 1 ); glVertex2f( -hx * 0.88f, hy * 0.88f );
+		glEnd();
+
+		glColor( colorForState( RaisedColor, state, userColor ) );
+		glUniform1f( g_ringWidthParameter, 0.42f );
+
+		glBegin( GL_QUADS );
+			glTexCoord2f( 0, 0 ); glVertex2f( -hx, -hy );
+			glTexCoord2f( 1, 0 ); glVertex2f( hx, -hy );
+			glTexCoord2f( 1, 1 ); glVertex2f( hx, hy );
+			glTexCoord2f( 0, 1 ); glVertex2f( -hx, hy );
+		glEnd();
+
+		glUniform1f( g_ringWidthParameter, 0.0f );
+	}
 }
 
 void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor ) const
@@ -902,8 +1050,7 @@ void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath
 void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath::V3f &srcTangent, const Imath::V3f &dstPosition, const Imath::V3f &dstTangent, State state, const Imath::Color3f *userColor, const ConnectionOptions &options ) const
 {
 	const float widthScale = max( 0.0f, options.widthScale );
-	const float connectionWidth = min( m_connectionMaxWidth, max( m_connectionMinWidth, m_pixelSize * 3.0f ) ) * widthScale;
-	glUniform1f( g_lineWidthParameter, connectionWidth );
+	float connectionWidth = min( m_connectionMaxWidth, max( m_connectionMinWidth, m_pixelSize * 3.0f ) ) * widthScale;
 
 	const bool useDash = options.dashed && m_connectionDashLength > 0.0f;
 	if( useDash )
@@ -918,13 +1065,77 @@ void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath
 		glUniform1f( g_dashLengthParameter, 0.0f );
 	}
 
-	glColor( colorForState( ConnectionColor, state, userColor ) );
+	const bool forSelection = IECoreGL::Selector::currentSelector() != nullptr;
+	Color3f wireColor = colorForState( ConnectionColor, state, userColor );
+
+	if( m_nodeHighlightMode == NodeHighlightMode::Ring && !forSelection )
+	{
+		if( state == HighlightedState )
+		{
+			// Subtle azure glow under hovered/selected wire
+			glUniform1f( g_lineWidthParameter, connectionWidth * 2.1f );
+			glColor4f( wireColor.x, wireColor.y, wireColor.z, 0.22f );
+			renderConnectionInternal( srcPosition, srcTangent, dstPosition, dstTangent );
+			connectionWidth *= 1.25f;
+		}
+		else if( options.upstreamHighlighted )
+		{
+			// Upstream active path brightens from #656a72 -> #aab0b9 (+width & subtle glow)
+			wireColor = Color3f( 0.667f, 0.690f, 0.725f );
+			glUniform1f( g_lineWidthParameter, connectionWidth * 1.9f );
+			glColor4f( wireColor.x, wireColor.y, wireColor.z, 0.11f );
+			renderConnectionInternal( srcPosition, srcTangent, dstPosition, dstTangent );
+			connectionWidth *= 1.25f;
+		}
+	}
+
+	glUniform1f( g_lineWidthParameter, connectionWidth );
+	glColor( wireColor );
 
 	renderConnectionInternal( srcPosition, srcTangent, dstPosition, dstTangent );
 
 	if( useDash )
 	{
 		glUniform1f( g_dashLengthParameter, 0.0f );
+	}
+
+	// Crisp midpoint direction chevron (>) when themed and wire is long enough
+	if( m_nodeHighlightMode == NodeHighlightMode::Ring && !forSelection && m_pixelSize < 0.28f )
+	{
+		const V3f rawDelta = dstPosition - srcPosition;
+		const float wireLen = rawDelta.length();
+		if( wireLen > 5.0f )
+		{
+			const V3f dir0 = rawDelta / wireLen;
+			const V3f t0 = srcTangent != V3f( 0 ) ? srcTangent : dir0;
+			const V3f t1 = dstTangent != V3f( 0 ) ? dstTangent : -dir0;
+			const V3f oc0 = srcPosition + t0 * g_endPointSize;
+			const V3f oc1 = dstPosition + t1 * g_endPointSize;
+			const V3f seg = oc1 - oc0;
+			const float segLen = seg.length();
+			if( segLen > 1.5f )
+			{
+				const V3f mid = 0.5f * ( oc0 + oc1 );
+				const V3f fwd = seg / segLen;
+				const V3f perp( -fwd.y, fwd.x, 0.0f );
+				const float chevLen = std::max( 0.42f, std::min( 0.72f, connectionWidth * 0.95f ) );
+				const float chevHalfW = chevLen * 0.68f;
+				const V3f tip = mid + fwd * ( chevLen * 0.5f );
+				const V3f back = mid - fwd * ( chevLen * 0.5f );
+
+				glUniform1i( g_isCurveParameter, 0 );
+				glUniform1i( g_borderParameter, 0 );
+				glUniform1i( g_edgeAntiAliasingParameter, 0 );
+				glUniform1i( g_textureTypeParameter, 0 );
+				glColor( wireColor );
+
+				glBegin( GL_TRIANGLES );
+					glVertex2f( tip.x, tip.y );
+					glVertex2f( back.x + perp.x * chevHalfW, back.y + perp.y * chevHalfW );
+					glVertex2f( back.x - perp.x * chevHalfW, back.y - perp.y * chevHalfW );
+				glEnd();
+			}
+		}
 	}
 }
 
@@ -1512,6 +1723,26 @@ void StandardStyle::setBackdropCornerRadius( float radius )
 float StandardStyle::getBackdropCornerRadius() const
 {
 	return m_backdropCornerRadius;
+}
+
+void StandardStyle::setGraphGridVisible( bool visible )
+{
+	if( m_graphGridVisible == visible )
+	{
+		return;
+	}
+	m_graphGridVisible = visible;
+	changedSignal()( this );
+}
+
+bool StandardStyle::getGraphGridVisible() const
+{
+	return m_graphGridVisible;
+}
+
+float StandardStyle::pixelSize() const
+{
+	return m_pixelSize;
 }
 
 void StandardStyle::setConnectionWidth( float maxWidth, float minWidth )

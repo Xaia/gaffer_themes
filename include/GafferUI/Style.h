@@ -130,7 +130,8 @@ class GAFFERUI_API Style : public IECore::RunTimeTyped
 			Circle,
 			Capsule,
 			Diamond,
-			Ring
+			Ring,
+			HollowCapsule
 		};
 
 		virtual void renderNodeFrame( const Imath::Box2f &contents, float borderWidth, State state = NormalState, const Imath::Color3f *userColor = nullptr ) const = 0;
@@ -142,6 +143,7 @@ class GAFFERUI_API Style : public IECore::RunTimeTyped
 		{
 			float widthScale = 1.0f;
 			bool dashed = false;
+			bool upstreamHighlighted = false;
 		};
 
 		/// The tangents give an indication of which direction is "out" from a node.

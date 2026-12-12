@@ -40,6 +40,7 @@
 #include "GafferUI/GraphGadget.h"
 #include "GafferUI/NodeGadget.h"
 #include "GafferUI/Nodule.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
 #include "Gaffer/Dot.h"
@@ -331,10 +332,37 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 	}
 
 	const_cast<StandardConnectionGadget *>( this )->updateConnectionGeometry();
-	const Style::State state = highlighted() ? Style::HighlightedState : ( m_active ? Style::NormalState : Style::DisabledState );
+
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+	const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+
+	Style::State state = Style::NormalState;
+	bool upstreamHighlight = false;
+	if( ringMode )
+	{
+		const bool wireDirectHighlight = m_hovering || m_dragEnd || m_dotPreview;
+		if( wireDirectHighlight )
+		{
+			state = Style::HighlightedState;
+		}
+		else
+		{
+			state = m_active ? Style::NormalState : Style::DisabledState;
+			const NodeGadget *dstNG = dstNodule()->ancestor<NodeGadget>();
+			const GraphGadget *graphGadget = parent<GraphGadget>();
+			if( dstNG && graphGadget && graphGadget->isUpstreamOfSelection( dstNG->node() ) )
+			{
+				upstreamHighlight = true;
+			}
+		}
+	}
+	else
+	{
+		state = highlighted() ? Style::HighlightedState : ( m_active ? Style::NormalState : Style::DisabledState );
+	}
 
 	V3f minimisedSrcPos, minimisedSrcTangent;
-	minimisedPositionAndTangent( state == Style::HighlightedState, minimisedSrcPos, minimisedSrcTangent );
+	minimisedPositionAndTangent( state == Style::HighlightedState || upstreamHighlight, minimisedSrcPos, minimisedSrcTangent );
 
 	if( m_auxiliary )
 	{
@@ -349,7 +377,7 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 		style->renderConnection(
 			minimisedSrcPos, minimisedSrcTangent, m_dstPos, m_dstTangent,
 			state, m_userColor ? &m_userColor.value() : nullptr,
-			Style::ConnectionOptions{ m_widthScale, m_dashed }
+			Style::ConnectionOptions{ m_widthScale, m_dashed, upstreamHighlight }
 		);
 	}
 
@@ -358,7 +386,7 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 		style->renderConnection(
 			m_srcPos, m_srcTangent, m_dstPosOrig, m_dstTangentOrig,
 			state, m_userColor ? &m_userColor.value() : nullptr,
-			Style::ConnectionOptions{ m_widthScale, m_dashed }
+			Style::ConnectionOptions{ m_widthScale, m_dashed, upstreamHighlight }
 		);
 	}
 

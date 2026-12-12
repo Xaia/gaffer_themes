@@ -243,3 +243,10 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 		s.setBackdropCornerRadius( -2.0 )
 		self.assertAlmostEqual( s.getBackdropCornerRadius(), 0.0 )
 		self.assertEqual( len( cs ), 3 )
+
+		self.assertFalse( s.getGraphGridVisible() )
+		s.setGraphGridVisible( True )
+		self.assertTrue( s.getGraphGridVisible() )
+		self.assertEqual( len( cs ), 4 )
+		s.setGraphGridVisible( True )
+		self.assertEqual( len( cs ), 4 )

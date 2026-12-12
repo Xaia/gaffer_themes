@@ -353,8 +353,11 @@ class Slider( GafferUI.Widget ) :
 
 		size = self.size()
 
-		pen = QtGui.QPen( GafferUI._StyleSheet.styleColor( "sliderHandleBorderColor" ) )
-		pen.setWidth( 1 )
+		borderColor = GafferUI._StyleSheet.styleColor( "sliderHandleBorderColor" )
+		trackActive = GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0
+
+		pen = QtGui.QPen( borderColor )
+		pen.setWidth( 2 if trackActive else 1 )
 		painter.setPen( pen )
 
 		if state == state.NormalState :
@@ -386,6 +389,10 @@ class Slider( GafferUI.Widget ) :
 					]
 				)
 			)
+		elif trackActive :
+			radius = 5.5
+			cx = max( radius + 1.0, min( float( size.x ) - radius - 1.0, float( position ) ) )
+			painter.drawEllipse( QtCore.QPointF( cx, size.y * 0.5 ), radius, radius )
 		else :
 			painter.drawEllipse( QtCore.QPoint( position, size.y / 2 ), size.y / 4, size.y / 4 )
 

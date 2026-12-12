@@ -575,6 +575,10 @@ bool StandardNodule::updateShape()
 		{
 			shape = Style::NoduleShape::Ring;
 		}
+		else if( d->readable() == "hollowCapsule" )
+		{
+			shape = Style::NoduleShape::HollowCapsule;
+		}
 	}
 
 	if( shape == m_shape )

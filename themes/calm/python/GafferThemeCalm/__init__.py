@@ -85,11 +85,45 @@ def _buildExtraStyleSheet() :
 	controlIconsQss = ""
 	if gfx :
 		controlIconsQss = """
-	QCheckBox::indicator {{
-		width: 20px;
-		height: 20px;
+	QLabel#gafferPlugLabel[gafferShowValueChangedIndicator="true"][gafferValueChanged="true"] {{
+		background-image: url({gfx}/calmValueChanged.png);
+		background-repeat: no-repeat;
+		background-position: left center;
+		color: #e4e6e9;
+	}}
+
+	QCheckBox#gafferCollapsibleToggle::indicator {{
+		width: 12px;
+		height: 12px;
 		background-color: transparent;
-		border-radius: 4px;
+	}}
+	QCheckBox#gafferCollapsibleToggle::indicator:unchecked {{
+		image: url({gfx}/calmArrowDown.png);
+	}}
+	QCheckBox#gafferCollapsibleToggle::indicator:checked {{
+		image: url({gfx}/calmArrowRight.png);
+	}}
+	QCheckBox#gafferCollapsibleToggle::indicator:unchecked:hover,
+	QCheckBox#gafferCollapsibleToggle::indicator:unchecked:focus {{
+		image: url({gfx}/calmArrowDownHover.png);
+	}}
+	QCheckBox#gafferCollapsibleToggle::indicator:checked:hover,
+	QCheckBox#gafferCollapsibleToggle::indicator:checked:focus {{
+		image: url({gfx}/calmArrowRightHover.png);
+	}}
+
+	QTreeView::branch:closed:has-children {{
+		image: url({gfx}/calmArrowRight.png);
+	}}
+	QTreeView::branch:open:has-children {{
+		image: url({gfx}/calmArrowDown.png);
+	}}
+
+	QCheckBox::indicator {{
+		width: 18px;
+		height: 18px;
+		background-color: transparent;
+		border-radius: 3px;
 	}}
 
 	QCheckBox::indicator:unchecked {{
@@ -132,8 +166,8 @@ def _buildExtraStyleSheet() :
 	}}
 
 	QCheckBox[gafferDisplayMode="Switch"]::indicator {{
-		width: 32px;
-		height: 20px;
+		width: 30px;
+		height: 16px;
 	}}
 	QCheckBox[gafferDisplayMode="Switch"]::indicator:unchecked {{
 		image: url({gfx}/calmToggleOff.png);
@@ -200,350 +234,416 @@ def _buildExtraStyleSheet() :
 
 	return """
 	/* ===================================================================== */
-	/* Calm (v3) structural chrome overrides                                 */
+	/* Calm (v3) exact Graphite tonal surfaces & modern chrome               */
+	/* Surfaces: s0=#111214 s1=#17181a s2=#1c1d20 s3=#222326 s4=#292a2e      */
+	/*           s5=#313337 s6=#4a4d53 border=#2e3034 accent=#5aa2f0         */
 	/* ===================================================================== */
 
 	*[gafferClasses~="GafferUI.Window"] {
-		background-color: $backgroundDarkest;
-		border: 1px solid $borderColor;
+		background-color: #17181a;
+		border: none;
+		color: #e4e6e9;
 		font-family: "Inter", "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
+		font-size: 12px;
 	}
 
 	QLabel, QCheckBox, QPushButton, QComboBox, QMenu, QMenuBar,
 	QTabBar, QLineEdit, QAbstractItemView, QPlainTextEdit, QDateTimeEdit {
 		font-family: "Inter", "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
-		font-size: $font;
-		selection-background-color: rgba(90, 162, 240, 96);
-		selection-color: $foreground;
+		font-size: 12px;
+		color: #e4e6e9;
+		selection-background-color: #24476e;
+		selection-color: #e4e6e9;
 	}
 
-	/* Menu bar & top header strip */
+	QLabel#gafferPlugLabel {
+		color: #a2a6ad;
+	}
+
+	/* Menu bar (#111214) */
 
 	QMenuBar, #gafferMenuBarWidgetContainer {
-		background-color: $backgroundDarker;
-		border-bottom: 1px solid $borderColor;
+		background-color: #111214;
+		border-bottom: 1px solid #2e3034;
 		font-weight: 500;
-		padding: 1px 4px;
+		min-height: 30px;
+		padding: 0px 6px;
 	}
 
 	QMenuBar::item {
 		background-color: transparent;
-		color: #b7bcc4;
-		padding: 5px 9px;
-		border-radius: 4px;
-		margin: 2px 1px;
+		color: #e4e6e9;
+		padding: 5px 11px;
+		border-radius: 3px;
+		margin: 3px 1px;
 	}
 
 	QMenuBar::item:selected, QMenuBar::item:pressed {
-		background-color: rgba(255, 255, 255, 18);
-		color: $foreground;
+		background-color: #5aa2f0;
+		color: #0b1220;
 	}
 
 	QMenu {
-		background-color: #212328;
-		border: 1px solid #353841;
-		border-radius: 6px;
-		padding: 5px 4px;
+		background-color: #313337;
+		border: 1px solid #4a4d53;
+		border-radius: 5px;
+		padding: 5px;
 	}
 
 	QMenu::item {
-		color: $foreground;
-		padding: 5px 24px 5px 20px;
-		border-radius: 4px;
-		margin: 1px 3px;
+		color: #e4e6e9;
+		padding: 5px 24px 5px 22px;
+		border-radius: 3px;
+		margin: 1px 0px;
 	}
 
 	QMenu::item:selected {
-		background-color: rgba(90, 162, 240, 64);
-		color: #f3f5f8;
+		background-color: #5aa2f0;
+		color: #0b1220;
+	}
+
+	QMenu::item:disabled {
+		color: #6b6f76;
 	}
 
 	QMenu::separator {
 		height: 1px;
-		background-color: #30333b;
-		margin: 4px 8px;
+		background-color: #4a4d53;
+		margin: 4px 6px;
 	}
 
 	QLabel#gafferMenuTitle {
-		background-color: #191b1f;
-		color: #9ba1ab;
+		background-color: #222326;
+		color: #a2a6ad;
 		font-weight: 600;
 		padding: 6px 20px;
-		border-bottom: 1px solid #2c2f36;
+		border-bottom: 1px solid #2e3034;
 		margin-bottom: 4px;
 	}
 
 	QLabel#gafferMenuLabeledDivider {
 		background-color: transparent;
-		color: #868c96;
+		color: #a2a6ad;
 		font-weight: 600;
+		font-size: 11px;
 		padding: 5px 16px 3px 16px;
-		margin-top: 2px;
-		margin-bottom: 2px;
 	}
 
-	/* Modern flat panels & underlined tabs */
+	/* Floating rounded #222326 panes with #1c1d20 tab strips */
+
+	QTabWidget {
+		background-color: #1c1d20;
+	}
 
 	QTabWidget::pane {
-		background-color: $background;
-		top: -1px;
-		border: 1px solid $borderColor;
-		border-radius: $roundedCornerRadius;
-		border-top-left-radius: 0px;
-	}
-
-	QTabWidget QTabWidget::pane {
-		background-color: #212328;
-		border: 1px solid #2e3138;
-		border-radius: $widgetCornerRadius;
-		border-top-left-radius: 0px;
+		background-color: #222326;
+		top: 0px;
+		border: none;
+		border-bottom-left-radius: 6px;
+		border-bottom-right-radius: 6px;
+		border-top-right-radius: 6px;
 	}
 
 	QTabWidget[gafferHighlighted="true"]::pane {
-		border: 1px solid $brightColor;
-		top: -1px;
+		border: 1px solid #5aa2f0;
+		top: 0px;
 	}
 
 	QTabBar {
-		background-color: transparent;
+		background-color: #1c1d20;
 		font-weight: 500;
 	}
 
 	QTabBar::tab {
-		color: #8d939e;
+		color: #a2a6ad;
 		background-color: transparent;
 		border: none;
-		border-bottom: 2px solid transparent;
-		border-top-left-radius: 5px;
-		border-top-right-radius: 5px;
-		padding: 5px 11px;
+		border-top: 2px solid transparent;
+		border-top-left-radius: 4px;
+		border-top-right-radius: 4px;
+		padding: 6px 13px;
+		margin-top: 3px;
 		margin-right: 2px;
 		font-weight: 500;
 	}
 
 	QTabBar::tab:selected {
-		color: $foreground;
-		background-color: #24262c;
+		color: #e4e6e9;
+		background-color: #222326;
 		border: none;
-		border-bottom: 2px solid $brightColor;
-		font-weight: 600;
+		border-top: 2px solid #5aa2f0;
+		font-weight: 500;
 	}
 
 	QTabBar::tab:!selected {
-		color: #8d939e;
+		color: #a2a6ad;
 		background-color: transparent;
 		border: none;
-		border-bottom: 2px solid transparent;
+		border-top: 2px solid transparent;
 	}
 
 	QTabBar::tab:!selected:hover {
-		color: #cfd3da;
-		background-color: rgba(255, 255, 255, 10);
+		color: #e4e6e9;
+		background-color: #35373c;
+	}
+
+	/* Nested subtabs (Node Editor: Parameters | Transform | Visualisation | Node) */
+
+	QTabWidget QTabWidget {
+		background-color: transparent;
+	}
+
+	QTabWidget QTabWidget::pane {
+		background-color: #222326;
+		border: none;
+		border-top: 1px solid #2e3034;
+		border-radius: 0px;
+		top: -1px;
+	}
+
+	QTabWidget QTabWidget > QTabBar {
+		background-color: transparent;
+	}
+
+	QTabWidget QTabWidget > QTabBar::tab {
+		color: #a2a6ad;
+		background-color: transparent;
+		border: none;
+		border-top: none;
+		border-bottom: 2px solid transparent;
+		border-top-left-radius: 4px;
+		border-top-right-radius: 4px;
+		padding: 6px 12px;
+		margin-top: 4px;
+		margin-right: 4px;
 	}
 
 	QTabWidget QTabWidget > QTabBar::tab:selected {
-		color: $foreground;
-		background-color: #282b32;
+		color: #e4e6e9;
+		background-color: #292a2e;
 		border: none;
-		border-bottom: 2px solid $brightColor;
+		border-top: none;
+		border-bottom: 2px solid #5aa2f0;
 	}
 
 	QTabWidget QTabWidget > QTabBar::tab:!selected {
-		color: #8d939e;
+		color: #a2a6ad;
 		background-color: transparent;
 		border: none;
 		border-bottom: 2px solid transparent;
 	}
 
-	QTabWidget[gafferHighlighted="true"] > QTabBar::tab:selected {
-		border: none;
-		border-bottom: 2px solid $brightColor;
+	QTabWidget QTabWidget > QTabBar::tab:!selected:hover {
+		color: #e4e6e9;
+		background-color: #292a2e;
 	}
 
-	QTabWidget[gafferHighlighted="true"] > QTabBar::tab:!selected {
-		border-bottom: 2px solid transparent;
-	}
-
-	/* Splitters */
+	/* Splitters: clean 4px #17181a panel gutters */
 
 	QSplitter::handle:vertical {
-		height: 3px;
-		background-color: $backgroundDarkest;
+		height: 4px;
+		background-color: #17181a;
 		border: none;
 		margin: 0px;
 		padding: 0px;
 	}
 
 	QSplitter::handle:horizontal {
-		width: 3px;
-		background-color: $backgroundDarkest;
+		width: 4px;
+		background-color: #17181a;
 		border: none;
 		margin: 0px;
 		padding: 0px;
 	}
 
 	QSplitter::handle:hover {
-		background-color: $brightColor;
+		background-color: #5aa2f0;
 	}
 
-	/* Inputs & Search */
+	/* Node Editor Collapsible section bars (full-width #292a2e rounded pills) */
+
+	QCheckBox#gafferCollapsibleToggle {
+		background-color: #292a2e;
+		color: #e4e6e9;
+		font-weight: 600;
+		font-size: 13px;
+		border-radius: 4px;
+		padding: 5px 10px;
+		margin: 3px 2px 2px 2px;
+		min-height: 20px;
+	}
+
+	QCheckBox#gafferCollapsibleToggle:checked {
+		color: #a2a6ad;
+		font-weight: 500;
+	}
+
+	QCheckBox#gafferCollapsibleToggle:hover {
+		background-color: #313337;
+		color: #e4e6e9;
+	}
+
+	/* Soft #313337 input fields on #222326 surfaces */
 
 	QLineEdit, QPlainTextEdit {
-		background-color: #16181c;
-		color: $foreground;
-		border: 1px solid #30333b;
-		border-radius: $controlCornerRadius;
-		padding: 3px 6px;
-		min-height: 16px;
+		background-color: #313337;
+		color: #e4e6e9;
+		border: 1px solid transparent;
+		border-radius: 3px;
+		padding: 2px 7px;
+		min-height: 20px;
+	}
+
+	QLineEdit[gafferClass="GafferUI.NumericWidget"] {
+		font-family: $monospaceFontFamily;
+		font-size: 12px;
 	}
 
 	QLineEdit[readOnly="true"], QPlainTextEdit[readOnly="true"] {
-		background-color: #1c1e23;
-		color: #9ba1ab;
-		border: 1px solid #282b32;
-		padding: 3px 6px;
+		background-color: #2a2b2f;
+		color: #a2a6ad;
+		border: 1px solid transparent;
+		padding: 2px 7px;
 	}
 
 	QLineEdit:focus, QPlainTextEdit[readOnly="false"]:focus, QLineEdit[gafferHighlighted="true"] {
-		background-color: #191c22;
-		border: 1px solid $brightColor;
-		padding: 3px 6px;
+		background-color: #313337;
+		border: 1px solid #5aa2f0;
+		padding: 2px 7px;
 	}
 
 	QLineEdit[gafferError="true"], QPlainTextEdit[gafferError="true"] {
-		background-color: rgba(242, 96, 90, 38);
-		border: 1px solid $errorColor;
-		color: #ffd6d4;
+		background-color: #462c2d;
+		border: 1px solid #f2605a;
+		color: #ffd9d6;
 	}
 
 	QLineEdit[gafferAnimated="true"] {
-		background-color: $animatedColor;
-		border: 1px solid #484c57;
-		border-left: 2px solid #8f959e;
-		padding: 3px 6px;
+		background-color: #383a40;
+		color: #e4e6e9;
+		border: 1px solid #4a4d53;
+		padding: 2px 7px;
 	}
 
 	#gafferSearchField {
-		background-color: #16181c;
-		border: 1px solid #2f323a;
-		border-radius: 6px;
-		min-height: 22px;
-		height: 22px;
-		padding-left: 22px;
+		background-color: #313337;
+		border: 1px solid transparent;
+		border-radius: 4px;
+		min-height: 24px;
+		height: 24px;
+		padding-left: 24px;
 		padding-right: 8px;
-		margin-left: 4px;
-		margin-right: 4px;
+		margin: 4px;
 	}
 
 	#gafferSearchField:focus {
-		border: 1px solid $brightColor;
+		border: 1px solid #5aa2f0;
 	}
 
-	/* Flat modern buttons & comboboxes (no glossy gradients) */
+	/* Flat tonal buttons & dropdowns (#313337 / #3d3f44) */
 
 	QPushButton[gafferWithFrame="true"],
 	QComboBox,
 	QPushButton[gafferWithFrame="true"][gafferThinButton="true"],
 	*[gafferPlugValueWidget="true"] QPushButton[gafferWithFrame="true"][gafferClass="GafferUI.MenuButton"] {
-		background-color: #262930;
-		color: $foreground;
-		border: 1px solid #353942;
-		border-radius: $widgetCornerRadius;
-		padding: 3px 8px;
+		background-color: #313337;
+		color: #e4e6e9;
+		border: 1px solid #3c3f45;
+		border-radius: 4px;
+		padding: 3px 9px;
 		margin: 1px;
 		font-weight: 500;
+		min-height: 18px;
 	}
 
 	QPushButton[gafferWithFrame="true"][gafferClass="GafferUI.MenuButton"] {
-		padding: 3px 7px;
+		padding: 3px 8px;
 	}
 
 	QPushButton[gafferWithFrame="true"]:hover,
 	QComboBox:hover,
 	QPushButton[gafferWithFrame="true"][gafferThinButton="true"]:hover,
 	*[gafferPlugValueWidget="true"] QPushButton[gafferWithFrame="true"][gafferClass="GafferUI.MenuButton"]:hover {
-		background-color: #2f333c;
-		border-color: #484d59;
+		background-color: #3e4147;
+		border-color: #4a4d53;
 	}
 
 	QPushButton[gafferWithFrame="true"]:focus,
 	QComboBox:focus {
-		border-color: $brightColor;
+		border-color: #5aa2f0;
 	}
 
 	QPushButton[gafferWithFrame="true"]:pressed {
-		background-color: $brightColor;
-		border-color: $brightColor;
-		color: $brightColorForeground;
+		background-color: #5aa2f0;
+		border-color: #5aa2f0;
+		color: #0b1220;
 	}
 
 	QPushButton[gafferWithFrame="true"]:disabled,
 	QPushButton[gafferWithFrame="true"][gafferClass="GafferUI.MenuButton"]:disabled,
 	QPushButton[gafferWithFrame="true"][gafferUnclickable="true"] {
-		background-color: #1e2025;
-		border-color: #2a2d34;
-		color: #656a72;
+		background-color: #27282c;
+		border-color: #2e3034;
+		color: #6b6f76;
 	}
 
 	#gafferMenuBarWidgetContainer QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"] {
-		background-color: #252830;
-		border: 1px solid #353942;
-		border-radius: 5px;
-		padding: 2px 22px 2px 8px;
-		min-height: 16px;
-		margin-top: 2px;
-		margin-bottom: 2px;
+		background-color: #292a2e;
+		border: 1px solid #2e3034;
+		border-radius: 4px;
+		padding: 2px 22px 2px 9px;
+		min-height: 18px;
+		margin: 2px 1px;
 	}
 
 	#gafferMenuBarWidgetContainer QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"]:hover {
-		background-color: #2f333d;
-		border-color: #484d5a;
+		background-color: #313337;
+		border-color: #4a4d53;
 	}
 
 	*[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"],
 	#gafferMenuBarWidgetContainer *[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"] {
-		background-color: #1f3248;
-		border: 1px solid #34567c;
+		background-color: #292a2e;
+		border: 1px solid #3b3e45;
 		border-radius: 5px;
-		color: #d8e8fa;
-		padding: 2px 22px 2px 8px;
-		min-height: 16px;
+		color: #e4e6e9;
+		padding: 2px 22px 2px 9px;
+		min-height: 18px;
 	}
 
 	*[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"]:hover,
 	#gafferMenuBarWidgetContainer *[gafferClass="GafferUI.EditScopeUI.EditScopePlugValueWidget"] QPushButton[gafferWithFrame="true"][gafferMenuIndicator="true"]:hover {
-		background-color: #27405d;
-		border-color: $brightColor;
+		background-color: #313337;
+		border-color: #5aa2f0;
 	}
 
 	QComboBox {
-		padding: 3px 6px;
+		padding: 2px 7px;
 	}
 
 	QComboBox QAbstractItemView {
-		background-color: #212328;
-		border: 1px solid #353841;
-		border-radius: 5px;
-		selection-background-color: rgba(90, 162, 240, 72);
-		selection-color: $foreground;
+		background-color: #313337;
+		border: 1px solid #4a4d53;
+		border-radius: 4px;
+		selection-background-color: #5aa2f0;
+		selection-color: #0b1220;
 		padding: 3px;
 	}
 
-	/* Clean flat TreeViews & Tables (no loud zebra stripes!) */
+	/* HierarchyView & TreeViews (#222326, #292a2e headers, #24476e selection + left accent) */
 
 	QTreeView {
-		background-color: #1b1d21;
-		border: 1px solid #282b32;
-		border-radius: $widgetCornerRadius;
-		padding: 2px;
-		alternate-background-color: rgba(255, 255, 255, 4);
+		background-color: #222326;
+		border: none;
+		padding: 0px;
+		alternate-background-color: #26272a;
 		paint-alternating-row-colors-for-empty-area: 0;
 	}
 
 	QTreeView::item {
 		padding-top: 2px;
 		padding-bottom: 2px;
-		border-radius: 3px;
+		border-left: 3px solid transparent;
 	}
 
 	*[gafferClass="GafferSceneUI.HierarchyView"] QTreeView::item,
@@ -554,48 +654,49 @@ def _buildExtraStyleSheet() :
 	*[gafferClass="GafferSceneUI._HistoryWindow"] QTreeView::item,
 	*[gafferClass="GafferSceneUI.LightLinkingEditor"] QTreeView::item,
 	*[gafferClass="GafferSceneUI.SetEditor"] QTreeView::item {
-		height: 23px;
+		height: 26px;
 		padding-top: 0px;
 		padding-bottom: 0px;
 	}
 
 	QTreeView::item:hover {
-		background-color: rgba(255, 255, 255, 10);
+		background-color: #35373c;
 	}
 
-	QTreeView::item:selected {
-		background-color: rgba(90, 162, 240, 72);
-		color: #f0f4fa;
+	QTreeView::branch:selected,
+	QTreeView::branch:selected:active,
+	QTreeView::branch:selected:!active {
+		background-color: #24476e;
+	}
+
+	QTreeView::item:selected,
+	QTreeView::item:selected:active,
+	QTreeView::item:selected:!active {
+		background-color: #24476e;
+		border-left: 3px solid #5aa2f0;
+		color: #e4e6e9;
 	}
 
 	QHeaderView::section {
-		background-color: #1d1f24;
-		color: #8b919c;
-		font-weight: 600;
+		background-color: #292a2e;
+		color: #a2a6ad;
+		font-weight: 500;
+		font-size: 11px;
 		border: none;
-		border-bottom: 1px solid #2c2f36;
-		padding: 4px 6px;
+		border-bottom: 1px solid #2e3034;
+		padding: 5px 8px;
 		margin: 0px;
 	}
 
 	_TableView {
-		background-color: #1b1d21;
-		gridline-color: #282b32;
-		border: 1px solid #282b32;
-		border-radius: $widgetCornerRadius;
+		background-color: #222326;
+		gridline-color: #2e3034;
+		border: none;
 	}
 
 	_TableView::item:selected, QTableView::item:selected {
-		background-color: rgba(90, 162, 240, 72);
-		color: #f0f4fa;
-	}
-
-	/* Collapsible sections */
-
-	QCheckBox#gafferCollapsibleToggle {
-		color: #d6d9df;
-		font-weight: 600;
-		padding: 3px 0px;
+		background-color: #24476e;
+		color: #e4e6e9;
 	}
 
 	/* Modern slim scrollbars */
@@ -629,7 +730,7 @@ def _buildExtraStyleSheet() :
 	}
 
 	QScrollBar::handle {
-		background-color: rgba(255, 255, 255, 28);
+		background-color: #4a4d53;
 		border-radius: 4px;
 		border: none;
 	}
@@ -643,49 +744,62 @@ def _buildExtraStyleSheet() :
 	}
 
 	QScrollBar::handle:hover {
-		background-color: rgba(255, 255, 255, 58);
+		background-color: #6b6f76;
 	}
 
 	QScrollBar::handle:pressed {
-		background-color: $brightColor;
+		background-color: #5aa2f0;
 	}
 
 	/* Dark glass tooltips */
 
 	QToolTip {
-		background-color: #181a1f;
-		color: $foreground;
-		border: 1px solid #353942;
+		background-color: #17181a;
+		color: #e4e6e9;
+		border: 1px solid #4a4d53;
 		border-radius: 5px;
 		padding: 5px 8px;
 	}
 
-	/* Viewer tool rail & frosted glass HUD overlays */
+	/* Viewer toolbar & floating tool rail (#262629 toolbar, #222326 tool rail, #5aa2f0 active tool) */
+
+	*[gafferClass="GafferUI.Viewer"] *[gafferClass="GafferUI.StandardNodeToolbar"],
+	*[gafferClass="GafferUI.Viewer"] *[gafferClass="GafferUI.Viewer._Toolbar"] {
+		background-color: #262629;
+		border-bottom: 1px solid #2e3034;
+	}
+
+	*[gafferClass="GafferUI.Viewer._ToolChooser"] {
+		background-color: rgba(34, 35, 38, 232);
+		border: 1px solid #2e3034;
+		border-radius: 7px;
+		padding: 3px;
+	}
 
 	QCheckBox[gafferDisplayMode="Tool"] {
-		background-color: rgba(24, 26, 30, 224);
-		border: 1px solid #31343d;
-		border-radius: 6px;
-		width: 30px;
-		height: 30px;
-		padding-left: 4px;
+		background-color: transparent;
+		border: 1px solid transparent;
+		border-radius: 5px;
+		width: 28px;
+		height: 28px;
+		padding-left: 3px;
 	}
 
 	QCheckBox[gafferDisplayMode="Tool"]:checked {
-		background-color: $brightColor;
-		border-color: $brightColor;
+		background-color: #5aa2f0;
+		border-color: #5aa2f0;
 	}
 
 	QCheckBox[gafferDisplayMode="Tool"]:hover {
-		border-color: $brightColor;
+		border-color: #4a4d53;
 		border-width: 1px;
-		padding-left: 4px;
-		background-color: rgba(45, 49, 58, 236);
+		padding-left: 3px;
+		background-color: #313337;
 	}
 
 	QCheckBox[gafferDisplayMode="Tool"]:checked:hover {
-		background-color: #6eb0f4;
-		border-color: #6eb0f4;
+		background-color: #7ab5f4;
+		border-color: #7ab5f4;
 	}
 
 	#gafferColorInspector,
@@ -696,19 +810,19 @@ def _buildExtraStyleSheet() :
 	*[gafferClass="GafferSceneUI.ImageSelectionToolUI._StatusWidget"],
 	*[gafferClass="GafferSceneUI.PaintToolUI._StatusWidget"],
 	*[gafferClass="GafferSceneUI._SceneViewInspector"] > QFrame {
-		background-color: $overlayBackground;
-		border: 1px solid $overlayBorderColor;
+		background-color: rgba(17, 18, 20, 210);
+		border: 1px solid rgba(255, 255, 255, 20);
 		border-radius: 7px;
-		padding: 4px 8px;
+		padding: 5px 10px;
 	}
 
 	/* Breadcrumbs & Pinning */
 
 	QWidget[gafferClass="GafferUI.BreadCrumbsWidget"] {
-		background-color: #16181c;
-		border: 1px solid #2e3139;
-		border-radius: 5px;
-		padding: 1px 4px;
+		background-color: #222326;
+		border: 1px solid #4a4d53;
+		border-radius: 7px;
+		padding: 2px 6px;
 	}
 
 	QFrame[gafferClass="GafferUI.CompoundEditor._PinningWidget"] {
@@ -719,24 +833,86 @@ def _buildExtraStyleSheet() :
 	/* Progress bars */
 
 	QProgressBar {
-		background-color: #25282f;
-		border: 1px solid #323640;
-		border-radius: 4px;
-		height: 8px;
+		background-color: #2e3034;
+		border: none;
+		border-radius: 3px;
+		height: 6px;
 		padding: 0px;
 		text-align: center;
 	}
 
 	QProgressBar::chunk:horizontal {
-		background-color: $brightColor;
+		background-color: #5aa2f0;
 		border-radius: 3px;
 	}
 
-	/* Timeline bar */
+	/* Timeline bar (#17181a, #292a2e transport pills, crisp frame inputs) */
 
 	*[gafferClass="GafferUI.Timeline"] {
-		background-color: #17191d;
-		border-top: 1px solid $borderColor;
+		background-color: #17181a;
+		border-top: 1px solid #2e3034;
+		min-height: 40px;
+	}
+
+	*[gafferClass="GafferUI.Timeline"] QLineEdit {
+		background-color: #292a2e;
+		border: 1px solid #2e3034;
+		border-radius: 3px;
+		padding: 1px 1px;
+		font-size: 11px;
+		min-height: 20px;
+	}
+
+	*[gafferClass="GafferUI.Timeline"] QLineEdit:focus {
+		background-color: #313337;
+		border-color: #5aa2f0;
+	}
+
+	*[gafferClass="GafferUI.Timeline"] QPushButton {
+		background-color: #292a2e;
+		border: 1px solid #2e3034;
+		border-radius: 3px;
+		padding: 3px 6px;
+		min-width: 24px;
+		min-height: 22px;
+	}
+
+	*[gafferClass="GafferUI.Timeline"] QPushButton:hover {
+		background-color: #313337;
+		border-color: #4a4d53;
+	}
+
+	/* Node Editor header polish */
+
+	*[gafferClass="GafferUI.NodeEditor"] QLabel[gafferClass="GafferUI.Label"] {
+		color: #a2a6ad;
+		font-size: 11px;
+		padding-right: 4px;
+	}
+
+	*[gafferClass="GafferUI.NodeEditor"] QLineEdit[gafferClass="GafferUI.NameWidget"] {
+		background-color: transparent;
+		border: 1px solid transparent;
+		font-size: 13px;
+		font-weight: 600;
+		color: #e4e6e9;
+		padding: 1px 4px;
+	}
+
+	*[gafferClass="GafferUI.NodeEditor"] QLineEdit[gafferClass="GafferUI.NameWidget"]:hover {
+		background-color: #292a2e;
+		border-color: #3b3d42;
+	}
+
+	*[gafferClass="GafferUI.NodeEditor"] QLineEdit[gafferClass="GafferUI.NameWidget"]:focus {
+		background-color: #313337;
+		border-color: #5aa2f0;
+	}
+
+	/* PlugValueWidget label indentation & row breathing room */
+
+	*[gafferClass="GafferUI.PlugLayout"] {
+		background-color: #222326;
 	}
 """ + controlIconsQss
 
@@ -744,69 +920,69 @@ class CalmTheme( GafferUI.Theme ) :
 
 	name = "calm"
 	label = "Calm"
-	description = "Neutral low-chroma graphite UI with modern flat chrome, azure selection ring, two-line node cards, monochrome node glyphs, typed port shapes and weighted grey wires."
+	description = "Neutral low-chroma graphite UI matching v3-calm boards: #222326 tonal panes, #313337 fields, #383838 neutral viewer, #1b1c1f dot-grid graph, two-line cards, badges, typed ports, and azure selection ring."
 	apiVersion = 1
 
 	def styleSheet( self ) :
 
 		colors = {
-			"backgroundDarkest" : ( 17, 18, 21 ),
-			"backgroundDarker" : ( 22, 24, 28 ),
+			"backgroundDarkest" : ( 17, 18, 20 ),
+			"backgroundDarker" : ( 23, 24, 26 ),
 
-			"backgroundDark" : ( 25, 27, 31 ),
-			"backgroundDarkTransparent" : ( 24, 26, 30, 224 ),
-			"backgroundDarkHighlight" : ( 38, 40, 46 ),
+			"backgroundDark" : ( 28, 29, 32 ),
+			"backgroundDarkTransparent" : ( 28, 29, 32, 224 ),
+			"backgroundDarkHighlight" : ( 39, 40, 43 ),
 
-			"backgroundLowlight" : ( 27, 29, 33 ),
-			"backgroundMidLowlight" : ( 28, 30, 35 ),
-			"background" : ( 29, 31, 35 ),
-			"backgroundAlt" : ( 27, 29, 33 ),
-			"backgroundHighlight" : ( 42, 44, 50 ),
+			"backgroundLowlight" : ( 30, 31, 33 ),
+			"backgroundMidLowlight" : ( 32, 33, 36 ),
+			"background" : ( 34, 35, 38 ),
+			"backgroundAlt" : ( 31, 32, 35 ),
+			"backgroundHighlight" : ( 45, 46, 49 ),
 
-			"backgroundRaisedLowlight" : ( 32, 34, 39 ),
-			"backgroundRaised" : ( 35, 37, 42 ),
-			"backgroundRaisedAlt" : ( 32, 34, 39 ),
-			"backgroundRaisedHighlight" : ( 47, 50, 56 ),
+			"backgroundRaisedLowlight" : ( 36, 37, 40 ),
+			"backgroundRaised" : ( 41, 42, 46 ),
+			"backgroundRaisedAlt" : ( 38, 39, 42 ),
+			"backgroundRaisedHighlight" : ( 52, 53, 56 ),
 
-			"valueEditorBackgroundReadOnly" : ( 28, 30, 35 ),
+			"valueEditorBackgroundReadOnly" : ( 42, 43, 46 ),
 
-			"backgroundLightLowlight" : ( 38, 41, 47 ),
-			"backgroundLight" : ( 43, 46, 53 ),
-			"backgroundLightHighlight" : ( 54, 58, 66 ),
+			"backgroundLightLowlight" : ( 43, 45, 48 ),
+			"backgroundLight" : ( 49, 51, 55 ),
+			"backgroundLightHighlight" : ( 59, 61, 65 ),
 
-			"backgroundLighter" : ( 68, 72, 82 ),
+			"backgroundLighter" : ( 74, 77, 83 ),
 
 			"brightColor" : ( 90, 162, 240 ),
-			"brightColorTransparent" : ( 90, 162, 240, 88 ),
+			"brightColorTransparent" : ( 90, 162, 240, 96 ),
 			"brightColorForeground" : ( 11, 18, 32 ),
 
-			"foreground" : ( 228, 230, 234 ),
-			"foregroundFaded" : ( 146, 152, 162 ),
+			"foreground" : ( 228, 230, 233 ),
+			"foregroundFaded" : ( 162, 166, 173 ),
 			"foregroundHighlighted" : ( 122, 181, 244 ),
 
-			"borderColor" : ( 43, 46, 52 ),
+			"borderColor" : ( 46, 48, 52 ),
 
 			"errorColor" : ( 242, 96, 90 ),
-			"animatedColor" : ( 44, 47, 55 ),
+			"animatedColor" : ( 56, 58, 64 ),
 
 			"foregroundError" : ( 242, 96, 90 ),
 			"foregroundWarning" : ( 233, 162, 59 ),
-			"foregroundInfo" : ( 127, 179, 255 ),
-			"foregroundDebug" : ( 146, 152, 162 ),
+			"foregroundInfo" : ( 162, 166, 173 ),
+			"foregroundDebug" : ( 162, 166, 173 ),
 
-			"tintLighterSubtle" : ( 255, 255, 255, 8 ),
-			"tintLighter" : ( 255, 255, 255, 16 ),
-			"tintLighterStrong" : ( 255, 255, 255, 32 ),
-			"tintLighterStronger" : ( 255, 255, 255, 84 ),
-			"tintDarkerSubtle" : ( 0, 0, 0, 8 ),
-			"tintDarker" : ( 0, 0, 0, 16 ),
-			"tintDarkerStrong" : ( 0, 0, 0, 32 ),
-			"tintDarkerStronger" : ( 0, 0, 0, 64 ),
+			"tintLighterSubtle" : ( 255, 255, 255, 10 ),
+			"tintLighter" : ( 255, 255, 255, 20 ),
+			"tintLighterStrong" : ( 255, 255, 255, 40 ),
+			"tintLighterStronger" : ( 255, 255, 255, 100 ),
+			"tintDarkerSubtle" : ( 0, 0, 0, 10 ),
+			"tintDarker" : ( 0, 0, 0, 20 ),
+			"tintDarkerStrong" : ( 0, 0, 0, 40 ),
+			"tintDarkerStronger" : ( 0, 0, 0, 70 ),
 
-			"backgroundLightHighlightAdjoined" : ( 52, 55, 62 ),
-			"backgroundDarkHighlightAdjoined" : ( 45, 48, 54 ),
+			"backgroundLightHighlightAdjoined" : ( 55, 57, 61 ),
+			"backgroundDarkHighlightAdjoined" : ( 50, 51, 54 ),
 
-			"inspectorSourceUpstream" : ( 255, 255, 255, 16 ),
+			"inspectorSourceUpstream" : ( 255, 255, 255, 18 ),
 			"inspectorSourceEditScope" : ( 90, 162, 240, 48 ),
 			"inspectorSourceDownstream" : ( 233, 162, 59, 64 ),
 
@@ -815,38 +991,38 @@ class CalmTheme( GafferUI.Theme ) :
 			"diffAB" : ( 143, 149, 158, 50 ),
 			"diffOther" : ( 90, 162, 240, 32 ),
 
-			"overlayBackground" : ( 22, 24, 28, 232 ),
-			"overlayBorderColor" : ( 52, 56, 65, 240 ),
+			"overlayBackground" : ( 17, 18, 20, 210 ),
+			"overlayBorderColor" : ( 74, 77, 83, 160 ),
 
-			"menuBarButtonBorder" : ( 53, 57, 66 ),
-			"menuBarButtonHighlight" : ( 49, 53, 62 ),
-			"menuBarButtonBackground" : ( 38, 41, 48 ),
-			"menuBarButtonLowlight" : ( 35, 38, 44 ),
+			"menuBarButtonBorder" : ( 46, 48, 52 ),
+			"menuBarButtonHighlight" : ( 56, 58, 64 ),
+			"menuBarButtonBackground" : ( 41, 42, 46 ),
+			"menuBarButtonLowlight" : ( 36, 37, 40 ),
 
-			"editScopeButtonBorder" : ( 52, 86, 124 ),
-			"editScopeButtonBorderHighlight" : ( 74, 118, 166 ),
-			"editScopeButtonHighlight" : ( 42, 68, 98 ),
-			"editScopeButtonBackground" : ( 31, 50, 72 ),
-			"editScopeButtonLowlight" : ( 28, 45, 65 ),
+			"editScopeButtonBorder" : ( 59, 62, 69 ),
+			"editScopeButtonBorderHighlight" : ( 90, 162, 240 ),
+			"editScopeButtonHighlight" : ( 49, 51, 55 ),
+			"editScopeButtonBackground" : ( 41, 42, 46 ),
+			"editScopeButtonLowlight" : ( 36, 37, 40 ),
 
-			"sliderTickColor" : ( 115, 121, 132 ),
-			"sliderTrackColor" : ( 48, 51, 59, 255 ),
-			"sliderFillColor" : ( 90, 162, 240, 255 ),
-			"sliderHandleColor" : ( 232, 236, 242 ),
-			"sliderHandleHighlightColor" : ( 90, 162, 240 ),
-			"sliderHandleBorderColor" : ( 17, 18, 21 ),
-			"timelinePlayheadColor" : ( 228, 230, 234 ),
-			"timelineHoverPlayheadColor" : ( 110, 116, 126 ),
+			"sliderTickColor" : ( 143, 149, 158 ),
+			"sliderTrackColor" : ( 23, 24, 26, 255 ),
+			"sliderFillColor" : ( 90, 162, 240, 217 ),
+			"sliderHandleColor" : ( 228, 230, 233 ),
+			"sliderHandleHighlightColor" : ( 122, 181, 244 ),
+			"sliderHandleBorderColor" : ( 34, 35, 38 ),
+			"timelinePlayheadColor" : ( 228, 230, 233 ),
+			"timelineHoverPlayheadColor" : ( 143, 149, 158 ),
 		}
 
 		variables = {
 			"roundedCornerRadius" : "6px",
-			"widgetCornerRadius" : "5px",
-			"controlCornerRadius" : "4px",
+			"widgetCornerRadius" : "4px",
+			"controlCornerRadius" : "3px",
 			"toolOverlayInset" : "44px",
-			"font" : "11px",
+			"font" : "12px",
 			"monospaceFontFamily" : '"JetBrains Mono", "Menlo", "SFMono-Regular", "Consolas", "Liberation Mono", monospace',
-			"monospaceFontSize" : "11px",
+			"monospaceFontSize" : "12px",
 		}
 
 		return GafferUI.Themes.StyleSheet(
@@ -869,17 +1045,17 @@ class CalmTheme( GafferUI.Theme ) :
 			"ForegroundColor" : "#e4e6e9",
 			"HighlightColor" : "#5aa2f0",
 			"ConnectionColor" : "#656a72",
-			"AuxiliaryConnectionColor" : "#474b52",
+			"AuxiliaryConnectionColor" : "#53575e",
 			"AnimationCurveColor" : "#e4e6e9",
 			"FocusRegionColor" : "#5aa2f0",
 			"DisabledBlendColor" : "#1b1c1f",
-			"BypassLineColor" : "#5a5e66",
-			"BypassLineActiveColor" : "#8f959e",
+			"BypassLineColor" : "#656a72",
+			"BypassLineActiveColor" : "#aab0b9",
 			"BypassLineDynamicColor" : "#e9a23b",
 			"XAxisColor" : "#c5625c",
 			"YAxisColor" : "#6fa66f",
 			"ZAxisColor" : "#5f88c6",
-			"NodeBorderColor" : "#3f434c",
+			"NodeBorderColor" : "#3b3d42",
 		}
 
 		for tokenName, hexValue in coreColors.items() :
@@ -888,7 +1064,7 @@ class CalmTheme( GafferUI.Theme ) :
 
 		if hasattr( style, "setNodeHighlightMode" ) :
 			style.setNodeHighlightMode( GafferUI.StandardStyle.NodeHighlightMode.Ring )
-			style.setNodeRingWidth( 2.2 )
+			style.setNodeRingWidth( 2.0 )
 			style.setNodeRingOffset( 4.0 )
 
 		if hasattr( style, "setNodeFocusMode" ) :
@@ -896,6 +1072,9 @@ class CalmTheme( GafferUI.Theme ) :
 
 		if hasattr( style, "setBackdropCornerRadius" ) :
 			style.setBackdropCornerRadius( 1.0 )
+
+		if hasattr( style, "setGraphGridVisible" ) :
+			style.setGraphGridVisible( True )
 
 		if hasattr( style, "setConnectionWidth" ) :
 			style.setConnectionWidth( 2.2, 0.5 )
@@ -906,7 +1085,7 @@ class CalmTheme( GafferUI.Theme ) :
 
 	def registerMetadata( self ) :
 
-		# 1. Remove stock per-type rainbow node/port/wire colours (v3 colour contract)
+		# 1. Remove stock per-type rainbow node/port/wire colours
 		deregisterTargets = (
 			( "GafferDispatch.TaskNode", "nodeGadget:color" ),
 			( "GafferDispatch.TaskNode.TaskPlug", "nodule:color" ),
@@ -936,19 +1115,19 @@ class CalmTheme( GafferUI.Theme ) :
 			except ( ImportError, AttributeError ) :
 				pass
 
-		# 2. Modern node card proportions, two-line type subtitle, neutral backdrops and uniform neutral port colour
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:minWidth", 14.0 )
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:padding", 1.2 )
+		# 2. Exact node card proportions, two-line type subtitle, neutral backdrops & ports
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:minWidth", 15.0 )
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:padding", 1.25 )
 		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:typeLabelVisible", True )
-		Gaffer.Metadata.registerValue( Gaffer.Backdrop, "nodeGadget:color", _rgb( "#222429" ) )
+		Gaffer.Metadata.registerValue( Gaffer.Backdrop, "nodeGadget:color", _rgb( "#232427" ) )
 		Gaffer.Metadata.registerValue( Gaffer.Plug, "nodule:color", _rgb( "#8f959e" ) )
 
-		# 3. Port shapes encode plug type (G5)
+		# 3. Port shapes encode plug type
 		noduleShapes = (
 			( "GafferScene.ScenePlug", "capsule" ),
 			( "GafferImage.ImagePlug", "capsule" ),
 			( "GafferScene.FilterPlug", "diamond" ),
-			( "GafferDispatch.TaskNode.TaskPlug", "capsule" ),
+			( "GafferDispatch.TaskNode.TaskPlug", "hollowCapsule" ),
 			( "Gaffer.Color3fPlug", "ring" ),
 		)
 		for targetPath, shape in noduleShapes :
@@ -957,12 +1136,12 @@ class CalmTheme( GafferUI.Theme ) :
 			except ( ImportError, AttributeError ) :
 				pass
 
-		# 4. Wire weight by plug type; only task wires are dashed (G14)
+		# 4. Wire weight by plug type; only task wires are dashed
 		connectionWidths = (
 			( "GafferScene.ScenePlug", 1.45 ),
 			( "GafferImage.ImagePlug", 1.35 ),
 			( "GafferScene.FilterPlug", 0.9 ),
-			( "GafferDispatch.TaskNode.TaskPlug", 1.0 ),
+			( "GafferDispatch.TaskNode.TaskPlug", 1.15 ),
 			( "Gaffer.FloatPlug", 0.8 ),
 			( "Gaffer.IntPlug", 0.8 ),
 			( "Gaffer.BoolPlug", 0.8 ),
@@ -982,18 +1161,18 @@ class CalmTheme( GafferUI.Theme ) :
 		except ( ImportError, AttributeError ) :
 			pass
 
-		# 5. Graph Editor and Viewer background colours (G29, V16)
+		# 5. Exact Graph Editor (#1b1c1f) and OpenGL Viewer (#1e1e1e) backgrounds
 		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", _rgb( "#1b1c1f" ) )
-		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#202124" ) )
+		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#1e1e1e" ) )
 
-		# 6. Tool overlay colours (V7 white render region, V9 neutral light gizmos)
+		# 6. Tool overlay colours (white render region, neutral light gizmos)
 		Gaffer.Metadata.registerValue( "cropWindowTool", "borderColor", _rgb( "#e4e6e9" ) )
-		Gaffer.Metadata.registerValue( "cropWindowTool", "maskColor", imath.Color4f( 0.0, 0.0, 0.0, 0.35 ) )
+		Gaffer.Metadata.registerValue( "cropWindowTool", "maskColor", imath.Color4f( 0.0, 0.0, 0.0, 0.45 ) )
 		Gaffer.Metadata.registerValue( "lightTool", "color", _rgb( "#dcdcdc" ) )
 		Gaffer.Metadata.registerValue( "lightTool", "arcColor", _rgb( "#5aa2f0" ) )
 		Gaffer.Metadata.registerValue( "lightTool", "disabledColor", _rgb( "#6b6f76" ) )
 
-		# 7. Monochrome 14px family glyphs (G1/G2)
+		# 7. Monochrome family glyphs
 		nodeGlyphs = (
 			( "GafferScene.SceneReader", "calmGlyphSource.png" ),
 			( "GafferScene.SceneNode", "calmGlyphScene.png" ),
@@ -1025,3 +1204,11 @@ class CalmTheme( GafferUI.Theme ) :
 				Gaffer.Metadata.registerValue( target, "iconScale", 1.55 )
 			except ( ImportError, AttributeError ) :
 				pass
+
+	def activate( self, applicationRoot ) :
+
+		try :
+			from . import _GraphOverlay
+			_GraphOverlay.install( applicationRoot )
+		except Exception :
+			pass

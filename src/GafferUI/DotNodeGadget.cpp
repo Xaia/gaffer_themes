@@ -40,6 +40,7 @@
 #include "GafferUI/GraphGadget.h"
 #include "GafferUI/Nodule.h"
 #include "GafferUI/SpacerGadget.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
 #include "Gaffer/Dot.h"
@@ -104,6 +105,48 @@ Box3f DotNodeGadget::bound() const
 
 void DotNodeGadget::renderLayer( Layer layer, const Style *style, RenderReason reason ) const
 {
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+	if(
+		standardStyle &&
+		standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring &&
+		layer == GraphLayer::Nodes &&
+		!isSelectionRender( reason )
+	)
+	{
+		// Sleek hollow ring Dot matching v3-calm (Board 1 & Board 3)
+		const Box3f b = bound();
+		const V2f center( b.center().x, b.center().y );
+		const float r = std::min( b.size().x, b.size().y ) * 0.42f;
+		const Color3f ringColor = getHighlighted()
+			? standardStyle->getColor( StandardStyle::HighlightColor )
+			: Color3f( 0.561f, 0.584f, 0.620f );
+		const Color3f bgColor = standardStyle->getColor( StandardStyle::BackgroundColor );
+
+		// Outer ring using Style::renderNodule(Ring) + crisp center dot
+		glPushMatrix();
+			glTranslatef( center.x, center.y, 0.0f );
+			style->renderNodule( r, Style::NoduleShape::Ring, V2f( 0.0f, 1.0f ), getHighlighted() ? Style::HighlightedState : Style::NormalState, &ringColor );
+			style->renderNodule( r * 0.30f, Style::NoduleShape::Circle, V2f( 0.0f, 1.0f ), getHighlighted() ? Style::HighlightedState : Style::NormalState, &ringColor );
+		glPopMatrix();
+
+		if( getHighlighted() )
+		{
+			// Subtle outer selection ring halo
+			style->renderNodeFrame(
+				Box2f( center - V2f( r * 0.1f ), center + V2f( r * 0.1f ) ),
+				r,
+				Style::HighlightedState,
+				&bgColor
+			);
+			glPushMatrix();
+				glTranslatef( center.x, center.y, 0.0f );
+				style->renderNodule( r, Style::NoduleShape::Ring, V2f( 0.0f, 1.0f ), Style::HighlightedState, &ringColor );
+				style->renderNodule( r * 0.30f, Style::NoduleShape::Circle, V2f( 0.0f, 1.0f ), Style::HighlightedState, &ringColor );
+			glPopMatrix();
+		}
+		return;
+	}
+
 	StandardNodeGadget::renderLayer( layer, style, reason );
 
 	if( layer != GraphLayer::Nodes )

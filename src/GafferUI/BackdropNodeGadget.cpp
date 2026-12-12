@@ -333,11 +333,14 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 	glScalef( scale, scale, 1.0f );
 	glTranslatef( 0, 0, translateZ );
 
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+	const bool v3HeaderMode = standardStyle && standardStyle->getBackdropCornerRadius() > 0.0f;
+
 	const Box3f titleCharacterBound = style->characterBound( Style::HeadingText );
 	const float titleBaseline = bound.max.y - g_margin - titleCharacterBound.max.y;
 
-	const float titleBarHeight = g_titleBarHeight / scale;
-	const float titleBarMargin = g_titleBarMargin / scale;
+	const float titleBarHeight = ( v3HeaderMode ? 2.6f : g_titleBarHeight ) / scale;
+	const float titleBarMargin = ( v3HeaderMode ? 0.0f : g_titleBarMargin ) / scale;
 	const Box2f titleBar(
 		V2f( bound.min.x + titleBarMargin, bound.max.y - ( titleBarHeight + titleBarMargin ) ),
 		V2f( bound.max.x - titleBarMargin, bound.max.y - titleBarMargin )
@@ -361,9 +364,132 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 		style->renderSolidRectangle( Box2f( V2f( bound.min.x, bound.max.y - width ), bound.max ) ); // top
 		style->renderSolidRectangle( titleBar ); // title bar for movement
 	}
+	else if( v3HeaderMode )
+	{
+		// v3 Calm backdrop card: neutral rounded card, full-width top header bar,
+		// left-aligned bold title + inline muted description, collapse chevron & resize grip.
+		style->renderBackdrop(
+			bound,
+			getHighlighted() ? Style::HighlightedState : Style::NormalState,
+			m_userColor ? &m_userColor.value() : nullptr
+		);
+
+		std::string title, description;
+		titleAndDescriptionFromPlugs( backdrop->titlePlug(), backdrop->descriptionPlug(), title, description );
+
+		// Header bar fill (1 lightness step above backdrop body)
+		glPushAttrib( GL_CURRENT_BIT );
+			if( m_hovered )
+			{
+				const Color3f &c = standardStyle->getColor( StandardStyle::HighlightColor );
+				glColor4f( c.x, c.y, c.z, 0.22f );
+			}
+			else
+			{
+				glColor4f( 1.0f, 1.0f, 1.0f, 0.045f );
+			}
+			const float inset = 0.08f / scale;
+			const Box2f headerFill(
+				V2f( titleBar.min.x + inset, titleBar.min.y ),
+				V2f( titleBar.max.x - inset, titleBar.max.y - inset )
+			);
+			style->renderSolidRectangle( headerFill );
+
+			// Subtle bottom divider under header bar
+			glColor4f( 1.0f, 1.0f, 1.0f, 0.07f );
+			style->renderSolidRectangle(
+				Box2f( V2f( bound.min.x + inset, titleBar.min.y ), V2f( bound.max.x - inset, titleBar.min.y + 0.08f / scale ) )
+			);
+		glPopAttrib();
+
+		// Split description into inline first line + optional body remainder
+		std::string inlineDesc;
+		std::string bodyDesc;
+		if( !description.empty() )
+		{
+			const size_t nl = description.find( '\n' );
+			if( nl == std::string::npos )
+			{
+				inlineDesc = description;
+			}
+			else
+			{
+				inlineDesc = description.substr( 0, nl );
+				bodyDesc = description.substr( nl + 1 );
+			}
+		}
+
+		float cursorX = bound.min.x + 1.35f / scale;
+		const float headerCenterY = titleBar.center().y;
+		const float titleScale = 0.96f / scale;
+		const Box3f labelCharBound = style->characterBound( Style::LabelText );
+
+		if( !title.empty() )
+		{
+			const Color4f titleColor( 0.894f, 0.902f, 0.914f, 1.0f );
+			const Box3f tb = style->textBound( Style::LabelText, title );
+			glPushMatrix();
+				glTranslatef( cursorX - tb.min.x * titleScale, headerCenterY - ( labelCharBound.min.y + labelCharBound.max.y ) * 0.5f * titleScale, 0.0f );
+				glScalef( titleScale, titleScale, 1.0f );
+				style->renderText( Style::LabelText, title, Style::NormalState, &titleColor );
+			glPopMatrix();
+			cursorX += tb.size().x * titleScale + 1.2f / scale;
+		}
+
+		if( !inlineDesc.empty() && cursorX < bound.max.x - 3.0f / scale )
+		{
+			const float descScale = 0.80f / scale;
+			const Color4f descColor( 0.561f, 0.584f, 0.620f, 1.0f );
+			const Box3f bodyCharBound = style->characterBound( Style::BodyText );
+			glPushMatrix();
+				glTranslatef( cursorX, headerCenterY - ( bodyCharBound.min.y + bodyCharBound.max.y ) * 0.5f * descScale, 0.0f );
+				glScalef( descScale, descScale, 1.0f );
+				style->renderText( Style::BodyText, inlineDesc, Style::NormalState, &descColor );
+			glPopMatrix();
+		}
+
+		// Subtle top-right collapse chevron + bottom-right resize grip
+		style->renderSolidRectangle( Box2f( V2f( 0.0f ), V2f( 0.0f ) ) );
+		glPushAttrib( GL_CURRENT_BIT | GL_LINE_BIT );
+			glEnable( GL_LINE_SMOOTH );
+			glLineWidth( 1.2f );
+			glColor4f( 0.561f, 0.584f, 0.620f, 0.75f );
+			const float chevX = bound.max.x - 1.35f / scale;
+			const float chevS = 0.28f / scale;
+			glBegin( GL_LINE_STRIP );
+				glVertex2f( chevX - chevS, headerCenterY + chevS * 0.45f );
+				glVertex2f( chevX, headerCenterY - chevS * 0.45f );
+				glVertex2f( chevX + chevS, headerCenterY + chevS * 0.45f );
+			glEnd();
+
+			// Bottom-right diagonal resize grip
+			const float gx = bound.max.x - 0.55f / scale;
+			const float gy = bound.min.y + 0.55f / scale;
+			const float gs1 = 0.85f / scale;
+			const float gs2 = 0.45f / scale;
+			glColor4f( 0.561f, 0.584f, 0.620f, 0.45f );
+			glBegin( GL_LINES );
+				glVertex2f( gx - gs1, gy );
+				glVertex2f( gx, gy + gs1 );
+				glVertex2f( gx - gs2, gy );
+				glVertex2f( gx, gy + gs2 );
+			glEnd();
+		glPopAttrib();
+
+		if( !bodyDesc.empty() )
+		{
+			Box2f textBound = bound;
+			textBound.min += V2f( 1.35f / scale );
+			textBound.max = V2f( textBound.max.x - 1.35f / scale, titleBar.min.y - 0.8f / scale );
+			if( textBound.hasVolume() )
+			{
+				style->renderWrappedText( Style::BodyText, bodyDesc, textBound );
+			}
+		}
+	}
 	else
 	{
-		// normal drawing mode
+		// normal stock drawing mode
 
 		style->renderBackdrop(
 			bound,
@@ -386,7 +512,6 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 		/// \todo Add `Style::renderBackdropTitleBar()` method so that
 		/// we don't have to hardcode the drawing here.
 		glPushAttrib( GL_CURRENT_BIT );
-			const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
 			if( m_hovered )
 			{
 				if( standardStyle )
@@ -398,10 +523,6 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 				{
 					glColor4f( 0.466, 0.612, 0.741, 1.0f );
 				}
-			}
-			else if( standardStyle && standardStyle->getBackdropCornerRadius() > 0.0f )
-			{
-				glColor4f( 1.0f, 1.0f, 1.0f, 0.06f );
 			}
 			else
 			{
