@@ -52,9 +52,57 @@ import GafferSceneUI
 preferences = application.root()["preferences"]
 preferences["viewer"] = Gaffer.Plug()
 preferences["viewer"]["gridDimensions"] = Gaffer.V2fPlug( defaultValue = imath.V2f( 10 ), minValue = imath.V2f( 0 ) )
+preferences["viewer"]["backgroundMode"] = Gaffer.StringPlug( defaultValue = "theme" )
+preferences["viewer"]["backgroundGradientTop"] = Gaffer.Color3fPlug( defaultValue = imath.Color3f( 0.180, 0.188, 0.204 ) )
+preferences["viewer"]["backgroundGradientBottom"] = Gaffer.Color3fPlug( defaultValue = imath.Color3f( 0.082, 0.086, 0.094 ) )
 
 Gaffer.Metadata.registerValue( preferences["viewer"], "plugValueWidget:type", "GafferUI.LayoutPlugValueWidget", persistent = False )
 Gaffer.Metadata.registerValue( preferences["viewer"], "layout:section", "Viewer", persistent = False )
+Gaffer.Metadata.registerValue(
+	Gaffer.Preferences, "viewer", "layout:activator:gradientBackground",
+	lambda plug : "backgroundMode" in plug and plug["backgroundMode"].getValue() == "gradient",
+)
+
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundMode", "label", "Background" )
+Gaffer.Metadata.registerValue(
+	Gaffer.Preferences, "viewer.backgroundMode", "description",
+	"""
+	Controls the viewport background appearance. Choose Theme Default,
+	Dark (#191a1d), Light, Black, or a customisable vertical Gradient.
+	Changes update open Viewers immediately.
+	""",
+)
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundMode", "plugValueWidget:type", "GafferUI.PresetsPlugValueWidget" )
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundMode", "presetsPlugValueWidget:allowCustom", False )
+Gaffer.Metadata.registerValue(
+	Gaffer.Preferences, "viewer.backgroundMode", "presetNames",
+	IECore.StringVectorData( [ "Theme Default", "Dark (#191a1d)", "Light", "Black", "Gradient" ] ),
+)
+Gaffer.Metadata.registerValue(
+	Gaffer.Preferences, "viewer.backgroundMode", "presetValues",
+	IECore.StringVectorData( [ "theme", "dark", "light", "black", "gradient" ] ),
+)
+
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientTop", "label", "Gradient Top" )
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientTop", "description", "Top colour used when Background is set to Gradient." )
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientTop", "layout:activator", "gradientBackground" )
+
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientBottom", "label", "Gradient Bottom" )
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientBottom", "description", "Bottom colour used when Background is set to Gradient." )
+Gaffer.Metadata.registerValue( Gaffer.Preferences, "viewer.backgroundGradientBottom", "layout:activator", "gradientBackground" )
+
+def __viewerBackgroundPlugDirtied( plug ) :
+
+	if plug.getName() in ( "backgroundMode", "backgroundGradientTop", "backgroundGradientBottom" ) or (
+		plug.parent() is not None and plug.parent().getName() in ( "backgroundGradientTop", "backgroundGradientBottom" )
+	) :
+		for script in application.root()["scripts"].children( Gaffer.ScriptNode ) :
+			sw = GafferUI.ScriptWindow.acquire( script, createIfNecessary = False )
+			if sw is not None and sw.getLayout() is not None :
+				for viewer in sw.getLayout().editors( GafferUI.Viewer ) :
+					viewer.updateBackgroundColor()
+
+preferences.plugDirtiedSignal().connect( __viewerBackgroundPlugDirtied )
 
 # register a customised view for viewing scenes
 
@@ -71,11 +119,32 @@ Gaffer.Metadata.registerValue( GafferSceneUI.SceneView, "drawingMode.includedPur
 
 # Add items to the viewer's right click menu
 
+def __setViewerBackgroundMode( mode ) :
+
+	preferences["viewer"]["backgroundMode"].setValue( mode )
+
 def __viewContextMenu( viewer, view, menuDefinition ) :
 
 	GafferSceneUI.LightUI.appendViewContextMenuItems( viewer, view, menuDefinition )
 	GafferSceneUI.SceneHistoryUI.appendViewContextMenuItems( viewer, view, menuDefinition )
 	GafferSceneUI.EditScopeUI.appendViewContextMenuItems( viewer, view, menuDefinition )
+
+	currentMode = preferences["viewer"]["backgroundMode"].getValue()
+	menuDefinition.append( "/BackgroundDivider", { "divider" : True } )
+	for label, mode in (
+		( "Theme Default", "theme" ),
+		( "Dark (#191a1d)", "dark" ),
+		( "Light", "light" ),
+		( "Black", "black" ),
+		( "Gradient", "gradient" ),
+	) :
+		menuDefinition.append(
+			"/Background/" + label,
+			{
+				"command" : functools.partial( __setViewerBackgroundMode, mode ),
+				"checkBox" : currentMode == mode,
+			},
+		)
 
 GafferUI.Viewer.viewContextMenuSignal().connect( __viewContextMenu )
 
