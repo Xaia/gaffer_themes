@@ -207,7 +207,7 @@ class Viewer( GafferUI.NodeSetEditor ) :
 						self.__currentView = GafferUI.View.create( plug )
 						if self.__currentView is not None:
 							Gaffer.NodeAlgo.applyUserDefaults( self.__currentView )
-							self.__applyBackgroundColor( self.__currentView.viewportGadget() )
+							self.__applyBackgroundColor( self.__currentView.viewportGadget(), view = self.__currentView )
 							self.__connectGlobalEditTarget( self.__currentView )
 							self.__views.append( self.__currentView )
 					# if we succeeded in getting a suitable view, then
@@ -342,7 +342,14 @@ class Viewer( GafferUI.NodeSetEditor ) :
 		self.__gadgetWidget.setViewportGadget( viewport )
 
 	@staticmethod
-	def __applyBackgroundColor( viewportGadget ) :
+	def __applyBackgroundColor( viewportGadget, view = None ) :
+
+		if view is not None and not view.viewportGadget().getPlanarMovement() :
+			topColor = Gaffer.Metadata.value( "viewer", "sceneBackgroundColorTop" )
+			bottomColor = Gaffer.Metadata.value( "viewer", "sceneBackgroundColorBottom" )
+			if topColor is not None and bottomColor is not None and hasattr( viewportGadget, "setBackgroundGradient" ) :
+				viewportGadget.setBackgroundGradient( topColor, bottomColor )
+				return
 
 		backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
 		if backgroundColor is not None :

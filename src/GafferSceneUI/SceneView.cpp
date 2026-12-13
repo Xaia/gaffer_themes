@@ -53,6 +53,7 @@
 
 #include "GafferUI/ImageGadget.h"
 #include "GafferUI/Pointer.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
 #include "Gaffer/Context.h"
@@ -593,9 +594,11 @@ class SceneView::Grid : public Gaffer::Node
 
 			grid()->dimensionsPlug()->setInput( dimensionsPlug() );
 			grid()->transformPlug()->rotatePlug()->setValue( V3f( 90, 0, 0 ) );
-			grid()->gridColorPlug()->setValue( Color3f( 0.21 ) );
+			const StandardStyle *defaultStyle = IECore::runTimeCast<const StandardStyle>( Style::getDefaultStyle().get() );
+			const bool ringMode = defaultStyle && defaultStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+			grid()->gridColorPlug()->setValue( ringMode ? Color3f( 0.22f, 0.24f, 0.28f ) : Color3f( 0.21f ) );
 			grid()->gridPixelWidthPlug()->setValue( 1 );
-			grid()->borderColorPlug()->setValue( Color3f( 0.1 ) );
+			grid()->borderColorPlug()->setValue( ringMode ? Color3f( 0.14f, 0.15f, 0.18f ) : Color3f( 0.1f ) );
 
 			// And create a gadget for displaying it
 

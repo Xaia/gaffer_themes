@@ -160,6 +160,7 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		void nodeMetadataChanged( IECore::InternedString key );
 
 		bool updateUserColor();
+		bool updateAccentColor();
 		void updateMinWidth();
 		void updatePadding();
 		void updateStrikeThroughState( const Gaffer::Plug *dirtiedPlug = nullptr );
@@ -193,6 +194,7 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		// to hit.
 		ConnectionCreator *m_dragDestination;
 		std::optional<Imath::Color3f> m_userColor;
+		std::optional<Imath::Color3f> m_accentColor;
 		bool m_oval;
 		bool m_auxiliary;
 		bool m_hasDefaultContents;

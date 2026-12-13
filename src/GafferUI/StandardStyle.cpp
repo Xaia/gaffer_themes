@@ -910,9 +910,11 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 		return;
 	}
 
+	const bool ringMode = m_nodeHighlightMode == NodeHighlightMode::Ring;
+	const Color3f portBorder = ringMode ? Color3f( 0.08f, 0.09f, 0.11f ) : Color3f( 0.15f );
 	glUniform1i( g_isCurveParameter, 0 );
 	glUniform1i( g_borderParameter, 1 );
-	glUniform3fv( g_borderColorParameter, 1, Color3f( 0.15f ).getValue() );
+	glUniform3fv( g_borderColorParameter, 1, portBorder.getValue() );
 	glUniform1i( g_edgeAntiAliasingParameter, 0 );
 	glUniform1i( g_textureTypeParameter, 0 );
 
@@ -920,8 +922,8 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 
 	if( shape == NoduleShape::Capsule )
 	{
-		const float majorScale = 1.45f;
-		const float minorRatio = 0.52f;
+		const float majorScale = ringMode ? 1.60f : 1.45f;
+		const float minorRatio = ringMode ? 0.66f : 0.52f;
 		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
 		const float hx = vertical ? radius * minorRatio : radius * majorScale;
 		const float hy = vertical ? radius * majorScale : radius * minorRatio;
@@ -929,7 +931,7 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 		const float ry = vertical ? 0.5f * ( minorRatio / majorScale ) : 0.5f;
 
 		glUniform2f( g_borderRadiusParameter, rx, ry );
-		glUniform1f( g_borderWidthParameter, 0.18f );
+		glUniform1f( g_borderWidthParameter, 0.22f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
 
 		glBegin( GL_QUADS );
@@ -947,9 +949,9 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 	}
 	else if( shape == NoduleShape::Diamond )
 	{
-		const float r = radius * 1.08f;
+		const float r = radius * ( ringMode ? 1.22f : 1.08f );
 		glUniform2f( g_borderRadiusParameter, 0.15f, 0.15f );
-		glUniform1f( g_borderWidthParameter, 0.2f );
+		glUniform1f( g_borderWidthParameter, 0.22f );
 		glUniform1f( g_ringWidthParameter, 0.0f );
 
 		glBegin( GL_QUADS );
@@ -1007,8 +1009,8 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 	}
 	else if( shape == NoduleShape::HollowCapsule )
 	{
-		const float majorScale = 1.45f;
-		const float minorRatio = 0.52f;
+		const float majorScale = ringMode ? 1.60f : 1.45f;
+		const float minorRatio = ringMode ? 0.66f : 0.52f;
 		const bool vertical = fabsf( axis.x ) > fabsf( axis.y );
 		const float hx = vertical ? radius * minorRatio : radius * majorScale;
 		const float hy = vertical ? radius * majorScale : radius * minorRatio;
@@ -1920,7 +1922,29 @@ Imath::Color3f StandardStyle::colorForState( Color c, State s, const Imath::Colo
 	else if( s == Style::DisabledState )
 	{
 		const Color3f &blendColor = m_colors[DisabledBlendColor];
-		if( c == ConnectionColor )
+		if( m_nodeHighlightMode == NodeHighlightMode::Ring )
+		{
+			// Keep inactive nodes, text, and wires clearly legible in Ring mode (never crushed to black)
+			if( c == ConnectionColor )
+			{
+				result = lerp( result, blendColor, 0.35f );
+				const float minLum = 0.30f;
+				const float lum = luminance( result );
+				if( lum < minLum )
+				{
+					result *= minLum / max( lum, 1e-4f );
+				}
+			}
+			else if( c == ForegroundColor )
+			{
+				result = lerp( result, blendColor, 0.18f );
+			}
+			else
+			{
+				result = lerp( result, blendColor, 0.26f );
+			}
+		}
+		else if( c == ConnectionColor )
 		{
 			result = lerp( result, blendColor, 0.5 ); // Desaturate 50%
 			result *= ( luminance( blendColor ) + 0.05f ) / max( luminance( result ), 1e-4f ); // Fix luminance to a bit brighter than background

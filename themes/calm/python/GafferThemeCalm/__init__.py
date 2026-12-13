@@ -909,6 +909,29 @@ def _buildExtraStyleSheet() :
 		border-color: #5aa2f0;
 	}
 
+	/* Animation Editor, UV Inspector, Python Editor & Inspector tab consistency */
+
+	*[gafferClass="GafferUI.AnimationEditor"],
+	*[gafferClass="GafferSceneUI.UVInspector"],
+	*[gafferClass="GafferImageUI.ImageInspector"],
+	*[gafferClass="GafferUI.PythonEditor"],
+	*[gafferClass="GafferDispatchUI.LocalJobs"] {
+		background-color: #222326;
+	}
+
+	*[gafferClass="GafferUI.AnimationEditor"] QWidget,
+	*[gafferClass="GafferSceneUI.UVInspector"] QFrame {
+		background-color: #222326;
+	}
+
+	*[gafferClass="GafferUI.PythonEditor"] QPlainTextEdit {
+		background-color: #1b1c1f;
+		color: #e4e6e9;
+		border: 1px solid #2e3034;
+		font-family: $monospaceFontFamily;
+		font-size: 12px;
+	}
+
 	/* PlugValueWidget label indentation & row breathing room */
 
 	*[gafferClass="GafferUI.PlugLayout"] {
@@ -1041,21 +1064,21 @@ class CalmTheme( GafferUI.Theme ) :
 		coreColors = {
 			"BackgroundColor" : "#1b1c1f",
 			"SunkenColor" : "#17181a",
-			"RaisedColor" : "#2a2b2e",
-			"ForegroundColor" : "#e4e6e9",
+			"RaisedColor" : "#2c2e34",
+			"ForegroundColor" : "#f2f4f8",
 			"HighlightColor" : "#5aa2f0",
-			"ConnectionColor" : "#656a72",
-			"AuxiliaryConnectionColor" : "#53575e",
+			"ConnectionColor" : "#757d8a",
+			"AuxiliaryConnectionColor" : "#5a606b",
 			"AnimationCurveColor" : "#e4e6e9",
 			"FocusRegionColor" : "#5aa2f0",
-			"DisabledBlendColor" : "#1b1c1f",
-			"BypassLineColor" : "#656a72",
-			"BypassLineActiveColor" : "#aab0b9",
+			"DisabledBlendColor" : "#23252a",
+			"BypassLineColor" : "#6f7785",
+			"BypassLineActiveColor" : "#b8c0ce",
 			"BypassLineDynamicColor" : "#e9a23b",
 			"XAxisColor" : "#c5625c",
 			"YAxisColor" : "#6fa66f",
 			"ZAxisColor" : "#5f88c6",
-			"NodeBorderColor" : "#3b3d42",
+			"NodeBorderColor" : "#4b505a",
 		}
 
 		for tokenName, hexValue in coreColors.items() :
@@ -1115,12 +1138,34 @@ class CalmTheme( GafferUI.Theme ) :
 			except ( ImportError, AttributeError ) :
 				pass
 
-		# 2. Exact node card proportions, two-line type subtitle, neutral backdrops & ports
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:minWidth", 15.0 )
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:padding", 1.25 )
+		# 2. Compact Houdini-inspired node card proportions, clear two-line hierarchy, neutral backdrops & crisp ports
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:minWidth", 11.5 )
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:padding", 0.72 )
 		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:typeLabelVisible", True )
 		Gaffer.Metadata.registerValue( Gaffer.Backdrop, "nodeGadget:color", _rgb( "#232427" ) )
-		Gaffer.Metadata.registerValue( Gaffer.Plug, "nodule:color", _rgb( "#8f959e" ) )
+		Gaffer.Metadata.registerValue( Gaffer.Plug, "nodule:color", _rgb( "#b2bac7" ) )
+
+		# Subtle Houdini-inspired left category accent bars (scannable families without loud body washes)
+		nodeAccents = (
+			( "GafferScene.SceneNode", "#5a8bc4" ),
+			( "GafferScene.Light", "#d49a45" ),
+			( "GafferScene.Camera", "#6a9ed4" ),
+			( "GafferScene.Shader", "#4da69c" ),
+			( "GafferScene.ShaderAssignment", "#4da69c" ),
+			( "GafferScene.Filter", "#9474c4" ),
+			( "GafferScene.GlobalsProcessor", "#6fa37b" ),
+			( "GafferScene.Outputs", "#6fa37b" ),
+			( "GafferScene.InteractiveRender", "#c96b6b" ),
+			( "GafferDispatch.TaskNode", "#c96b6b" ),
+			( "Gaffer.SubGraph", "#7b8494" ),
+			( "Gaffer.EditScope", "#6b92c4" ),
+			( "GafferImage.ImageNode", "#c48a5a" ),
+		)
+		for targetPath, hexAccent in nodeAccents :
+			try :
+				Gaffer.Metadata.registerValue( _resolve( targetPath ), "nodeGadget:accentColor", _rgb( hexAccent ) )
+			except ( ImportError, AttributeError ) :
+				pass
 
 		# 3. Port shapes encode plug type
 		noduleShapes = (
@@ -1161,9 +1206,13 @@ class CalmTheme( GafferUI.Theme ) :
 		except ( ImportError, AttributeError ) :
 			pass
 
-		# 5. Exact Graph Editor (#1b1c1f) and OpenGL Viewer (#1e1e1e) backgrounds
+		# 5. Cohesive cool-graphite OpenGL viewport backgrounds across all tabs
 		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", _rgb( "#1b1c1f" ) )
-		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#1e1e1e" ) )
+		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#1d1f24" ) )
+		Gaffer.Metadata.registerValue( "viewer", "sceneBackgroundColorTop", _rgb( "#2a2d34" ) )
+		Gaffer.Metadata.registerValue( "viewer", "sceneBackgroundColorBottom", _rgb( "#1b1d22" ) )
+		Gaffer.Metadata.registerValue( "uvInspector", "backgroundColor", _rgb( "#1d1f24" ) )
+		Gaffer.Metadata.registerValue( "animationEditor", "backgroundColor", _rgb( "#1b1c1f" ) )
 
 		# 6. Tool overlay colours (white render region, neutral light gizmos)
 		Gaffer.Metadata.registerValue( "cropWindowTool", "borderColor", _rgb( "#e4e6e9" ) )

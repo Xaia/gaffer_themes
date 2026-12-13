@@ -1259,6 +1259,41 @@ void ViewportGadget::render() const
 	glClearDepth( 1.0f );
 	glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
 
+	if( m_backgroundColorBottom )
+	{
+		glPushAttrib( GL_ENABLE_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT );
+		glUseProgram( 0 );
+		glDisable( GL_DEPTH_TEST );
+		glDepthMask( GL_FALSE );
+		glDisable( GL_LIGHTING );
+		glDisable( GL_TEXTURE_2D );
+		glDisable( GL_BLEND );
+
+		glMatrixMode( GL_PROJECTION );
+		glPushMatrix();
+		glLoadIdentity();
+		glMatrixMode( GL_MODELVIEW );
+		glPushMatrix();
+		glLoadIdentity();
+
+		const Color3f &top = m_backgroundColor;
+		const Color3f &bot = *m_backgroundColorBottom;
+		glBegin( GL_QUADS );
+			glColor3f( bot.x, bot.y, bot.z );
+			glVertex2f( -1.0f, -1.0f );
+			glVertex2f( 1.0f, -1.0f );
+			glColor3f( top.x, top.y, top.z );
+			glVertex2f( 1.0f, 1.0f );
+			glVertex2f( -1.0f, 1.0f );
+		glEnd();
+
+		glPopMatrix();
+		glMatrixMode( GL_PROJECTION );
+		glPopMatrix();
+		glMatrixMode( GL_MODELVIEW );
+		glPopAttrib();
+	}
+
 	// Set up the camera to world matrix in gl_TextureMatrix[0] so that we can
 	// reference world space positions in shaders
 	// This should be more appropriately named in a uniform buffer, but the
@@ -1551,17 +1586,29 @@ IECoreGL::Shader::ConstSetupPtr ViewportGadget::getPostProcessShader( Layer laye
 
 void ViewportGadget::setBackgroundColor( const Imath::Color3f &color )
 {
-	if( color == m_backgroundColor )
+	if( color == m_backgroundColor && !m_backgroundColorBottom )
 	{
 		return;
 	}
 	m_backgroundColor = color;
+	m_backgroundColorBottom = std::nullopt;
 	dirty( DirtyType::Render );
 }
 
 const Imath::Color3f &ViewportGadget::getBackgroundColor() const
 {
 	return m_backgroundColor;
+}
+
+void ViewportGadget::setBackgroundGradient( const Imath::Color3f &topColor, const Imath::Color3f &bottomColor )
+{
+	if( m_backgroundColor == topColor && m_backgroundColorBottom && *m_backgroundColorBottom == bottomColor )
+	{
+		return;
+	}
+	m_backgroundColor = topColor;
+	m_backgroundColorBottom = bottomColor;
+	dirty( DirtyType::Render );
 }
 
 ViewportGadget::UnarySignal &ViewportGadget::renderRequestSignal()

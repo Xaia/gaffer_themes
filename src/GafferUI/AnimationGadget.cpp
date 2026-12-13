@@ -37,6 +37,7 @@
 #include "GafferUI/AnimationGadget.h"
 
 #include "GafferUI/Pointer.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -150,23 +151,24 @@ float snapTimeToFrame( float fps, float time, float threshold=std::numeric_limit
 
 // \todo: Consider making the colorForAxes function in StandardStyle public?
 //        Include names for plugs representing color? (foo.r, foo.g, foo.b)
-Color3f colorFromName( std::string name )
+Color3f colorFromName( std::string name, const Style *style = nullptr )
 {
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
 	if( boost::ends_with( name, ".x" ) )
 	{
-		return Imath::Color3f( 0.73, 0.17, 0.17 );
+		return standardStyle ? standardStyle->getColor( StandardStyle::XAxisColor ) : Imath::Color3f( 0.73, 0.17, 0.17 );
 	}
 	else if( boost::ends_with( name, ".y" ) )
 	{
-		return Imath::Color3f( 0.2, 0.57, 0.2 );
+		return standardStyle ? standardStyle->getColor( StandardStyle::YAxisColor ) : Imath::Color3f( 0.2, 0.57, 0.2 );
 	}
 	else if( boost::ends_with( name, ".z" ) )
 	{
-		return Imath::Color3f( 0.2, 0.36, 0.74 );
+		return standardStyle ? standardStyle->getColor( StandardStyle::ZAxisColor ) : Imath::Color3f( 0.2, 0.36, 0.74 );
 	}
 	else
 	{
-		return Color3f( 1 );
+		return standardStyle ? standardStyle->getColor( StandardStyle::AnimationCurveColor ) : Color3f( 1 );
 	}
 }
 
@@ -574,7 +576,11 @@ void AnimationGadget::renderLayer( Layer layer, const Style *style, RenderReason
 		AxisDefinition xAxis, yAxis;
 		computeGrid( viewportGadget, m_context->getFramesPerSecond(), xAxis, yAxis );
 
-		Imath::Color4f axesColor( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0f );
+		const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+		const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+		Imath::Color4f axesColor = ringMode
+			? Imath::Color4f( 0.165f, 0.176f, 0.200f, 1.0f )
+			: Imath::Color4f( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0f );
 
 		// drawing base grid
 		for( const auto &x : xAxis.main )
@@ -623,7 +629,7 @@ void AnimationGadget::renderLayer( Layer layer, const Style *style, RenderReason
 		{
 			Animation::CurvePlug *curvePlug = IECore::runTimeCast<Animation::CurvePlug>( &runtimeTyped );
 
-			const Imath::Color3f color3 = colorFromName( drivenPlugName( curvePlug ) );
+			const Imath::Color3f color3 = colorFromName( drivenPlugName( curvePlug ), style );
 			const Imath::Color4f color4( color3.x, color3.y, color3.z, 1.0 );
 
 			Animation::Key* previousKey = nullptr;
@@ -702,7 +708,10 @@ void AnimationGadget::renderLayer( Layer layer, const Style *style, RenderReason
 		renderFrameIndicator( static_cast<int>( m_context->getFrame() ), style );
 
 		// draw axes on top of everything.
-		Imath::Color4f axesColor( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0 );
+		const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+		const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+		const Color3f sunken = ringMode ? standardStyle->getColor( StandardStyle::SunkenColor ) : Color3f( 60.0f / 255.0f );
+		Imath::Color4f axesColor( sunken.x, sunken.y, sunken.z, 1.0f );
 		IECoreGL::glColor( axesColor ); // \todo: maybe renderSolidRectangle() should accept a userColor
 		style->renderSolidRectangle( Box2f( V2f( 0 ) , V2f( m_xMargin, resolution.y - m_yMargin ) ) );
 		style->renderSolidRectangle( Box2f( V2f( 0, resolution.y - m_yMargin ) , V2f( resolution.x, resolution.y ) ) );
@@ -1822,7 +1831,7 @@ void AnimationGadget::renderCurve( const Animation::CurvePlug *curvePlug, const 
 	V2f previousKeyPosition( 0 );
 
 	const Style::State styleState = ( curvePlug == m_highlightedCurve ) ? Style::HighlightedState : Style::NormalState;
-	const Imath::Color3f color3 = colorFromName( drivenPlugName( curvePlug ) );
+	const Imath::Color3f color3 = colorFromName( drivenPlugName( curvePlug ), style );
 
 	// draw extrapolated curve (direction in)
 	// NOTE : generate vertices starting at extrapolation key, so that any pattern applied
@@ -1909,14 +1918,21 @@ void AnimationGadget::renderFrameIndicator( int frame, const Style *style, bool 
 	Imath::V2i resolution = viewportGadget->getViewport();
 	ViewportGadget::RasterScope rasterScope( viewportGadget );
 
-	const Imath::Color4f frameIndicatorColor = preview ? Imath::Color4f( 120 / 255.0f, 120 / 255.0f, 120 / 255.0f, 1.0f ) : Imath::Color4f( 240 / 255.0, 220 / 255.0, 40 / 255.0, 1.0f );
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+	const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+	const Color3f accent = ringMode ? standardStyle->getColor( StandardStyle::HighlightColor ) : Color3f( 240 / 255.0f, 220 / 255.0f, 40 / 255.0f );
+	const Imath::Color4f frameIndicatorColor = preview
+		? Imath::Color4f( 120 / 255.0f, 120 / 255.0f, 120 / 255.0f, 1.0f )
+		: Imath::Color4f( accent.x, accent.y, accent.z, 1.0f );
 
 	int currentFrameRasterPosition = viewportGadget->worldToRasterSpace( V3f( frameToTime<float>( m_context->getFramesPerSecond(), frame ), 0, 0 ) ).x;
 	style->renderLine( IECore::LineSegment3f( V3f( currentFrameRasterPosition, 0, 0 ), V3f( currentFrameRasterPosition, resolution.y, 0 ) ), lineWidth, &frameIndicatorColor );
 
 	if( !preview )
 	{
-		Imath::Color4f frameLabelColor( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0 );
+		Imath::Color4f frameLabelColor = ringMode
+			? Imath::Color4f( 0.043f, 0.071f, 0.125f, 1.0f )
+			: Imath::Color4f( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0 );
 
 		Box3f frameLabelBound = style->textBound( Style::BodyText, std::to_string( frame ) );
 		style->renderSolidRectangle( Box2f( V2f( currentFrameRasterPosition, resolution.y - m_yMargin ), V2f( currentFrameRasterPosition + frameLabelBound.size().x * m_textScale + 2*m_labelPadding, resolution.y - m_yMargin - frameLabelBound.size().y * m_textScale - 2*m_labelPadding ) ) );

@@ -53,6 +53,7 @@
 #include "GafferImageUI/ImageView.h"
 #include "GafferImageUI/OpenColorIOAlgo.h"
 
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -418,7 +419,11 @@ class GridGadget : public GafferUI::Gadget
 			if( alpha > 0.0f )
 			{
 				const float lineWidth = (layer == Layer::Main ? 2.0f : 1.0f) * bound.size().x / viewport->getViewport().x;
-				const Color4f lineColor( 0.23, 0.23, 0.23, alpha );
+				const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+				const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+				const Color4f lineColor = ringMode
+					? Color4f( 0.22f, 0.24f, 0.28f, alpha * 0.65f )
+					: Color4f( 0.23, 0.23, 0.23, alpha );
 
 				for( float x = floor( bound.min.x ); x <= bound.max.x; x += 1.0f / (float)divisions )
 				{

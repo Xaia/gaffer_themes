@@ -160,6 +160,12 @@ class AnimationEditor( GafferUI.NodeSetEditor ) :
 
 		self.__gadgetWidget = GafferUI.GadgetWidget()
 
+		backgroundColor = Gaffer.Metadata.value( "animationEditor", "backgroundColor" )
+		if backgroundColor is None :
+			backgroundColor = Gaffer.Metadata.value( "graphEditor", "backgroundColor" )
+		if backgroundColor is not None :
+			self.__gadgetWidget.getViewportGadget().setBackgroundColor( backgroundColor )
+
 		self.__gadgetWidget.getViewportGadget().setPrimaryChild( self.__animationGadget )
 		self.__gadgetWidget.getViewportGadget().setVariableAspectZoom( True )
 

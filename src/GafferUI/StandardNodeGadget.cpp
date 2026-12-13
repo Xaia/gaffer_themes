@@ -646,6 +646,7 @@ static const float g_defaultMinWidth = 10.0f;
 static IECore::InternedString g_minWidthKey( "nodeGadget:minWidth"  );
 static IECore::InternedString g_paddingKey( "nodeGadget:padding"  );
 static IECore::InternedString g_colorKey( "nodeGadget:color" );
+static IECore::InternedString g_accentColorKey( "nodeGadget:accentColor" );
 static IECore::InternedString g_shapeKey( "nodeGadget:shape" );
 static IECore::InternedString g_focusGadgetVisibleKey( "nodeGadget:focusGadgetVisible" );
 static IECore::InternedString g_inputNoduleLabelsVisibleKey( "nodeGadget:inputNoduleLabelsVisible" );
@@ -1038,6 +1039,7 @@ StandardNodeGadget::StandardNodeGadget( Gaffer::NodePtr node, bool auxiliary  )
 	////////////////////////////////////////////////////////
 
 	updateUserColor();
+	updateAccentColor();
 	updateMinWidth();
 	updatePadding();
 	updateIcon();
@@ -1119,6 +1121,25 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 				state,
 				frameColor
 			);
+
+			// Houdini-inspired subtle left category accent bar (opt-in via nodeGadget:accentColor)
+			if( ringMode && !m_oval && m_accentColor && !isSelectionRender( reason ) )
+			{
+				const float barLeft = b.min.x + 0.14f;
+				const float barRight = b.min.x + 0.48f;
+				const float barPadY = 0.36f;
+				if( b.max.y - b.min.y > 2.0f * barPadY + 0.2f )
+				{
+					const Color3f &ac = *m_accentColor;
+					const float alpha = ( m_strikeThroughState != StrikeThroughState::Invisible ) ? 0.40f : ( m_active ? 0.92f : 0.68f );
+					drawFilledRoundedBox(
+						style,
+						Box2f( V2f( barLeft, b.min.y + barPadY ), V2f( barRight, b.max.y - barPadY ) ),
+						0.15f,
+						Color4f( ac.x, ac.y, ac.z, alpha )
+					);
+				}
+			}
 
 			break;
 		}
@@ -1562,13 +1583,14 @@ void StandardNodeGadget::updateDefaultContents()
 			"defaultContents",
 			LinearContainer::Y,
 			LinearContainer::Min,
-			0.18f,
+			0.22f,
 			LinearContainer::Decreasing
 		);
 		column->addChild( new NameGadget( node() ) );
 		TextGadgetPtr subtitle = new TextGadget( typeLabel );
-		subtitle->setTransform( M44f().scale( V3f( 0.68f ) ) );
-		subtitle->setDimmed( true );
+		subtitle->setTextType( Style::BodyText );
+		subtitle->setTransform( M44f().scale( V3f( 0.72f ) ) );
+		subtitle->setColor( Color4f( 0.565f, 0.596f, 0.651f, 1.0f ) );
 		column->addChild( subtitle );
 		contentsContainer()->setChild( column );
 	}
@@ -2024,6 +2046,13 @@ void StandardNodeGadget::nodeMetadataChanged( IECore::InternedString key )
 			dirty( DirtyType::Render );
 		}
 	}
+	else if( key == g_accentColorKey )
+	{
+		if( updateAccentColor() )
+		{
+			dirty( DirtyType::Render );
+		}
+	}
 	else if( key == g_minWidthKey )
 	{
 		updateMinWidth();
@@ -2079,6 +2108,23 @@ bool StandardNodeGadget::updateUserColor()
 	}
 
 	m_userColor = c;
+	return true;
+}
+
+bool StandardNodeGadget::updateAccentColor()
+{
+	std::optional<Color3f> c;
+	if( IECore::ConstColor3fDataPtr d = Metadata::value<IECore::Color3fData>( node(), g_accentColorKey ) )
+	{
+		c = d->readable();
+	}
+
+	if( c == m_accentColor )
+	{
+		return false;
+	}
+
+	m_accentColor = c;
 	return true;
 }
 

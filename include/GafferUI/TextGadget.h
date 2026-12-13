@@ -38,8 +38,11 @@
 #pragma once
 
 #include "GafferUI/Gadget.h"
+#include "GafferUI/Style.h"
 
 #include "IECoreScene/Font.h"
+
+#include <optional>
 
 namespace GafferUI
 {
@@ -60,6 +63,12 @@ class GAFFERUI_API TextGadget : public Gadget
 		void setDimmed( bool dimmed );
 		bool getDimmed() const;
 
+		void setTextType( Style::TextType textType );
+		Style::TextType getTextType() const;
+
+		void setColor( const std::optional<Imath::Color4f> &color );
+		const std::optional<Imath::Color4f> &getColor() const;
+
 		Imath::Box3f bound() const override;
 
 	protected :
@@ -70,9 +79,13 @@ class GAFFERUI_API TextGadget : public Gadget
 
 	private :
 
+		void updateBound();
+
 		std::string m_text;
 		Imath::Box3f m_bound;
 		bool m_dimmed;
+		Style::TextType m_textType;
+		std::optional<Imath::Color4f> m_color;
 
 };
 
