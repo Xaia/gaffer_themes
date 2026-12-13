@@ -224,6 +224,7 @@ void GafferUIModule::bindViewportGadget()
 		.def( "getPostProcessShader", &ViewportGadget::getPostProcessShader )
 		.def( "setBackgroundColor", &ViewportGadget::setBackgroundColor )
 		.def( "getBackgroundColor", &ViewportGadget::getBackgroundColor, return_value_policy<copy_const_reference>() )
+		.def( "setBackgroundGradient", &ViewportGadget::setBackgroundGradient )
 	;
 
 	enum_<ViewportGadget::CameraFlags>( "CameraFlags" )

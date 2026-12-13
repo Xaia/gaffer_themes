@@ -288,9 +288,12 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		IECoreGL::Shader::ConstSetupPtr getPostProcessShader( Layer layer ) const;
 
 		/// Sets the clear colour used when rendering the viewport background.
-		/// Defaults to `( 0.26, 0.26, 0.26 )`.
+		/// Defaults to `( 0.26, 0.26, 0.26 )`. Clears any background gradient.
 		void setBackgroundColor( const Imath::Color3f &color );
 		const Imath::Color3f &getBackgroundColor() const;
+
+		/// Sets an optional vertical gradient background (top to bottom) for the viewport.
+		void setBackgroundGradient( const Imath::Color3f &topColor, const Imath::Color3f &bottomColor );
 
 		/// Selection
 		/// =========
@@ -459,6 +462,7 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		mutable GLuint m_downsampledFramebufferTexture;
 
 		Imath::Color3f m_backgroundColor;
+		std::optional<Imath::Color3f> m_backgroundColorBottom;
 
 		struct PostProcessShader
 		{
