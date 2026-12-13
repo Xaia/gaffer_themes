@@ -1206,13 +1206,11 @@ class CalmTheme( GafferUI.Theme ) :
 		except ( ImportError, AttributeError ) :
 			pass
 
-		# 5. Cohesive cool-graphite OpenGL viewport backgrounds across all tabs
+		# 5. Neutral charcoal-graphite OpenGL viewport backgrounds (#191a1d) across all tabs
 		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", _rgb( "#1b1c1f" ) )
-		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#1d1f24" ) )
-		Gaffer.Metadata.registerValue( "viewer", "sceneBackgroundColorTop", _rgb( "#2a2d34" ) )
-		Gaffer.Metadata.registerValue( "viewer", "sceneBackgroundColorBottom", _rgb( "#1b1d22" ) )
-		Gaffer.Metadata.registerValue( "uvInspector", "backgroundColor", _rgb( "#1d1f24" ) )
-		Gaffer.Metadata.registerValue( "animationEditor", "backgroundColor", _rgb( "#1b1c1f" ) )
+		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( "#191a1d" ) )
+		Gaffer.Metadata.registerValue( "uvInspector", "backgroundColor", _rgb( "#191a1d" ) )
+		Gaffer.Metadata.registerValue( "animationEditor", "backgroundColor", _rgb( "#191a1d" ) )
 
 		# 6. Tool overlay colours (white render region, neutral light gizmos)
 		Gaffer.Metadata.registerValue( "cropWindowTool", "borderColor", _rgb( "#e4e6e9" ) )

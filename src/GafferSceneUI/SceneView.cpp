@@ -596,9 +596,9 @@ class SceneView::Grid : public Gaffer::Node
 			grid()->transformPlug()->rotatePlug()->setValue( V3f( 90, 0, 0 ) );
 			const StandardStyle *defaultStyle = IECore::runTimeCast<const StandardStyle>( Style::getDefaultStyle().get() );
 			const bool ringMode = defaultStyle && defaultStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
-			grid()->gridColorPlug()->setValue( ringMode ? Color3f( 0.22f, 0.24f, 0.28f ) : Color3f( 0.21f ) );
+			grid()->gridColorPlug()->setValue( ringMode ? Color3f( 0.19f, 0.20f, 0.22f ) : Color3f( 0.21f ) );
 			grid()->gridPixelWidthPlug()->setValue( 1 );
-			grid()->borderColorPlug()->setValue( ringMode ? Color3f( 0.14f, 0.15f, 0.18f ) : Color3f( 0.1f ) );
+			grid()->borderColorPlug()->setValue( ringMode ? Color3f( 0.12f, 0.13f, 0.14f ) : Color3f( 0.1f ) );
 
 			// And create a gadget for displaying it
 
