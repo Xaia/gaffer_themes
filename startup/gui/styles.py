@@ -67,11 +67,27 @@ Gaffer.Metadata.registerValue(
 	lambda plug : IECore.StringVectorData( GafferUI.Style.registeredStyles() ),
 )
 
+from PySide6 import QtCore
+
+__pendingStyleName = None
+
+def __applyPendingStyle() :
+
+	global __pendingStyleName
+	name = __pendingStyleName
+	__pendingStyleName = None
+	if name is not None :
+		GafferUI.Style.applyStyle( name = name, applicationRoot = application.root() )
+
 def __stylePlugSet( plug ) :
 
+	global __pendingStyleName
 	if plug.isSame( preferences["ui"]["style"] ) :
 		# Only switch live once the UI event loop / initial style has been established.
 		if len( application.root()["scripts"] ) :
-			GafferUI.Style.applyStyle( name = plug.getValue(), applicationRoot = application.root() )
+			# Defer to next event-loop tick so the Preferences dropdown QMenu
+			# finishes closing before top-level window stylesheets are swapped.
+			__pendingStyleName = plug.getValue()
+			QtCore.QTimer.singleShot( 0, __applyPendingStyle )
 
 preferences.plugSetSignal().connect( __stylePlugSet )

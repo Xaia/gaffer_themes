@@ -365,12 +365,13 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		struct RenderItem
 		{
 			const Gadget *gadget;
-			const Style *style;
+			ConstStylePtr style;
 			const Imath::M44f transform;
 			const Imath::Box3f bound;
 			const unsigned layerMask;
 		};
 		mutable std::vector<RenderItem> m_renderItems;
+		mutable ConstStylePtr m_renderItemsDefaultStyle;
 
 		static void getRenderItems( const Gadget *gadget,  Imath::M44f transform, const Style *parentStyle, std::vector<RenderItem> &renderItems );
 

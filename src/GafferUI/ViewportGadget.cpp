@@ -1343,10 +1343,10 @@ void ViewportGadget::renderLayerInternal( RenderReason reason, Gadget::Layer lay
 			selector->loadName( i + 1 );
 		}
 
-		if( renderItem.style != currentStyle )
+		if( renderItem.style.get() != currentStyle )
 		{
 			renderItem.style->bind( currentStyle );
-			currentStyle = renderItem.style;
+			currentStyle = renderItem.style.get();
 		}
 
 		renderItem.gadget->renderLayer( layer, currentStyle, reason );
@@ -1358,8 +1358,11 @@ void ViewportGadget::renderInternal( RenderReason reason, Gadget::Layer filterLa
 
 	bound(); // Updates layout if necessary
 
-	if( !m_renderItems.size() )
+	const ConstStylePtr defaultStyle = Style::getDefaultStyle();
+	if( !m_renderItems.size() || m_renderItemsDefaultStyle != defaultStyle )
 	{
+		m_renderItems.clear();
+		m_renderItemsDefaultStyle = defaultStyle;
 		getRenderItems( this, M44f(), style(), m_renderItems );
 	}
 
