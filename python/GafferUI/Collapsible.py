@@ -62,9 +62,10 @@ class Collapsible( GafferUI.ContainerWidget ) :
 
 		self.__toggle = QtWidgets.QCheckBox()
 		self.__toggle.setObjectName( "gafferCollapsibleToggle" )
-		self.__headerLayout.addWidget( self.__toggle)
+		self.__toggle.setSizePolicy( QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed )
+		self.__headerLayout.addWidget( self.__toggle, 1 )
 
-		self.__headerLayout.addStretch( 1 )
+		self.__headerLayout.addStretch( 0 )
 
 		layout.addLayout( self.__headerLayout )
 
@@ -139,17 +140,21 @@ class Collapsible( GafferUI.ContainerWidget ) :
 			self.removeChild( self.__cornerWidget )
 
 		if cornerWidget is not None :
-			if cornerWidgetExpanded and self.__headerLayout.stretch(1) == 1:
-				self.__headerLayout.setStretch(1, 0)
-
-			elif self.__headerLayout.stretch(1) == 0:
-				self.__headerLayout.setStretch(1, 1)
+			if cornerWidgetExpanded :
+				self.__headerLayout.setStretch( 0, 0 )
+				self.__headerLayout.setStretch( 1, 0 )
+			else :
+				self.__headerLayout.setStretch( 0, 1 )
+				self.__headerLayout.setStretch( 1, 0 )
 
 			stretch = 1 if cornerWidgetExpanded else 0
 
 			self.__headerLayout.addWidget( cornerWidget._qtWidget(), stretch )
 			self.__cornerWidget = cornerWidget
 			self.__cornerWidget._applyVisibility()
+		else :
+			self.__headerLayout.setStretch( 0, 1 )
+			self.__headerLayout.setStretch( 1, 0 )
 
 	def getCornerWidget( self ) :
 

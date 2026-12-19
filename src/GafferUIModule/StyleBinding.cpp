@@ -91,8 +91,14 @@ void GafferUIModule::bindStyle()
 			.def( "renderHorizontalRule", &Style::renderHorizontalRule )
 
 			.def( "renderNodeFrame", &Style::renderNodeFrame )
-			.def( "renderNodule", &Style::renderNodule )
-			.def( "renderConnection", &Style::renderConnection )
+			.def(
+				"renderNodule",
+				static_cast<void (Style::*)( float, Style::State, const Imath::Color3f * ) const>( &Style::renderNodule )
+			)
+			.def(
+				"renderConnection",
+				static_cast<void (Style::*)( const Imath::V3f &, const Imath::V3f &, const Imath::V3f &, const Imath::V3f &, Style::State, const Imath::Color3f * ) const>( &Style::renderConnection )
+			)
 			.def( "renderBackdrop", &Style::renderBackdrop )
 
 			.def( "renderTranslateHandle", &Style::renderTranslateHandle )
@@ -128,6 +134,14 @@ void GafferUIModule::bindStyle()
 			.value( "XYZ", Style::XYZ )
 		;
 
+		enum_<Style::NoduleShape>( "NoduleShape" )
+			.value( "Circle", Style::NoduleShape::Circle )
+			.value( "Capsule", Style::NoduleShape::Capsule )
+			.value( "Diamond", Style::NoduleShape::Diamond )
+			.value( "Ring", Style::NoduleShape::Ring )
+			.value( "HollowCapsule", Style::NoduleShape::HollowCapsule )
+		;
+
 		SignalClass<Style::UnarySignal, DefaultSignalCaller<Style::UnarySignal>, UnarySlotCaller>( "UnarySignal" );
 
 	}
@@ -141,6 +155,36 @@ void GafferUIModule::bindStyle()
 			.def( "getFont", &getFont )
 			.def( "setFontScale", &StandardStyle::setFontScale )
 			.def( "getFontScale", &StandardStyle::getFontScale )
+			.def( "setNodeHighlightMode", &StandardStyle::setNodeHighlightMode )
+			.def( "getNodeHighlightMode", &StandardStyle::getNodeHighlightMode )
+			.def( "setNodeRingWidth", &StandardStyle::setNodeRingWidth )
+			.def( "getNodeRingWidth", &StandardStyle::getNodeRingWidth )
+			.def( "setNodeRingOffset", &StandardStyle::setNodeRingOffset )
+			.def( "getNodeRingOffset", &StandardStyle::getNodeRingOffset )
+			.def( "setNodeFocusMode", &StandardStyle::setNodeFocusMode )
+			.def( "getNodeFocusMode", &StandardStyle::getNodeFocusMode )
+			.def( "setBackdropCornerRadius", &StandardStyle::setBackdropCornerRadius )
+			.def( "getBackdropCornerRadius", &StandardStyle::getBackdropCornerRadius )
+			.def( "setGraphGridVisible", &StandardStyle::setGraphGridVisible )
+			.def( "getGraphGridVisible", &StandardStyle::getGraphGridVisible )
+			.def( "setConnectionWidth", &StandardStyle::setConnectionWidth, ( arg( "maxWidth" ), arg( "minWidth" ) = 0.5f ) )
+			.def( "getConnectionMaxWidth", &StandardStyle::getConnectionMaxWidth )
+			.def( "getConnectionMinWidth", &StandardStyle::getConnectionMinWidth )
+			.def( "setAuxiliaryConnectionWidth", &StandardStyle::setAuxiliaryConnectionWidth )
+			.def( "getAuxiliaryConnectionWidth", &StandardStyle::getAuxiliaryConnectionWidth )
+			.def( "setConnectionDashPattern", &StandardStyle::setConnectionDashPattern )
+			.def( "getConnectionDashLength", &StandardStyle::getConnectionDashLength )
+			.def( "getConnectionGapLength", &StandardStyle::getConnectionGapLength )
+		;
+
+		enum_<StandardStyle::NodeHighlightMode>( "NodeHighlightMode" )
+			.value( "Fill", StandardStyle::NodeHighlightMode::Fill )
+			.value( "Ring", StandardStyle::NodeHighlightMode::Ring )
+		;
+
+		enum_<StandardStyle::NodeFocusMode>( "NodeFocusMode" )
+			.value( "Region", StandardStyle::NodeFocusMode::Region )
+			.value( "Badge", StandardStyle::NodeFocusMode::Badge )
 		;
 
 		enum_<StandardStyle::Color>( "Color" )
@@ -152,6 +196,15 @@ void GafferUIModule::bindStyle()
 			.value( "ConnectionColor", StandardStyle::ConnectionColor )
 			.value( "AuxiliaryConnectionColor", StandardStyle::AuxiliaryConnectionColor )
 			.value( "AnimationCurveColor", StandardStyle::AnimationCurveColor )
+			.value( "FocusRegionColor", StandardStyle::FocusRegionColor )
+			.value( "DisabledBlendColor", StandardStyle::DisabledBlendColor )
+			.value( "BypassLineColor", StandardStyle::BypassLineColor )
+			.value( "BypassLineActiveColor", StandardStyle::BypassLineActiveColor )
+			.value( "BypassLineDynamicColor", StandardStyle::BypassLineDynamicColor )
+			.value( "XAxisColor", StandardStyle::XAxisColor )
+			.value( "YAxisColor", StandardStyle::YAxisColor )
+			.value( "ZAxisColor", StandardStyle::ZAxisColor )
+			.value( "NodeBorderColor", StandardStyle::NodeBorderColor )
 			.value( "LastColor", StandardStyle::LastColor )
 		;
 	}

@@ -6,6 +6,8 @@ Features
 
 - PromotePointInstances : Added a new node for promoting point instances to "hero" scene locations. This replaces a similar node previously provided as part of GafferUSD and which is now deprecated.
 - Arnold : Added ArnoldCamera node to make it easier to create non-standard Arnold cameras such as fisheye and spherical cameras.
+- Style : Added built-in `Dark` and `Light` styles alongside `Classic`, unified style registration on `GafferUI.Style`, the `ui.style` preference, and the `GAFFER_UI_STYLE` environment variable.
+- Viewer : Added live viewport background presets (`Theme Default`, `Dark`, `Light`, `Black`, and custom `Gradient`) in `Preferences -> Viewer -> Background` and the Viewer context menu.
 
 Improvements
 ------------
@@ -39,6 +41,11 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
+- StyleSheet : Simplified the internal stylesheet palette to 12 semantic core colours with automatic dark/light derivation, and decoupled `Slider` and `Timeline` via Qt `qproperty-gaffer*` properties.
+- GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
+- StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
+- GraphEditor : Added `connectionGadget:width` and `connectionGadget:style` (`"solid"` / `"dashed"`) plug metadata for customising connection thickness and dash style.
+- CropWindowTool, LightTool : Added optional metadata (`"cropWindowTool"` `borderColor`/`maskColor` and `"lightTool"` `color`/`arcColor`/`disabledColor`) for customising tool overlay colours.
 
 Fixes
 -----
@@ -56,6 +63,7 @@ Fixes
 - PlugLayout : Fixed failure to update custom widgets when `activator` or `visibilityActivator` metadata registrations changed.
 - Serialisation : Fixed `modulePath()` results when passing a type rather than an instance.
 - Style : Fixed Python binding of `setDefaultStyle()`, which previously called `getDefaultStyle()`.
+- StyleSheet : Fixed `styleColor()` for RGBA colour tokens.
 - USDMeshLight : Fixed Arnold, 3Delight and Cycles not applying the color temperature tint to the surface emission color or light input shader.
 
 API
@@ -69,6 +77,13 @@ API
 - Box : Added `instanceCreatedSignal()`, emitted every time a Box is created.
 - Style : Added Python bindings for `TextType.HeadingText`, `TextType.LastText`, `Axes.XY`, `Axes.XZ` and `Axes.YZ`.
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
+- Style : Added `registerStyle()`, `deregisterStyle()`, `registeredStyles()`, `registeredStyleLabels()`, `applyStyle()`, `styleSheet()`, `apply()`, and `activate()` to unify GL and widget styling.
+- ViewportGadget : Added `setBackgroundColor()`, `getBackgroundColor()`, `setBackgroundGradient()`, and `getBackgroundGradient()`.
+- StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
+- Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
+- Style : Added `ConnectionOptions` and a default-forwarding `renderConnection()` overload accepting connection width scale and dash options.
+- StandardStyle : Added `setConnectionWidth()`, `setAuxiliaryConnectionWidth()`, `setConnectionDashPattern()` and corresponding getters.
+- StandardStyle : Added `FocusRegionColor`, `DisabledBlendColor`, `BypassLineColor`, `BypassLineActiveColor`, `BypassLineDynamicColor`, `XAxisColor`, `YAxisColor` and `ZAxisColor` colour tokens.
 
 Breaking Changes
 ----------------
@@ -103,13 +118,20 @@ Breaking Changes
 - EditScopeAlgo : Removed `acquireSetEdits()` function.
 - RampPlug : Moved point plugs to a `points` child container. Old `.gfr` files are converted automatically on load.
 - SceneAlgo : Made `context` member of `History` objects const. The Python binding of the `context` property now returns a copy. Use `getContext( _copy = False )` if you need access to the stored context and are confident you're not modifying anything.
+<<<<<<< HEAD
+- StandardStyle : Appended entries to the `Color` enum, changing the value of `LastColor` (ABI).
+=======
 - Box :
   - Boxes can now optionally load references. To check for reference nodes use `isinstance( node, Box ) and node.isReference()` instead of `isinstance( node, Reference )`.
   - Deprecated `exportForReference()`. Use `exportReference()` instead.
 - Reference :
   - Rederived from Box, and deprecated. Use Box instead.
   - Removed support for loading `.grf` files from versions prior to 0.18.0.0.
+<<<<<<< HEAD
+>>>>>>> upstream/main
+=======
 - USDMeshLight : Lights with `enableColorTemperature` enabled will now tint the resulting light color with the color temperature.
+>>>>>>> upstream/main
 
 Build
 -----

@@ -83,6 +83,8 @@ class Viewer( GafferUI.NodeSetEditor ) :
 
 		GafferUI.NodeSetEditor.__init__( self, self.__gadgetWidget, scriptNode, nodeSet = scriptNode.focusSet(), **kw )
 
+		self.__applyBackgroundColor( self.__gadgetWidget.getViewportGadget(), applicationRoot = self.scriptNode().applicationRoot() )
+
 		self.__nodeToolbars = []
 		self.__viewToolbars = []
 		self.__toolToolbars = []
@@ -206,6 +208,7 @@ class Viewer( GafferUI.NodeSetEditor ) :
 						self.__currentView = GafferUI.View.create( plug )
 						if self.__currentView is not None:
 							Gaffer.NodeAlgo.applyUserDefaults( self.__currentView )
+							self.__applyBackgroundColor( self.__currentView.viewportGadget(), view = self.__currentView, applicationRoot = self.scriptNode().applicationRoot() )
 							self.__connectGlobalEditTarget( self.__currentView )
 							self.__views.append( self.__currentView )
 					# if we succeeded in getting a suitable view, then
@@ -310,7 +313,9 @@ class Viewer( GafferUI.NodeSetEditor ) :
 			text = "Select a node to view"
 			icon = "viewerSelectPrompt.png"
 		else :
-			self.__gadgetWidget.setViewportGadget( GafferUI.ViewportGadget() )
+			viewport = GafferUI.ViewportGadget()
+			self.__applyBackgroundColor( viewport, applicationRoot = self.scriptNode().applicationRoot() )
+			self.__gadgetWidget.setViewportGadget( viewport )
 			return
 
 		image = GafferUI.ImageGadget( icon )
@@ -332,9 +337,61 @@ class Viewer( GafferUI.NodeSetEditor ) :
 		column.setPadding( imath.Box3f( imath.V3f( -10 ), imath.V3f( 10 ) ) )
 
 		viewport = GafferUI.ViewportGadget( column )
+		self.__applyBackgroundColor( viewport, applicationRoot = self.scriptNode().applicationRoot() )
 		viewport.frame( column.bound() )
 		viewport.setCameraEditable( False )
 		self.__gadgetWidget.setViewportGadget( viewport )
+
+	def updateBackgroundColor( self ) :
+
+		appRoot = self.scriptNode().applicationRoot() if self.scriptNode() is not None else None
+		self.__applyBackgroundColor( self.__gadgetWidget.getViewportGadget(), view = self.__currentView, applicationRoot = appRoot )
+		for v in self.__views :
+			self.__applyBackgroundColor( v.viewportGadget(), view = v, applicationRoot = appRoot )
+
+	@staticmethod
+	def __applyBackgroundColor( viewportGadget, view = None, applicationRoot = None ) :
+
+		# Check user Viewer background preference first (Theme Default, Dark, Light, Black, Gradient)
+		if (
+			applicationRoot is not None
+			and "preferences" in applicationRoot
+			and "viewer" in applicationRoot["preferences"]
+			and "backgroundMode" in applicationRoot["preferences"]["viewer"]
+		) :
+			viewerPrefs = applicationRoot["preferences"]["viewer"]
+			mode = viewerPrefs["backgroundMode"].getValue()
+			if mode == "dark" :
+				viewportGadget.setBackgroundColor( imath.Color3f( 25 / 255.0, 26 / 255.0, 29 / 255.0 ) )
+				return
+			elif mode == "light" :
+				viewportGadget.setBackgroundColor( imath.Color3f( 156 / 255.0, 159 / 255.0, 164 / 255.0 ) )
+				return
+			elif mode == "black" :
+				viewportGadget.setBackgroundColor( imath.Color3f( 0.0, 0.0, 0.0 ) )
+				return
+			elif mode == "gradient" :
+				topColor = viewerPrefs["backgroundGradientTop"].getValue() if "backgroundGradientTop" in viewerPrefs else imath.Color3f( 0.180, 0.188, 0.204 )
+				bottomColor = viewerPrefs["backgroundGradientBottom"].getValue() if "backgroundGradientBottom" in viewerPrefs else imath.Color3f( 0.082, 0.086, 0.094 )
+				is2DImage = view is not None and view.viewportGadget().getPlanarMovement()
+				if not is2DImage and hasattr( viewportGadget, "setBackgroundGradient" ) :
+					viewportGadget.setBackgroundGradient( topColor, bottomColor )
+				else :
+					viewportGadget.setBackgroundColor( bottomColor )
+				return
+
+		if view is not None and not view.viewportGadget().getPlanarMovement() :
+			topColor = Gaffer.Metadata.value( "viewer", "sceneBackgroundColorTop" )
+			bottomColor = Gaffer.Metadata.value( "viewer", "sceneBackgroundColorBottom" )
+			if topColor is not None and bottomColor is not None and hasattr( viewportGadget, "setBackgroundGradient" ) :
+				viewportGadget.setBackgroundGradient( topColor, bottomColor )
+				return
+
+		backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
+		if backgroundColor is not None :
+			viewportGadget.setBackgroundColor( backgroundColor )
+		else :
+			viewportGadget.setBackgroundColor( imath.Color3f( 0.26 ) )
 
 GafferUI.Editor.registerType( "Viewer", Viewer )
 

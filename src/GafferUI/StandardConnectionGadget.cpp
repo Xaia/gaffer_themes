@@ -40,6 +40,7 @@
 #include "GafferUI/GraphGadget.h"
 #include "GafferUI/NodeGadget.h"
 #include "GafferUI/Nodule.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
 #include "Gaffer/Dot.h"
@@ -48,6 +49,8 @@
 #include "Gaffer/ScriptNode.h"
 #include "Gaffer/StandardSet.h"
 #include "Gaffer/UndoScope.h"
+
+#include "IECore/SimpleTypedData.h"
 
 #include "Imath/ImathBoxAlgo.h"
 #include "Imath/ImathFun.h"
@@ -68,9 +71,11 @@ GAFFER_GRAPHCOMPONENT_DEFINE_TYPE( StandardConnectionGadget );
 ConnectionGadget::ConnectionGadgetTypeDescription<StandardConnectionGadget> StandardConnectionGadget::g_connectionGadgetTypeDescription( Gaffer::Plug::staticTypeId() );
 
 static IECore::InternedString g_colorKey( "connectionGadget:color" );
+static IECore::InternedString g_widthKey( "connectionGadget:width" );
+static IECore::InternedString g_styleKey( "connectionGadget:style" );
 
 StandardConnectionGadget::StandardConnectionGadget( GafferUI::NodulePtr srcNodule, GafferUI::NodulePtr dstNodule )
-	:	ConnectionGadget( srcNodule, dstNodule ), m_dragEnd( Gaffer::Plug::Invalid ), m_hovering( false ), m_dotPreview( false ), m_dotPreviewLocation( 0 ), m_addingConnection( false )
+	:	ConnectionGadget( srcNodule, dstNodule ), m_dragEnd( Gaffer::Plug::Invalid ), m_hovering( false ), m_widthScale( 1.0f ), m_dashed( false ), m_dotPreview( false ), m_dotPreviewLocation( 0 ), m_addingConnection( false )
 {
 	enterSignal().connect( boost::bind( &StandardConnectionGadget::enter, this, ::_2 ) );
 	mouseMoveSignal().connect( boost::bind( &StandardConnectionGadget::mouseMove, this, ::_2 ) );
@@ -86,6 +91,7 @@ StandardConnectionGadget::StandardConnectionGadget( GafferUI::NodulePtr srcNodul
 	);
 
 	updateUserColor();
+	updateWidthAndStyle();
 }
 
 StandardConnectionGadget::~StandardConnectionGadget()
@@ -326,10 +332,37 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 	}
 
 	const_cast<StandardConnectionGadget *>( this )->updateConnectionGeometry();
-	const Style::State state = highlighted() ? Style::HighlightedState : ( m_active ? Style::NormalState : Style::DisabledState );
+
+	const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+	const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+
+	Style::State state = Style::NormalState;
+	bool upstreamHighlight = false;
+	if( ringMode )
+	{
+		const bool wireDirectHighlight = m_hovering || m_dragEnd || m_dotPreview;
+		if( wireDirectHighlight )
+		{
+			state = Style::HighlightedState;
+		}
+		else
+		{
+			state = m_active ? Style::NormalState : Style::DisabledState;
+			const NodeGadget *dstNG = dstNodule()->ancestor<NodeGadget>();
+			const GraphGadget *graphGadget = parent<GraphGadget>();
+			if( dstNG && graphGadget && graphGadget->isUpstreamOfSelection( dstNG->node() ) )
+			{
+				upstreamHighlight = true;
+			}
+		}
+	}
+	else
+	{
+		state = highlighted() ? Style::HighlightedState : ( m_active ? Style::NormalState : Style::DisabledState );
+	}
 
 	V3f minimisedSrcPos, minimisedSrcTangent;
-	minimisedPositionAndTangent( state == Style::HighlightedState, minimisedSrcPos, minimisedSrcTangent );
+	minimisedPositionAndTangent( state == Style::HighlightedState || upstreamHighlight, minimisedSrcPos, minimisedSrcTangent );
 
 	if( m_auxiliary )
 	{
@@ -343,7 +376,8 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 	{
 		style->renderConnection(
 			minimisedSrcPos, minimisedSrcTangent, m_dstPos, m_dstTangent,
-			state, m_userColor ? &m_userColor.value() : nullptr
+			state, m_userColor ? &m_userColor.value() : nullptr,
+			Style::ConnectionOptions{ m_widthScale, m_dashed, upstreamHighlight }
 		);
 	}
 
@@ -351,7 +385,8 @@ void StandardConnectionGadget::renderLayer( Layer layer, const Style *style, Ren
 	{
 		style->renderConnection(
 			m_srcPos, m_srcTangent, m_dstPosOrig, m_dstTangentOrig,
-			state, m_userColor ? &m_userColor.value() : nullptr
+			state, m_userColor ? &m_userColor.value() : nullptr,
+			Style::ConnectionOptions{ m_widthScale, m_dashed, upstreamHighlight }
 		);
 	}
 
@@ -707,12 +742,22 @@ void StandardConnectionGadget::leave( const ButtonEvent &event )
 
 void StandardConnectionGadget::plugMetadataChanged( const Gaffer::Plug *plug, IECore::InternedString key )
 {
-	if( key != g_colorKey || plug != dstNodule()->plug() )
+	if( plug != dstNodule()->plug() )
 	{
 		return;
 	}
 
-	if( updateUserColor() )
+	bool changed = false;
+	if( key == g_colorKey )
+	{
+		changed = updateUserColor();
+	}
+	else if( key == g_widthKey || key == g_styleKey )
+	{
+		changed = updateWidthAndStyle();
+	}
+
+	if( changed )
 	{
 		dirty( DirtyType::Render );
 	}
@@ -732,5 +777,32 @@ bool StandardConnectionGadget::updateUserColor()
 	}
 
 	m_userColor = c;
+	return true;
+}
+
+bool StandardConnectionGadget::updateWidthAndStyle()
+{
+	float widthScale = 1.0f;
+	if( IECore::ConstFloatDataPtr d = Metadata::value<IECore::FloatData>( dstNodule()->plug(), g_widthKey ) )
+	{
+		if( d->readable() > 0.0f )
+		{
+			widthScale = d->readable();
+		}
+	}
+
+	bool dashed = false;
+	if( IECore::ConstStringDataPtr d = Metadata::value<IECore::StringData>( dstNodule()->plug(), g_styleKey ) )
+	{
+		dashed = d->readable() == "dashed";
+	}
+
+	if( widthScale == m_widthScale && dashed == m_dashed )
+	{
+		return false;
+	}
+
+	m_widthScale = widthScale;
+	m_dashed = dashed;
 	return true;
 }

@@ -42,11 +42,53 @@ import os
 import IECore
 import IECoreScene
 
+import Gaffer
 import GafferTest
 import GafferUI
 import GafferUITest
 
 class ViewportGadgetTest( GafferUITest.TestCase ) :
+
+	def testBackgroundColor( self ) :
+
+		v = GafferUI.ViewportGadget()
+		self.assertEqual( v.getBackgroundColor(), imath.Color3f( 0.26 ) )
+
+		cs = GafferTest.CapturingSlot( v.renderRequestSignal() )
+
+		v.setBackgroundColor( imath.Color3f( 0.26 ) )
+		self.assertEqual( len( cs ), 0 )
+
+		c = imath.Color3f( 0.1, 0.11, 0.12 )
+		v.setBackgroundColor( c )
+		self.assertEqual( v.getBackgroundColor(), c )
+		self.assertEqual( len( cs ), 1 )
+
+		v.setBackgroundColor( c )
+		self.assertEqual( len( cs ), 1 )
+
+	def testEditorBackgroundColorMetadata( self ) :
+
+		script = Gaffer.ScriptNode()
+
+		defaultGraph = GafferUI.GraphEditor( script )
+		self.assertEqual( defaultGraph.graphGadget().ancestor( GafferUI.ViewportGadget ).getBackgroundColor(), imath.Color3f( 0.26 ) )
+
+		defaultViewer = GafferUI.Viewer( script )
+		self.assertEqual( defaultViewer.viewGadgetWidget().getViewportGadget().getBackgroundColor(), imath.Color3f( 0.26 ) )
+
+		graphColor = imath.Color3f( 0.105, 0.11, 0.12 )
+		viewerColor = imath.Color3f( 0.22, 0.22, 0.22 )
+		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", graphColor )
+		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", viewerColor )
+		self.addCleanup( Gaffer.Metadata.deregisterValue, "graphEditor", "backgroundColor" )
+		self.addCleanup( Gaffer.Metadata.deregisterValue, "viewer", "backgroundColor" )
+
+		themedGraph = GafferUI.GraphEditor( script )
+		self.assertEqual( themedGraph.graphGadget().ancestor( GafferUI.ViewportGadget ).getBackgroundColor(), graphColor )
+
+		themedViewer = GafferUI.Viewer( script )
+		self.assertEqual( themedViewer.viewGadgetWidget().getViewportGadget().getBackgroundColor(), viewerColor )
 
 	def testViewportChangedSignal( self ) :
 

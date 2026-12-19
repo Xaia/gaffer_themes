@@ -36,6 +36,7 @@
 ##########################################################################
 
 import fnmatch
+import imath
 
 import IECore
 
@@ -45,6 +46,35 @@ import GafferTest
 import GafferUITest
 
 class NoduleTest( GafferUITest.TestCase ) :
+
+	def testShapeMetadata( self ) :
+
+		self.assertEqual(
+			set( GafferUI.Style.NoduleShape.names.keys() ),
+			{ "Circle", "Capsule", "Diamond", "Ring", "HollowCapsule" }
+		)
+
+		s = Gaffer.ScriptNode()
+		s["n"] = GafferTest.AddNode()
+		g = GafferUI.GraphGadget( s )
+		v = GafferUI.ViewportGadget( g )
+
+		nodule = g.nodeGadget( s["n"] ).nodule( s["n"]["op1"] )
+		self.assertIsInstance( nodule, GafferUI.StandardNodule )
+		expectedBound = imath.Box3f( imath.V3f( -0.5, -0.5, 0 ), imath.V3f( 0.5, 0.5, 0 ) )
+		self.assertEqual( nodule.bound(), expectedBound )
+
+		cs = GafferTest.CapturingSlot( v.renderRequestSignal() )
+
+		for shape in ( "capsule", "diamond", "ring", "hollowCapsule", "circle" ) :
+			Gaffer.Metadata.registerValue( s["n"]["op1"], "nodule:shape", shape )
+			self.assertEqual( nodule.bound(), expectedBound )
+
+		self.assertEqual( len( cs ), 5 )
+
+		# Setting the same shape again should not request a redundant redraw.
+		Gaffer.Metadata.registerValue( s["n"]["op1"], "nodule:shape", "circle" )
+		self.assertEqual( len( cs ), 5 )
 
 	def test( self ) :
 

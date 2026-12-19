@@ -66,10 +66,11 @@ GAFFER_GRAPHCOMPONENT_DEFINE_TYPE( StandardNodule );
 Nodule::NoduleTypeDescription<StandardNodule> StandardNodule::g_noduleTypeDescription( Gaffer::Plug::staticTypeId() );
 
 static IECore::InternedString g_colorKey( "nodule:color" );
+static IECore::InternedString g_shapeKey( "nodule:shape" );
 static IECore::InternedString g_labelKey( "noduleLayout:label" );
 
 StandardNodule::StandardNodule( Gaffer::PlugPtr plug )
-	:	Nodule( plug ), m_labelVisible( false ), m_draggingConnection( false )
+	:	Nodule( plug ), m_labelVisible( false ), m_draggingConnection( false ), m_shape( Style::NoduleShape::Circle )
 {
 	enterSignal().connect( boost::bind( &StandardNodule::enter, this, ::_1, ::_2 ) );
 	leaveSignal().connect( boost::bind( &StandardNodule::leave, this, ::_1, ::_2 ) );
@@ -85,6 +86,7 @@ StandardNodule::StandardNodule( Gaffer::PlugPtr plug )
 	Metadata::plugValueChangedSignal( plug->node() ).connect( boost::bind( &StandardNodule::plugMetadataChanged, this, ::_1, ::_2 ) );
 
 	updateUserColor();
+	updateShape();
 }
 
 StandardNodule::~StandardNodule()
@@ -174,7 +176,20 @@ void StandardNodule::renderLayer( Layer layer, const Style *style, RenderReason 
 
 			if( !getHighlighted() )
 			{
-				style->renderNodule( 0.5f, Style::NormalState, m_userColor ? &m_userColor.value() : nullptr );
+				if( m_shape == Style::NoduleShape::Circle )
+				{
+					style->renderNodule( 0.5f, Style::NormalState, m_userColor ? &m_userColor.value() : nullptr );
+				}
+				else
+				{
+					V2f axis( 0.0f, 1.0f );
+					if( const NodeGadget *nodeGadget = ancestor<NodeGadget>() )
+					{
+						const V3f t = nodeGadget->connectionTangent( this );
+						axis = V2f( t.x, t.y );
+					}
+					style->renderNodule( 0.5f, m_shape, axis, Style::NormalState, m_userColor ? &m_userColor.value() : nullptr );
+				}
 			}
 			break;
 
@@ -182,7 +197,20 @@ void StandardNodule::renderLayer( Layer layer, const Style *style, RenderReason 
 
 			if( getHighlighted() )
 			{
-				style->renderNodule( 1.0f, Style::HighlightedState, m_userColor ? &m_userColor.value() : nullptr );
+				if( m_shape == Style::NoduleShape::Circle )
+				{
+					style->renderNodule( 1.0f, Style::HighlightedState, m_userColor ? &m_userColor.value() : nullptr );
+				}
+				else
+				{
+					V2f axis( 0.0f, 1.0f );
+					if( const NodeGadget *nodeGadget = ancestor<NodeGadget>() )
+					{
+						const V3f t = nodeGadget->connectionTangent( this );
+						axis = V2f( t.x, t.y );
+					}
+					style->renderNodule( 1.0f, m_shape, axis, Style::HighlightedState, m_userColor ? &m_userColor.value() : nullptr );
+				}
 			}
 			break;
 
@@ -497,6 +525,13 @@ void StandardNodule::plugMetadataChanged( const Gaffer::Plug *plug, IECore::Inte
 			dirty( DirtyType::Render );
 		}
 	}
+	else if( key == g_shapeKey )
+	{
+		if( updateShape() )
+		{
+			dirty( DirtyType::Render );
+		}
+	}
 	else if( key == g_labelKey )
 	{
 		if( m_labelVisible )
@@ -520,5 +555,37 @@ bool StandardNodule::updateUserColor()
 	}
 
 	m_userColor = c;
+	return true;
+}
+
+bool StandardNodule::updateShape()
+{
+	Style::NoduleShape shape = Style::NoduleShape::Circle;
+	if( IECore::ConstStringDataPtr d = Metadata::value<IECore::StringData>( plug(), g_shapeKey ) )
+	{
+		if( d->readable() == "capsule" )
+		{
+			shape = Style::NoduleShape::Capsule;
+		}
+		else if( d->readable() == "diamond" )
+		{
+			shape = Style::NoduleShape::Diamond;
+		}
+		else if( d->readable() == "ring" )
+		{
+			shape = Style::NoduleShape::Ring;
+		}
+		else if( d->readable() == "hollowCapsule" )
+		{
+			shape = Style::NoduleShape::HollowCapsule;
+		}
+	}
+
+	if( shape == m_shape )
+	{
+		return false;
+	}
+
+	m_shape = shape;
 	return true;
 }

@@ -48,7 +48,7 @@ using namespace boost;
 GAFFER_GRAPHCOMPONENT_DEFINE_TYPE( TextGadget );
 
 TextGadget::TextGadget( const std::string &text )
-	:	Gadget( defaultName<TextGadget>() ), m_dimmed( false )
+	:	Gadget( defaultName<TextGadget>() ), m_dimmed( false ), m_textType( Style::LabelText )
 {
 	setText( text );
 }
@@ -67,14 +67,7 @@ void TextGadget::setText( const std::string &text )
 	if( text!=m_text )
 	{
 		m_text = text;
-		m_bound = style()->textBound( Style::LabelText, m_text );
-		// we don't want our bounding box in y to change when
-		// the text changes, so we base our y bound on the bound of
-		// the largest character.
-		Imath::Box3f cb = style()->characterBound( Style::LabelText );
-		m_bound.min.y = std::min( m_bound.min.y, cb.min.y );
-		m_bound.max.y = std::max( m_bound.max.y, cb.max.y );
-		dirty( DirtyType::Bound );
+		updateBound();
 	}
 }
 
@@ -92,6 +85,46 @@ bool TextGadget::getDimmed() const
 	return m_dimmed;
 }
 
+void TextGadget::setTextType( Style::TextType textType )
+{
+	if( m_textType != textType )
+	{
+		m_textType = textType;
+		updateBound();
+	}
+}
+
+Style::TextType TextGadget::getTextType() const
+{
+	return m_textType;
+}
+
+void TextGadget::setColor( const std::optional<Imath::Color4f> &color )
+{
+	if( m_color != color )
+	{
+		m_color = color;
+		dirty( DirtyType::Render );
+	}
+}
+
+const std::optional<Imath::Color4f> &TextGadget::getColor() const
+{
+	return m_color;
+}
+
+void TextGadget::updateBound()
+{
+	m_bound = style()->textBound( m_textType, m_text );
+	// we don't want our bounding box in y to change when
+	// the text changes, so we base our y bound on the bound of
+	// the largest character.
+	Imath::Box3f cb = style()->characterBound( m_textType );
+	m_bound.min.y = std::min( m_bound.min.y, cb.min.y );
+	m_bound.max.y = std::max( m_bound.max.y, cb.max.y );
+	dirty( DirtyType::Bound );
+}
+
 Imath::Box3f TextGadget::bound() const
 {
 	return m_bound;
@@ -104,7 +137,12 @@ void TextGadget::renderLayer( Layer layer, const Style *style, RenderReason reas
 		return;
 	}
 
-	style->renderText( Style::LabelText, m_text, m_dimmed ? Style::DisabledState : Style::NormalState );
+	style->renderText(
+		m_textType,
+		m_text,
+		m_dimmed ? Style::DisabledState : Style::NormalState,
+		m_color ? &m_color.value() : nullptr
+	);
 }
 
 unsigned TextGadget::layerMask() const

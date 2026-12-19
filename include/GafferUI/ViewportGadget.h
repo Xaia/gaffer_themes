@@ -44,6 +44,10 @@
 
 #include "IECoreScene/Camera.h"
 
+IECORE_PUSH_DEFAULT_VISIBILITY
+#include "Imath/ImathColor.h"
+IECORE_POP_DEFAULT_VISIBILITY
+
 #include <array>
 #include <chrono>
 
@@ -283,6 +287,14 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		void setPostProcessShader( Layer layer, const IECoreGL::Shader::ConstSetupPtr &postProcessShader );
 		IECoreGL::Shader::ConstSetupPtr getPostProcessShader( Layer layer ) const;
 
+		/// Sets the clear colour used when rendering the viewport background.
+		/// Defaults to `( 0.26, 0.26, 0.26 )`. Clears any background gradient.
+		void setBackgroundColor( const Imath::Color3f &color );
+		const Imath::Color3f &getBackgroundColor() const;
+
+		/// Sets an optional vertical gradient background (top to bottom) for the viewport.
+		void setBackgroundGradient( const Imath::Color3f &topColor, const Imath::Color3f &bottomColor );
+
 		/// Selection
 		/// =========
 		///
@@ -353,12 +365,13 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		struct RenderItem
 		{
 			const Gadget *gadget;
-			const Style *style;
+			ConstStylePtr style;
 			const Imath::M44f transform;
 			const Imath::Box3f bound;
 			const unsigned layerMask;
 		};
 		mutable std::vector<RenderItem> m_renderItems;
+		mutable ConstStylePtr m_renderItemsDefaultStyle;
 
 		static void getRenderItems( const Gadget *gadget,  Imath::M44f transform, const Style *parentStyle, std::vector<RenderItem> &renderItems );
 
@@ -448,6 +461,9 @@ class GAFFERUI_API ViewportGadget : public Gadget
 		mutable GLuint m_depthBuffer;
 		mutable GLuint m_downsampledFramebuffer;
 		mutable GLuint m_downsampledFramebufferTexture;
+
+		Imath::Color3f m_backgroundColor;
+		std::optional<Imath::Color3f> m_backgroundColorBottom;
 
 		struct PostProcessShader
 		{

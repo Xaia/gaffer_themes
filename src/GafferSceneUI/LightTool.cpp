@@ -100,12 +100,46 @@ namespace
 
 const std::string g_lightAttributePattern = "light *:light";
 
+const InternedString g_lightToolTarget( "lightTool" );
+const InternedString g_lightToolColorKey( "color" );
+const InternedString g_lightToolArcColorKey( "arcColor" );
+const InternedString g_lightToolDisabledColorKey( "disabledColor" );
+
 const Color3f g_lightToolArcColor = Color3f( 0.825, 0.720f, 0.230f );
 
 const Color3f g_lightToolColor = Color3f( 0.850f, 0.345f, 0.129f );
 const Color4f g_lightToolColor4 = Color4f( g_lightToolColor.x, g_lightToolColor.y, g_lightToolColor.z, 1.f );
 
 const Color4f g_lightToolDisabledColor4 = Color4f( 0.4f, 0.4f, 0.4f, 1.f );
+
+Color4f lightToolColor4()
+{
+	if( ConstColor3fDataPtr d = Metadata::value<Color3fData>( g_lightToolTarget, g_lightToolColorKey ) )
+	{
+		const Color3f &c = d->readable();
+		return Color4f( c.x, c.y, c.z, 1.0f );
+	}
+	return g_lightToolColor4;
+}
+
+Color4f lightToolDisabledColor4()
+{
+	if( ConstColor3fDataPtr d = Metadata::value<Color3fData>( g_lightToolTarget, g_lightToolDisabledColorKey ) )
+	{
+		const Color3f &c = d->readable();
+		return Color4f( c.x, c.y, c.z, 1.0f );
+	}
+	return g_lightToolDisabledColor4;
+}
+
+Color3f lightToolArcColor()
+{
+	if( ConstColor3fDataPtr d = Metadata::value<Color3fData>( g_lightToolTarget, g_lightToolArcColorKey ) )
+	{
+		return d->readable();
+	}
+	return g_lightToolArcColor;
+}
 
 // Multiplied by the highlight color for drawing a parameter's previous value
 const float g_highlightMultiplier = 0.8f;
@@ -1214,7 +1248,7 @@ class LightToolHandle : public Handle
 
 			group->getState()->add(
 				new IECoreGL::Color(
-					enabled ? ( highlighted ? highlightColor4 : g_lightToolColor4 ) : g_lightToolDisabledColor4
+					enabled ? ( highlighted ? highlightColor4 : lightToolColor4() ) : lightToolDisabledColor4()
 				)
 			);
 
@@ -1448,8 +1482,9 @@ class SpotLightHandle : public LightToolHandle
 				IECoreScene::MeshPrimitivePtr previousSolidArc = nullptr;
 				IECoreScene::MeshPrimitivePtr currentSolidArc = nullptr;
 
-				const Color3f previousColor = g_lightToolArcColor * g_highlightMultiplier;
-				const Color3f currentColor = g_lightToolArcColor;
+				const Color3f arcColor = lightToolArcColor();
+				const Color3f previousColor = arcColor * g_highlightMultiplier;
+				const Color3f currentColor = arcColor;
 
 				const float arcWidth = g_dragArcWidth * ::rasterScaleFactor( this, V3f( 0, 0, -m_arcRadius ) );
 				previousSolidArc = solidArc(

@@ -53,6 +53,7 @@
 
 #include "GafferUI/ImageGadget.h"
 #include "GafferUI/Pointer.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 
 #include "Gaffer/Context.h"
@@ -593,9 +594,17 @@ class SceneView::Grid : public Gaffer::Node
 
 			grid()->dimensionsPlug()->setInput( dimensionsPlug() );
 			grid()->transformPlug()->rotatePlug()->setValue( V3f( 90, 0, 0 ) );
-			grid()->gridColorPlug()->setValue( Color3f( 0.21 ) );
+			const StandardStyle *defaultStyle = IECore::runTimeCast<const StandardStyle>( Style::getDefaultStyle().get() );
+			const bool ringMode = defaultStyle && defaultStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+			bool isLight = false;
+			if( defaultStyle )
+			{
+				const Color3f &bg = defaultStyle->getColor( StandardStyle::BackgroundColor );
+				isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+			}
+			grid()->gridColorPlug()->setValue( ringMode ? ( isLight ? Color3f( 0.68f, 0.71f, 0.75f ) : Color3f( 0.19f, 0.20f, 0.22f ) ) : Color3f( 0.21f ) );
 			grid()->gridPixelWidthPlug()->setValue( 1 );
-			grid()->borderColorPlug()->setValue( Color3f( 0.1 ) );
+			grid()->borderColorPlug()->setValue( ringMode ? ( isLight ? Color3f( 0.56f, 0.59f, 0.64f ) : Color3f( 0.12f, 0.13f, 0.14f ) ) : Color3f( 0.1f ) );
 
 			// And create a gadget for displaying it
 

@@ -200,6 +200,9 @@ class Menu( GafferUI.Widget ) :
 
 	def __show( self ) :
 
+		# Ensure the menu matches the active style even after a live style switch.
+		self._setStyleSheet()
+
 		# we rebuild each menu every time it's shown, to support the use of callable items to provide
 		# dynamic submenus and item states.
 		self.__build( self._qtWidget() )

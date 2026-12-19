@@ -2360,6 +2360,13 @@ else :
 
 	sys.stderr.write( "WARNING : Inkscape not found - not building graphics. Check INKSCAPE build variable.\n" )
 
+# Built-in Dark and Light style control icons and node glyphs
+for styleGraphic in sorted( glob.glob( "resources/styles/graphics/*.png" ) ) :
+	env.Alias(
+		[ "build", "buildCore" ],
+		env.InstallAs( os.path.join( "$BUILD_DIR/graphics", os.path.basename( styleGraphic ) ), styleGraphic )
+	)
+
 #########################################################################################################
 # Resources
 #########################################################################################################
