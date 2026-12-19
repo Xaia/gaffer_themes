@@ -104,6 +104,11 @@ def _buildControlIconsQss( prefix, accentTextHex ) :
 		color: {fg};
 	}}
 
+	QMenu::right-arrow {{
+		image: url({gfx}/{p}ArrowRight.png);
+		padding: 0px 7px 0px 0px;
+	}}
+
 	QCheckBox#gafferCollapsibleToggle::indicator {{
 		width: 12px;
 		height: 12px;
@@ -295,7 +300,7 @@ _modernChromeTemplate = string.Template(
 	}
 
 	QMenu {
-		background-color: $control;
+		background-color: $menuBg;
 		border: 1px solid $borderStrong;
 		border-radius: 5px;
 		padding: 5px;
@@ -1313,6 +1318,7 @@ class DarkStyle( _ModernStyle ) :
 
 	_chromeExtras = {
 		"menuBar" : "#111214",
+		"menuBg" : "#25262a",
 		"tabStrip" : "#1c1d20",
 		"raised" : "#292a2e",
 		"paneBorder" : "none",
@@ -1395,6 +1401,7 @@ class LightStyle( _ModernStyle ) :
 
 	_chromeExtras = {
 		"menuBar" : "#d5dae1",
+		"menuBg" : "#ffffff",
 		"tabStrip" : "#e5e8ed",
 		"raised" : "#e6e9ef",
 		"paneBorder" : "1px solid #d0d5df",

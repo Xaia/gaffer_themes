@@ -185,16 +185,25 @@ def __refreshLiveUI( applicationRoot ) :
 
 	import GafferUI
 
-	# 1. Re-apply stylesheet to all open top-level windows & dialogues.
-	# (`setStyleSheet()` already repolishes the widget subtree cleanly in Qt6
-	# without unpolishing active QOpenGLWidget viewports or popup QMenus.)
+	# 1. Re-apply stylesheet to all open top-level windows, dialogues, menus,
+	# and GLWidget overlays (the three widget roots that own a stylesheet in GafferUI).
 	for topWidget in app.topLevelWidgets() :
 		try :
-			if isinstance( topWidget, QtWidgets.QMenu ) :
+			if isinstance( topWidget, QtWidgets.QMenu ) and topWidget.isVisible() :
 				continue
 			owner = GafferUI.Widget._owner( topWidget )
 			if owner is not None :
 				owner._setStyleSheet()
+			for menuWidget in topWidget.findChildren( QtWidgets.QMenu ) :
+				if not menuWidget.isVisible() :
+					menuOwner = GafferUI.Widget._owner( menuWidget )
+					if menuOwner is not None :
+						menuOwner._setStyleSheet()
+			for graphicsView in topWidget.findChildren( QtWidgets.QGraphicsView ) :
+				glOwner = GafferUI.Widget._owner( graphicsView )
+				if isinstance( glOwner, GafferUI.GLWidget ) :
+					for overlay in getattr( glOwner, "_GLWidget__overlays", () ) :
+						overlay._setStyleSheet()
 			topWidget.update()
 		except Exception :
 			pass
