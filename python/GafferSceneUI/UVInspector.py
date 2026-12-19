@@ -60,6 +60,12 @@ class UVInspector( GafferSceneUI.SceneEditor ) :
 
 			self.__gadgetWidget = GafferUI.GadgetWidget()
 
+			backgroundColor = Gaffer.Metadata.value( "uvInspector", "backgroundColor" )
+			if backgroundColor is None :
+				backgroundColor = Gaffer.Metadata.value( "viewer", "backgroundColor" )
+			if backgroundColor is not None :
+				self.__uvView.viewportGadget().setBackgroundColor( backgroundColor )
+
 			self.__gadgetWidget.setViewportGadget( self.__uvView.viewportGadget() )
 			self.__gadgetWidget.getViewportGadget().frame( imath.Box3f( imath.V3f( 0, 0, 0 ), imath.V3f( 1, 1, 0 ) ) )
 

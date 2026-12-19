@@ -4,6 +4,7 @@
 Features
 --------
 
+- Viewer : Added live viewport background presets (Theme Default, Dark, Light, Black, and custom Gradient) in Preferences and the Viewer context menu.
 - PromotePointInstances : Added a new node for promoting point instances to "hero" scene locations. This replaces a similar node previously provided as part of GafferUSD and which is now deprecated.
 - Arnold : Added ArnoldCamera node to make it easier to create non-standard Arnold cameras such as fisheye and spherical cameras.
 
@@ -43,6 +44,7 @@ Improvements
 Fixes
 -----
 
+- ViewportGadget : Fixed Style pointer lifetime in RenderItem cache when changing default styles live.
 - Collect : Fixed creation of context variables with no name, if either `contextVariable` or `indexContextVariable` were empty.
 - Viewer : Fixed crashes on macOS when using Arnold, Cycles or 3Delight as the viewport renderer.
 - Enums : Fixed conversion of `QtCore.Qt.AlignmentFlag.AlignJustify`.
@@ -61,6 +63,7 @@ Fixes
 API
 ---
 
+- ViewportGadget : Added setBackgroundColor(), getBackgroundColor(), setBackgroundGradient(), and getBackgroundGradient().
 - SceneAlgo : Functions for parallel scene traversal no longer require functors to be l-values, allowing lambdas to be passed inline.
 - GafferUI : Qt is now accessed directly via PySide6 rather than via Qt.py. Qt.py is still provided, but will be removed in a future release.
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
