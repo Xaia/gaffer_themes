@@ -38,7 +38,13 @@ import importlib
 import os
 import traceback
 
+import imath
+
 import IECore
+
+import Gaffer
+
+from PySide6 import QtWidgets
 
 from . import _GafferUI
 from . import _StyleSheet
@@ -49,7 +55,6 @@ StandardStyle = _GafferUI.StandardStyle
 __registeredStyles = {}
 __currentStyleName = "classic"
 __activeStyle = None
-__applied = False
 
 # Backwards-compatible aliases for environment variables or saved preferences.
 __styleAliases = {
@@ -72,6 +77,10 @@ def __defaultApply( self, widget ) :
 		widget._qtWidget().setStyleSheet( sheet )
 
 def __defaultActivate( self, applicationRoot ) :
+
+	pass
+
+def __defaultDeactivate( self, applicationRoot ) :
 
 	pass
 
@@ -168,9 +177,96 @@ def __instantiateStyle( name ) :
 
 	return creator()
 
+def __refreshLiveUI( applicationRoot ) :
+
+	app = QtWidgets.QApplication.instance()
+	if app is None :
+		return
+
+	import GafferUI
+
+	# 1. Re-apply stylesheet and repolish all open top-level windows & dialogues.
+	for topWidget in app.topLevelWidgets() :
+		try :
+			owner = GafferUI.Widget._owner( topWidget )
+			if owner is not None :
+				owner._setStyleSheet()
+				owner._repolish()
+			topWidget.update()
+		except Exception :
+			pass
+
+	# 2. Refresh open GraphEditor, Viewer, AnimationEditor, and UVInspector viewports.
+	if applicationRoot is None or "scripts" not in applicationRoot :
+		return
+
+	defaultStyle = Style.getDefaultStyle()
+	defaultBg = (
+		defaultStyle.getColor( StandardStyle.Color.BackgroundColor )
+		if isinstance( defaultStyle, StandardStyle )
+		else imath.Color3f( 0.25 )
+	)
+	graphBg = Gaffer.Metadata.value( "graphEditor", "backgroundColor" ) or defaultBg
+	animBg = Gaffer.Metadata.value( "animationEditor", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or defaultBg
+	uvBg = Gaffer.Metadata.value( "uvInspector", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or imath.Color3f( 0.0 )
+
+	for script in applicationRoot["scripts"].children( Gaffer.ScriptNode ) :
+		sw = GafferUI.ScriptWindow.acquire( script, createIfNecessary = False )
+		if sw is None or sw.getLayout() is None :
+			continue
+		layout = sw.getLayout()
+
+		for ge in layout.editors( GafferUI.GraphEditor ) :
+			try :
+				vp = ge.graphGadgetWidget().getViewportGadget()
+				vp.setBackgroundColor( graphBg )
+				ge.graphGadgetWidget()._qtWidget().update()
+			except Exception :
+				pass
+
+		for viewer in layout.editors( GafferUI.Viewer ) :
+			try :
+				viewer.updateBackgroundColor()
+			except Exception :
+				pass
+
+		for anim in layout.editors( GafferUI.AnimationEditor ) :
+			try :
+				for child in anim._qtWidget().findChildren( QtWidgets.QWidget ) :
+					owner = GafferUI.Widget._owner( child )
+					if isinstance( owner, GafferUI.GadgetWidget ) :
+						owner.getViewportGadget().setBackgroundColor( animBg )
+						child.update()
+			except Exception :
+				pass
+
+		try :
+			import GafferSceneUI
+			for uv in layout.editors( GafferSceneUI.UVInspector ) :
+				for child in uv._qtWidget().findChildren( QtWidgets.QWidget ) :
+					owner = GafferUI.Widget._owner( child )
+					if isinstance( owner, GafferUI.GadgetWidget ) :
+						owner.getViewportGadget().setBackgroundColor( uvBg )
+						child.update()
+		except Exception :
+			pass
+
+	# 3. Force repaint of all open GadgetWidgets so GL scenes pick up the new Style immediately.
+	for topWidget in app.topLevelWidgets() :
+		for child in topWidget.findChildren( QtWidgets.QWidget ) :
+			try :
+				owner = GafferUI.Widget._owner( child )
+				if isinstance( owner, GafferUI.GadgetWidget ) :
+					vp = owner.getViewportGadget()
+					if vp is not None :
+						vp.renderRequestSignal()( vp )
+					child.update()
+			except Exception :
+				pass
+
 def __applyStyle( cls, name = None, applicationRoot = None ) :
 
-	global __currentStyleName, __activeStyle, __applied
+	global __currentStyleName, __activeStyle
 
 	requested = __resolveAlias( name ) if name is not None else cls.selectedStyleName( applicationRoot )
 	if requested not in __registeredStyles :
@@ -181,21 +277,23 @@ def __applyStyle( cls, name = None, applicationRoot = None ) :
 		)
 		requested = "classic"
 
-	if __applied :
-		if requested != __currentStyleName :
+	prevStyle = __activeStyle
+	if prevStyle is not None :
+		try :
+			prevStyle.deactivate( applicationRoot )
+		except Exception :
 			IECore.msg(
-				IECore.Msg.Level.Warning,
+				IECore.Msg.Level.Error,
 				"GafferUI.Style",
-				"Style \"{}\" is already applied; ignoring request for \"{}\" (restart required)".format( __currentStyleName, requested ),
+				"Error deactivating previous style \"{}\":\n{}".format( __currentStyleName, traceback.format_exc() ),
 			)
-		return __currentStyleName
-
-	__applied = True
 
 	if requested == "classic" :
 		__currentStyleName = "classic"
 		__activeStyle = None
 		_StyleSheet._reset()
+		Style.setDefaultStyle( StandardStyle() )
+		__refreshLiveUI( applicationRoot )
 		return __currentStyleName
 
 	try :
@@ -208,6 +306,9 @@ def __applyStyle( cls, name = None, applicationRoot = None ) :
 		)
 		__currentStyleName = "classic"
 		__activeStyle = None
+		_StyleSheet._reset()
+		Style.setDefaultStyle( StandardStyle() )
+		__refreshLiveUI( applicationRoot )
 		return __currentStyleName
 
 	if not isinstance( style, Style ) :
@@ -218,6 +319,9 @@ def __applyStyle( cls, name = None, applicationRoot = None ) :
 		)
 		__currentStyleName = "classic"
 		__activeStyle = None
+		_StyleSheet._reset()
+		Style.setDefaultStyle( StandardStyle() )
+		__refreshLiveUI( applicationRoot )
 		return __currentStyleName
 
 	try :
@@ -253,20 +357,21 @@ def __applyStyle( cls, name = None, applicationRoot = None ) :
 			"Error activating style \"{}\":\n{}".format( requested, traceback.format_exc() ),
 		)
 
+	__refreshLiveUI( applicationRoot )
 	return __currentStyleName
 
 def __resetStyleRegistryForTesting( cls ) :
 
-	global __currentStyleName, __activeStyle, __applied
+	global __currentStyleName, __activeStyle
 	__currentStyleName = "classic"
 	__activeStyle = None
-	__applied = False
 
 # Attach unified styling and registry methods directly to GafferUI.Style.
 Style.styleSheet = __defaultStyleSheet
 Style.palette = __defaultPalette
 Style.apply = __defaultApply
 Style.activate = __defaultActivate
+Style.deactivate = __defaultDeactivate
 
 Style.registerStyle = classmethod( __registerStyle )
 Style.deregisterStyle = classmethod( __deregisterStyle )

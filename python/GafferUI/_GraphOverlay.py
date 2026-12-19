@@ -297,7 +297,18 @@ class _ZoomBadge( QtWidgets.QLabel ) :
 
 		QtWidgets.QLabel.__init__( self, "100%", parent )
 		self.__graphEditorRef = weakref.ref( graphEditor )
-		if _isLightStyle() :
+		self.__isLight = None
+		self.refreshStyle()
+		self.setAttribute( QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True )
+		self.adjustSize()
+
+	def refreshStyle( self ) :
+
+		isLight = _isLightStyle()
+		if isLight == self.__isLight :
+			return
+		self.__isLight = isLight
+		if isLight :
 			self.setStyleSheet(
 				"QLabel {"
 				" background-color: rgba(243, 245, 248, 232);"
@@ -321,8 +332,7 @@ class _ZoomBadge( QtWidgets.QLabel ) :
 				" font-size: 11px;"
 				"}"
 			)
-		self.setAttribute( QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents, True )
-		self.adjustSize()
+		self.update()
 
 	def updateZoom( self ) :
 
@@ -510,6 +520,23 @@ class _GraphOverlayManager( QtCore.QObject ) :
 				aliveMinimaps.append( ref )
 		self.__minimaps = aliveMinimaps
 
+	def refreshOverlays( self, visible = True ) :
+
+		for ref in self.__minimaps :
+			m = ref()
+			if m is not None :
+				m.setVisible( visible )
+				if visible :
+					m._reposition()
+					m.update()
+		for ref in self.__zoomBadges :
+			z = ref()
+			if z is not None :
+				z.setVisible( visible )
+				if visible :
+					z.refreshStyle()
+					z._reposition()
+
 __manager = None
 
 def install( applicationRoot ) :
@@ -519,4 +546,12 @@ def install( applicationRoot ) :
 		return
 	if applicationRoot is None :
 		return
+	if __manager is not None :
+		__manager.refreshOverlays( visible = True )
+		return
 	__manager = _GraphOverlayManager( applicationRoot )
+
+def uninstall() :
+
+	if __manager is not None :
+		__manager.refreshOverlays( visible = False )

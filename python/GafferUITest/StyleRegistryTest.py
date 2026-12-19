@@ -194,5 +194,22 @@ class StyleRegistryTest( GafferUITest.TestCase ) :
 		self.assertIn( "qproperty-gafferTrackColor", darkQss )
 		self.assertIn( "qproperty-gafferTrackColor", lightQss )
 
+	def testLiveStyleSwitchingUpdatesOpenWindow( self ) :
+
+		root = self.__makeApplicationRoot( "dark" )
+		GafferUI.Style.applyStyle( name = "dark", applicationRoot = root )
+		window = GafferUI.Window( "Live Switch Test" )
+		self.assertIn( "#222326", window._qtWidget().styleSheet() )
+
+		GafferUI.Style.applyStyle( name = "light", applicationRoot = root )
+		self.assertEqual( GafferUI.Style.currentStyleName(), "light" )
+		self.assertIn( "#f3f5f8", window._qtWidget().styleSheet() )
+
+		GafferUI.Style.applyStyle( name = "classic", applicationRoot = root )
+		self.assertEqual( GafferUI.Style.currentStyleName(), "classic" )
+		self.assertNotIn( "#f3f5f8", window._qtWidget().styleSheet() )
+		self.assertNotIn( "#222326", window._qtWidget().styleSheet() )
+		del window
+
 if __name__ == "__main__" :
 	unittest.main()

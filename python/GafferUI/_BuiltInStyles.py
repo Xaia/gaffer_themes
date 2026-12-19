@@ -965,6 +965,35 @@ _modernChromeTemplate = string.Template(
 	"""
 )
 
+_stringMetadataSnapshot = None
+_registeredClassKeys = []
+
+def _snapshotStringMetadata( targets ) :
+
+	global _stringMetadataSnapshot
+	if _stringMetadataSnapshot is not None :
+		return
+	snapshot = []
+	for target, key in targets :
+		snapshot.append( ( target, key, Gaffer.Metadata.value( target, key ) ) )
+	_stringMetadataSnapshot = snapshot
+
+def _restoreMetadata() :
+
+	if _stringMetadataSnapshot is not None :
+		for target, key, value in _stringMetadataSnapshot :
+			if value is None :
+				Gaffer.Metadata.deregisterValue( target, key )
+			else :
+				Gaffer.Metadata.registerValue( target, key, value )
+
+	for target, key in _registeredClassKeys :
+		try :
+			Gaffer.Metadata.deregisterValue( target, key )
+		except Exception :
+			pass
+	_registeredClassKeys.clear()
+
 class _ModernStyle( GafferUI.StandardStyle ) :
 
 	_corePalette = None
@@ -1062,7 +1091,7 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 
 	def activate( self, applicationRoot ) :
 
-		# 1. Remove stock per-type rainbow body washes in favour of subtle left accent bars
+		# Collect all targets we modify so switching back to Classic live restores stock cleanly.
 		deregisterTargets = (
 			( "GafferDispatch.TaskNode", "nodeGadget:color" ),
 			( "GafferDispatch.TaskNode.TaskPlug", "nodule:color" ),
@@ -1086,20 +1115,7 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 			( "Gaffer.Color3fPlug", "nodule:color" ),
 			( "Gaffer.V3fPlug", "nodule:color" ),
 		)
-		for targetPath, key in deregisterTargets :
-			try :
-				Gaffer.Metadata.deregisterValue( _resolve( targetPath ), key )
-			except ( ImportError, AttributeError ) :
-				pass
 
-		# 2. Compact Houdini-inspired node card proportions & clear two-line typography
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:minWidth", 11.5 )
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:padding", 0.72 )
-		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:typeLabelVisible", True )
-		Gaffer.Metadata.registerValue( Gaffer.Backdrop, "nodeGadget:color", _rgb( self._backdropBg ) )
-		Gaffer.Metadata.registerValue( Gaffer.Plug, "nodule:color", _rgb( self._noduleColor ) )
-
-		# Subtle left category accent bars
 		nodeAccents = (
 			( "GafferScene.SceneNode", "#5a8bc4" ),
 			( "GafferScene.Light", "#d49a45" ),
@@ -1115,13 +1131,7 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 			( "Gaffer.EditScope", "#6b92c4" ),
 			( "GafferImage.ImageNode", "#c48a5a" ),
 		)
-		for targetPath, hexAccent in nodeAccents :
-			try :
-				Gaffer.Metadata.registerValue( _resolve( targetPath ), "nodeGadget:accentColor", _rgb( hexAccent ) )
-			except ( ImportError, AttributeError ) :
-				pass
 
-		# 3. Port shapes encode plug type
 		noduleShapes = (
 			( "GafferScene.ScenePlug", "capsule" ),
 			( "GafferImage.ImagePlug", "capsule" ),
@@ -1129,13 +1139,7 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 			( "GafferDispatch.TaskNode.TaskPlug", "hollowCapsule" ),
 			( "Gaffer.Color3fPlug", "ring" ),
 		)
-		for targetPath, shape in noduleShapes :
-			try :
-				Gaffer.Metadata.registerValue( _resolve( targetPath ), "nodule:shape", shape )
-			except ( ImportError, AttributeError ) :
-				pass
 
-		# 4. Wire weight by plug type; only task wires are dashed
 		connectionWidths = (
 			( "GafferScene.ScenePlug", 1.45 ),
 			( "GafferImage.ImagePlug", 1.35 ),
@@ -1149,31 +1153,7 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 			( "Gaffer.V3fPlug", 0.8 ),
 			( "Gaffer.Color3fPlug", 0.8 ),
 		)
-		for targetPath, width in connectionWidths :
-			try :
-				Gaffer.Metadata.registerValue( _resolve( targetPath ), "connectionGadget:width", width )
-			except ( ImportError, AttributeError ) :
-				pass
 
-		try :
-			Gaffer.Metadata.registerValue( _resolve( "GafferDispatch.TaskNode.TaskPlug" ), "connectionGadget:style", "dashed" )
-		except ( ImportError, AttributeError ) :
-			pass
-
-		# 5. Cohesive OpenGL viewport backgrounds across all tabs
-		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", _rgb( self._graphBg ) )
-		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( self._viewportBg ) )
-		Gaffer.Metadata.registerValue( "uvInspector", "backgroundColor", _rgb( self._viewportBg ) )
-		Gaffer.Metadata.registerValue( "animationEditor", "backgroundColor", _rgb( self._viewportBg ) )
-
-		# 6. Tool overlay colours
-		Gaffer.Metadata.registerValue( "cropWindowTool", "borderColor", _rgb( self._cropBorder ) )
-		Gaffer.Metadata.registerValue( "cropWindowTool", "maskColor", self._cropMask )
-		Gaffer.Metadata.registerValue( "lightTool", "color", _rgb( self._lightToolColor ) )
-		Gaffer.Metadata.registerValue( "lightTool", "arcColor", _rgb( self._lightToolArc ) )
-		Gaffer.Metadata.registerValue( "lightTool", "disabledColor", _rgb( self._lightToolDisabled ) )
-
-		# 7. Style-matched monochrome family glyphs
 		p = self._iconPrefix
 		nodeGlyphs = (
 			( "GafferScene.SceneReader", "{}GlyphSource.png".format( p ) ),
@@ -1199,18 +1179,102 @@ class _ModernStyle( GafferUI.StandardStyle ) :
 			( "Gaffer.EditScope", "{}GlyphEditScope.png".format( p ) ),
 			( "GafferImage.ImageNode", "{}GlyphImage.png".format( p ) ),
 		)
-		for targetPath, iconFile in nodeGlyphs :
+
+		_snapshotStringMetadata(
+			(
+				( "graphEditor", "backgroundColor" ),
+				( "viewer", "backgroundColor" ),
+				( "uvInspector", "backgroundColor" ),
+				( "animationEditor", "backgroundColor" ),
+				( "cropWindowTool", "borderColor" ),
+				( "cropWindowTool", "maskColor" ),
+				( "lightTool", "color" ),
+				( "lightTool", "arcColor" ),
+				( "lightTool", "disabledColor" ),
+			)
+		)
+
+		def registerClassMeta( target, key, value ) :
+			Gaffer.Metadata.registerValue( target, key, value )
+			_registeredClassKeys.append( ( target, key ) )
+
+		# 1. Remove stock per-type rainbow body washes in favour of subtle left accent bars
+		for targetPath, key in deregisterTargets :
 			try :
-				target = _resolve( targetPath )
-				Gaffer.Metadata.registerValue( target, "icon", iconFile )
-				Gaffer.Metadata.registerValue( target, "iconScale", 1.55 )
+				Gaffer.Metadata.deregisterValue( _resolve( targetPath ), key )
 			except ( ImportError, AttributeError ) :
 				pass
 
-		# 8. Install interactive Graph Editor minimap & zoom badge
+		# 2. Compact Houdini-inspired node card proportions & clear two-line typography
+		registerClassMeta( Gaffer.Node, "nodeGadget:minWidth", 11.5 )
+		registerClassMeta( Gaffer.Node, "nodeGadget:padding", 0.72 )
+		# Toggle False -> True so existing StandardNodeGadgets rebuild two-line subtitle colours live
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:typeLabelVisible", False )
+		registerClassMeta( Gaffer.Node, "nodeGadget:typeLabelVisible", True )
+		registerClassMeta( Gaffer.Backdrop, "nodeGadget:color", _rgb( self._backdropBg ) )
+		registerClassMeta( Gaffer.Plug, "nodule:color", _rgb( self._noduleColor ) )
+
+		# Subtle left category accent bars
+		for targetPath, hexAccent in nodeAccents :
+			try :
+				registerClassMeta( _resolve( targetPath ), "nodeGadget:accentColor", _rgb( hexAccent ) )
+			except ( ImportError, AttributeError ) :
+				pass
+
+		# 3. Port shapes encode plug type
+		for targetPath, shape in noduleShapes :
+			try :
+				registerClassMeta( _resolve( targetPath ), "nodule:shape", shape )
+			except ( ImportError, AttributeError ) :
+				pass
+
+		# 4. Wire weight by plug type; only task wires are dashed
+		for targetPath, width in connectionWidths :
+			try :
+				registerClassMeta( _resolve( targetPath ), "connectionGadget:width", width )
+			except ( ImportError, AttributeError ) :
+				pass
+
+		try :
+			registerClassMeta( _resolve( "GafferDispatch.TaskNode.TaskPlug" ), "connectionGadget:style", "dashed" )
+		except ( ImportError, AttributeError ) :
+			pass
+
+		# 5. Cohesive OpenGL viewport backgrounds across all tabs
+		Gaffer.Metadata.registerValue( "graphEditor", "backgroundColor", _rgb( self._graphBg ) )
+		Gaffer.Metadata.registerValue( "viewer", "backgroundColor", _rgb( self._viewportBg ) )
+		Gaffer.Metadata.registerValue( "uvInspector", "backgroundColor", _rgb( self._viewportBg ) )
+		Gaffer.Metadata.registerValue( "animationEditor", "backgroundColor", _rgb( self._viewportBg ) )
+
+		# 6. Tool overlay colours
+		Gaffer.Metadata.registerValue( "cropWindowTool", "borderColor", _rgb( self._cropBorder ) )
+		Gaffer.Metadata.registerValue( "cropWindowTool", "maskColor", self._cropMask )
+		Gaffer.Metadata.registerValue( "lightTool", "color", _rgb( self._lightToolColor ) )
+		Gaffer.Metadata.registerValue( "lightTool", "arcColor", _rgb( self._lightToolArc ) )
+		Gaffer.Metadata.registerValue( "lightTool", "disabledColor", _rgb( self._lightToolDisabled ) )
+
+		# 7. Style-matched monochrome family glyphs
+		for targetPath, iconFile in nodeGlyphs :
+			try :
+				target = _resolve( targetPath )
+				registerClassMeta( target, "icon", iconFile )
+				registerClassMeta( target, "iconScale", 1.55 )
+			except ( ImportError, AttributeError ) :
+				pass
+
+		# 8. Install / refresh interactive Graph Editor minimap & zoom badge
 		try :
 			from . import _GraphOverlay
 			_GraphOverlay.install( applicationRoot )
+		except Exception :
+			pass
+
+	def deactivate( self, applicationRoot ) :
+
+		_restoreMetadata()
+		try :
+			from . import _GraphOverlay
+			_GraphOverlay.uninstall()
 		except Exception :
 			pass
 

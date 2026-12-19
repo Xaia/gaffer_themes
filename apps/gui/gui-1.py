@@ -84,7 +84,14 @@ class gui( Gaffer.Application ) :
 
 	def _run( self, args ) :
 
-		GafferUI.Style.applyStyle( applicationRoot = self.root() )
+		appliedStyle = GafferUI.Style.applyStyle( applicationRoot = self.root() )
+		if (
+			"preferences" in self.root()
+			and "ui" in self.root()["preferences"]
+			and "style" in self.root()["preferences"]["ui"]
+			and self.root()["preferences"]["ui"]["style"].getValue() != appliedStyle
+		) :
+			self.root()["preferences"]["ui"]["style"].setValue( appliedStyle )
 		GafferUI.ScriptWindow.connect( self.root() )
 
 		# Must start the event loop before adding scripts,

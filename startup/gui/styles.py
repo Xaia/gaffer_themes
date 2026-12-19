@@ -52,9 +52,8 @@ Gaffer.Metadata.registerValue( preferences["ui"], "layout:section", "UI", persis
 Gaffer.Metadata.registerValue(
 	Gaffer.Preferences, "ui.style", "description",
 	"""
-	Selects the UI style applied at startup. Changes take effect after
-	restarting Gaffer. Can be overridden with the `GAFFER_UI_STYLE`
-	environment variable.
+	Selects the UI style. Changes take effect immediately across open windows.
+	Can be overridden at startup with the `GAFFER_UI_STYLE` environment variable.
 	""",
 )
 Gaffer.Metadata.registerValue( Gaffer.Preferences, "ui.style", "plugValueWidget:type", "GafferUI.PresetsPlugValueWidget" )
@@ -67,3 +66,12 @@ Gaffer.Metadata.registerValue(
 	Gaffer.Preferences, "ui.style", "presetValues",
 	lambda plug : IECore.StringVectorData( GafferUI.Style.registeredStyles() ),
 )
+
+def __stylePlugSet( plug ) :
+
+	if plug.isSame( preferences["ui"]["style"] ) :
+		# Only switch live once the UI event loop / initial style has been established.
+		if len( application.root()["scripts"] ) :
+			GafferUI.Style.applyStyle( name = plug.getValue(), applicationRoot = application.root() )
+
+preferences.plugSetSignal().connect( __stylePlugSet )
