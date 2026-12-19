@@ -1914,6 +1914,22 @@ _styleSheetTemplate = string.Template(
 		border-radius: 4px;
 	}
 
+	/* Stock defaults for custom-painted Sliders & Timeline so switching back to Classic resets Qt properties cleanly */
+
+	*[gafferClasses~="GafferUI.Slider"] {
+		qproperty-gafferTickColor: rgb(0, 0, 0);
+		qproperty-gafferTrackColor: rgba(0, 0, 0, 0);
+		qproperty-gafferFillColor: rgba(0, 0, 0, 0);
+		qproperty-gafferHandleColor: rgb(128, 128, 128);
+		qproperty-gafferHandleHighlightColor: rgb(119, 156, 255);
+		qproperty-gafferHandleBorderColor: rgb(0, 0, 0);
+	}
+
+	*[gafferClass="GafferUI.Timeline._TimelineSlider"] {
+		qproperty-gafferPlayheadColor: rgb(240, 220, 40);
+		qproperty-gafferHoverPlayheadColor: rgb(120, 120, 120);
+	}
+
 	"""
 
 )

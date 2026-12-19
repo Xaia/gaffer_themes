@@ -203,15 +203,10 @@ def __refreshLiveUI( applicationRoot ) :
 	if applicationRoot is None or "scripts" not in applicationRoot :
 		return
 
-	defaultStyle = Style.getDefaultStyle()
-	defaultBg = (
-		defaultStyle.getColor( StandardStyle.Color.BackgroundColor )
-		if isinstance( defaultStyle, StandardStyle )
-		else imath.Color3f( 0.25 )
-	)
-	graphBg = Gaffer.Metadata.value( "graphEditor", "backgroundColor" ) or defaultBg
-	animBg = Gaffer.Metadata.value( "animationEditor", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or defaultBg
-	uvBg = Gaffer.Metadata.value( "uvInspector", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or imath.Color3f( 0.0 )
+	stockViewportBg = imath.Color3f( 0.26 )
+	graphBg = Gaffer.Metadata.value( "graphEditor", "backgroundColor" ) or stockViewportBg
+	animBg = Gaffer.Metadata.value( "animationEditor", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or stockViewportBg
+	uvBg = Gaffer.Metadata.value( "uvInspector", "backgroundColor" ) or Gaffer.Metadata.value( "viewer", "backgroundColor" ) or stockViewportBg
 
 	for script in applicationRoot["scripts"].children( Gaffer.ScriptNode ) :
 		sw = GafferUI.ScriptWindow.acquire( script, createIfNecessary = False )
