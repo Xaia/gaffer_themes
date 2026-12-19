@@ -10,6 +10,7 @@ Features
 Improvements
 ------------
 
+- StyleSheet : Simplified the internal stylesheet palette to 12 semantic core colours with automatic dark/light derivation, and decoupled Slider and Timeline via Qt qproperty-gaffer* properties.
 - USD :
   - UsdGeomPointInstancers now always render as optimised native PointInstancer objects. The legacy adaptor which rendered them via an Instancer node has been removed, along with the Viewer's "Expand USD Instancers" menu item.
   - Fixed loading when a primvars:* attribute conflicts with a primitive variable loaded from a schema attribute, for instance `PointBased.points`. The schema attribute now takes precedence and a warning is emitted.
