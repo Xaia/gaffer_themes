@@ -64,6 +64,7 @@ Fixes
 - Serialisation : Fixed `modulePath()` results when passing a type rather than an instance.
 - Style : Fixed Python binding of `setDefaultStyle()`, which previously called `getDefaultStyle()`.
 - StyleSheet : Fixed `styleColor()` for RGBA colour tokens.
+- USDMeshLight : Fixed Arnold, 3Delight and Cycles not applying the color temperature tint to the surface emission color or light input shader.
 
 API
 ---
@@ -75,8 +76,8 @@ API
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
 - Box : Added `instanceCreatedSignal()`, emitted every time a Box is created.
 - Style : Added Python bindings for `TextType.HeadingText`, `TextType.LastText`, `Axes.XY`, `Axes.XZ` and `Axes.YZ`.
-- Style : Added `registerStyle()`, `deregisterStyle()`, `registeredStyles()`, `registeredStyleLabels()`, `applyStyle()`, `styleSheet()`, `apply()`, and `activate()` to unify GL and widget styling.
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
+- Style : Added `registerStyle()`, `deregisterStyle()`, `registeredStyles()`, `registeredStyleLabels()`, `applyStyle()`, `styleSheet()`, `apply()`, and `activate()` to unify GL and widget styling.
 - ViewportGadget : Added `setBackgroundColor()`, `getBackgroundColor()`, `setBackgroundGradient()`, and `getBackgroundGradient()`.
 - StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
 - Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
@@ -126,6 +127,10 @@ Breaking Changes
 - Reference :
   - Rederived from Box, and deprecated. Use Box instead.
   - Removed support for loading `.grf` files from versions prior to 0.18.0.0.
+<<<<<<< HEAD
+>>>>>>> upstream/main
+=======
+- USDMeshLight : Lights with `enableColorTemperature` enabled will now tint the resulting light color with the color temperature.
 >>>>>>> upstream/main
 
 Build
@@ -150,7 +155,7 @@ Build
 - Minizip : Updated to version 4.2.2.
 - OpenColorIO : Updated to version 2.5.2.
 - OpenEXR : Updated to version 3.4.16.
-- OpenImageIO : Updated to version 3.2.2.0.
+- OpenImageIO : Updated to version 3.2.3.0.
 - OpenJPEG : Updated to version 2.5.4.
 - OpenShadingLanguage : Updated to version 1.14.11.0.
 - OpenSubdiv : Updated to version 3.7.0.
@@ -170,7 +175,10 @@ Build
 1.7.x.x (relative to 1.7.8.1)
 =======
 
+Improvements
+------------
 
+- RenderMan : Added support for RenderMan 28.0.
 
 1.7.8.1 (relative to 1.7.8.0)
 =======
