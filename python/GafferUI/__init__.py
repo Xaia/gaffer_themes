@@ -227,6 +227,7 @@ from . import _PlugAdder
 from .Backups import Backups
 from .AnimationEditor import AnimationEditor
 from . import CompoundNumericNoduleUI
+from . import _StyleRegistry
 from . import Examples
 from .NameValuePlugValueWidget import NameValuePlugValueWidget
 from .ShufflePlugValueWidget import ShufflePlugValueWidget

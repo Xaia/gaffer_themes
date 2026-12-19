@@ -138,3 +138,4 @@ from .MetadataAlgoTest import MetadataAlgoTest
 from .BreadCrumbsWidgetTest import BreadCrumbsWidgetTest
 from .MetadataWidgetTest import MetadataWidgetTest
 from .StyleSheetTest import StyleSheetTest
+from .StyleRegistryTest import StyleRegistryTest

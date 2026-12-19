@@ -4,6 +4,7 @@
 Features
 --------
 
+- Style : Added unified style registration on `GafferUI.Style`, the `ui.style` preference, and the `GAFFER_UI_STYLE` environment variable.
 - PromotePointInstances : Added a new node for promoting point instances to "hero" scene locations. This replaces a similar node previously provided as part of GafferUSD and which is now deprecated.
 - Arnold : Added ArnoldCamera node to make it easier to create non-standard Arnold cameras such as fisheye and spherical cameras.
 
@@ -62,6 +63,7 @@ Fixes
 API
 ---
 
+- Style : Added `registerStyle()`, `deregisterStyle()`, `registeredStyles()`, `registeredStyleLabels()`, `applyStyle()`, `styleSheet()`, `apply()`, and `activate()`.
 - SceneAlgo : Functions for parallel scene traversal no longer require functors to be l-values, allowing lambdas to be passed inline.
 - GafferUI : Qt is now accessed directly via PySide6 rather than via Qt.py. Qt.py is still provided, but will be removed in a future release.
 - GraphComponent : Improved exception message when `removeChild()` is called with a GraphComponent that is not a child.
