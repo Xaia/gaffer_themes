@@ -117,10 +117,11 @@ void DotNodeGadget::renderLayer( Layer layer, const Style *style, RenderReason r
 		const Box3f b = bound();
 		const V2f center( b.center().x, b.center().y );
 		const float r = std::min( b.size().x, b.size().y ) * 0.42f;
+		const Color3f bgColor = standardStyle->getColor( StandardStyle::BackgroundColor );
+		const bool isLight = ( 0.2126f * bgColor.x + 0.7152f * bgColor.y + 0.0722f * bgColor.z ) > 0.5f;
 		const Color3f ringColor = getHighlighted()
 			? standardStyle->getColor( StandardStyle::HighlightColor )
-			: Color3f( 0.561f, 0.584f, 0.620f );
-		const Color3f bgColor = standardStyle->getColor( StandardStyle::BackgroundColor );
+			: ( isLight ? Color3f( 0.353f, 0.384f, 0.439f ) : Color3f( 0.561f, 0.584f, 0.620f ) );
 
 		// Outer ring using Style::renderNodule(Ring) + crisp center dot
 		glPushMatrix();

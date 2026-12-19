@@ -6,7 +6,8 @@ Features
 
 - PromotePointInstances : Added a new node for promoting point instances to "hero" scene locations. This replaces a similar node previously provided as part of GafferUSD and which is now deprecated.
 - Arnold : Added ArnoldCamera node to make it easier to create non-standard Arnold cameras such as fisheye and spherical cameras.
-- Themes : Added `GafferUI.Themes` registry, the `ui.theme` preference and the `GAFFER_UI_THEME` environment variable, allowing the look of the UI to be customised by extensions. The default theme leaves the UI unchanged.
+- Style : Added built-in `Dark` and `Light` styles alongside `Classic`, unified style registration on `GafferUI.Style`, the `ui.style` preference, and the `GAFFER_UI_STYLE` environment variable.
+- Viewer : Added live viewport background presets (`Theme Default`, `Dark`, `Light`, `Black`, and custom `Gradient`) in `Preferences -> Viewer -> Background` and the Viewer context menu.
 
 Improvements
 ------------
@@ -40,7 +41,7 @@ Improvements
 - MetadataWidget : Prevented creation of redundant metadata with the same value as a previously registered fallback.
 - ReverseWinding : The first vertex for each face now remains unchanged, better matching other DCCs.
 - SceneReader, SceneWriter : When reversing the winding on meshes, the first vertex for each face now remains unchanged, better matching other DCCs.
-- StyleSheet : Moved hardcoded colours and font sizes into the themable token tables. Default appearance is unchanged.
+- StyleSheet : Simplified the internal stylesheet palette to 12 semantic core colours with automatic dark/light derivation, and decoupled `Slider` and `Timeline` via Qt `qproperty-gaffer*` properties.
 - GraphEditor, Viewer : Added support for `backgroundColor` metadata on `"graphEditor"` and `"viewer"` targets.
 - StandardNodule : Added `nodule:shape` plug metadata supporting `"circle"`, `"capsule"`, `"diamond"` and `"ring"`.
 - GraphEditor : Added `connectionGadget:width` and `connectionGadget:style` (`"solid"` / `"dashed"`) plug metadata for customising connection thickness and dash style.
@@ -74,9 +75,9 @@ API
 - Widget : Deprecated `_postConstructor()` method - override `_constructionFinished()` instead.
 - Box : Added `instanceCreatedSignal()`, emitted every time a Box is created.
 - Style : Added Python bindings for `TextType.HeadingText`, `TextType.LastText`, `Axes.XY`, `Axes.XZ` and `Axes.YZ`.
+- Style : Added `registerStyle()`, `deregisterStyle()`, `registeredStyles()`, `registeredStyleLabels()`, `applyStyle()`, `styleSheet()`, `apply()`, and `activate()` to unify GL and widget styling.
 - StandardStyle : Added Python bindings for `setFontScale()` and `getFontScale()`.
-- StyleSheet : Added `override()` and `reset()` to customise colours and variables before windows are created.
-- ViewportGadget : Added `setBackgroundColor()` and `getBackgroundColor()`.
+- ViewportGadget : Added `setBackgroundColor()`, `getBackgroundColor()`, `setBackgroundGradient()`, and `getBackgroundGradient()`.
 - StandardStyle : Added `setNodeHighlightMode()`, `setNodeRingWidth()` and `setNodeRingOffset()`, allowing selected nodes to be indicated by an outline ring instead of a solid fill.
 - Style : Added `NoduleShape` enum and a default-forwarding `renderNodule()` overload accepting shape and edge tangent axis.
 - Style : Added `ConnectionOptions` and a default-forwarding `renderConnection()` overload accepting connection width scale and dash options.

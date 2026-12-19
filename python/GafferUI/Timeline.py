@@ -270,7 +270,7 @@ class _TimelineSlider( GafferUI.Slider ) :
 
 	def _drawBackground( self, painter ) :
 
-		if GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0 :
+		if self._qtWidget().gafferTrackColor.alpha() > 0 :
 			self.__drawThemedRuler( painter )
 			return
 
@@ -284,11 +284,11 @@ class _TimelineSlider( GafferUI.Slider ) :
 		if valueRange <= 0 or size.x <= 0 :
 			return
 
-		tickColor = GafferUI._StyleSheet.styleColor( "sliderTickColor" )
+		tickColor = self._qtWidget().gafferTickColor
 		majorColor = QtGui.QColor( tickColor )
-		majorColor.setAlpha( 140 )
+		majorColor.setAlpha( 165 )
 		minorColor = QtGui.QColor( tickColor )
-		minorColor.setAlpha( 60 )
+		minorColor.setAlpha( 75 )
 
 		# Choose clean major tick step so major labels stay ~65-95px apart
 		targetMajor = max( 1.0, valueRange / max( 1.0, size.x / 80.0 ) )
@@ -326,15 +326,16 @@ class _TimelineSlider( GafferUI.Slider ) :
 	def _drawValue( self, painter, value, position, state ) :
 
 		size = self.size()
+		widget = self._qtWidget()
 
 		color = (
-			GafferUI._StyleSheet.styleColor( "timelineHoverPlayheadColor" )
+			widget.gafferHoverPlayheadColor
 			if state == state.DisabledState
-			else GafferUI._StyleSheet.styleColor( "timelinePlayheadColor" )
+			else widget.gafferPlayheadColor
 		)
 		painter.setPen( color )
 
-		themed = GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0
+		themed = widget.gafferTrackColor.alpha() > 0
 
 		# Draw vertical line at position if it is inside the
 		# widget, otherwise draw a triangle pointing to where

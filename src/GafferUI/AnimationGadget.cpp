@@ -578,8 +578,14 @@ void AnimationGadget::renderLayer( Layer layer, const Style *style, RenderReason
 
 		const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
 		const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+		bool isLight = false;
+		if( standardStyle )
+		{
+			const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+			isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+		}
 		Imath::Color4f axesColor = ringMode
-			? Imath::Color4f( 0.165f, 0.176f, 0.200f, 1.0f )
+			? ( isLight ? Imath::Color4f( 0.73f, 0.76f, 0.80f, 1.0f ) : Imath::Color4f( 0.165f, 0.176f, 0.200f, 1.0f ) )
 			: Imath::Color4f( 60.0 / 255, 60.0 / 255, 60.0 / 255, 1.0f );
 
 		// drawing base grid

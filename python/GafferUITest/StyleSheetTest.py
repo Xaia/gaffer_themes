@@ -43,156 +43,78 @@ import GafferUITest
 
 class StyleSheetTest( GafferUITest.TestCase ) :
 
-	def testAllTokensSubstituted( self ) :
+	def testNoUnsubstitutedPlaceholders( self ) :
 
 		self.assertNotIn( "$", GafferUI._StyleSheet._styleSheet )
 
-	def testStyleColorsValid( self ) :
+	def testCorePaletteDerivation( self ) :
 
-		for key, value in GafferUI._StyleSheet._styleColors.items() :
-			self.assertIn( len( value ), ( 3, 4 ), msg = key )
-			for channel in value :
-				self.assertIsInstance( channel, int, msg = key )
-				self.assertGreaterEqual( channel, 0, msg = key )
-				self.assertLessEqual( channel, 255, msg = key )
-			self.assertIn( key, GafferUI._StyleSheet.substitutions )
+		self.assertEqual( len( GafferUI._StyleSheet._classicPalette ), 12 )
+		derived = GafferUI._StyleSheet._deriveColors( GafferUI._StyleSheet._classicPalette )
 
-	def testThemeVariablesValid( self ) :
+		self.assertEqual( derived["background"], ( 66, 66, 66 ) )
+		self.assertEqual( derived["backgroundDarker"], ( 35, 35, 35 ) )
+		self.assertEqual( derived["backgroundLight"], ( 96, 96, 96 ) )
+		self.assertEqual( derived["brightColor"], ( 119, 156, 189 ) )
+		self.assertEqual( derived["foreground"], ( 224, 224, 224 ) )
+		self.assertEqual( derived["foregroundFaded"], ( 163, 163, 163 ) )
 
-		for key, value in GafferUI._StyleSheet._themeVariables.items() :
-			self.assertIsInstance( value, str, msg = key )
-			self.assertEqual( GafferUI._StyleSheet.substitutions[key], value )
+		# Verify Light-mode polarity adapts translucent tints automatically.
+		lightDerived = GafferUI._StyleSheet._deriveColors(
+			{
+				"background" : ( 243, 245, 248 ),
+				"surface" : ( 223, 227, 232 ),
+				"control" : ( 255, 255, 255 ),
+				"foreground" : ( 28, 31, 36 ),
+			}
+		)
+		self.assertEqual( lightDerived["tintLighter"][:3], ( 0, 0, 0 ) )
+		self.assertEqual( derived["tintLighter"][:3], ( 255, 255, 255 ) )
 
-	def testDefaultTokens( self ) :
+	def testStyleColorSupportsRGBAndRGBA( self ) :
 
-		expectedColors = {
-			"borderColor" : ( 85, 85, 85 ),
-			"foregroundHighlighted" : ( 176, 216, 251 ),
-			"brightColorForeground" : ( 255, 255, 255 ),
-			"diffA" : ( 181, 30, 0, 80 ),
-			"diffB" : ( 34, 159, 0, 80 ),
-			"diffAB" : ( 170, 170, 170, 60 ),
-			"diffOther" : ( 70, 184, 255, 25 ),
-			"overlayBackground" : ( 42, 42, 42, 240 ),
-			"overlayBorderColor" : ( 30, 30, 30, 240 ),
-			"menuBarButtonBorder" : ( 70, 70, 70 ),
-			"menuBarButtonHighlight" : ( 108, 108, 108 ),
-			"menuBarButtonBackground" : ( 91, 91, 91 ),
-			"menuBarButtonLowlight" : ( 81, 81, 81 ),
-			"editScopeButtonBorder" : ( 46, 75, 107 ),
-			"editScopeButtonBorderHighlight" : ( 75, 113, 155 ),
-			"editScopeButtonHighlight" : ( 69, 113, 161 ),
-			"editScopeButtonBackground" : ( 48, 99, 153 ),
-			"editScopeButtonLowlight" : ( 54, 88, 125 ),
-		}
-		for key, expected in expectedColors.items() :
-			self.assertEqual( GafferUI._StyleSheet._styleColors[key], expected )
-
-		self.assertEqual( GafferUI._StyleSheet._themeVariables["font"], "10px" )
-		self.assertEqual( GafferUI._StyleSheet._themeVariables["monospaceFontSize"], "11px" )
-
-	def testDefaultUnchanged( self ) :
-
-		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], ( 119, 156, 189 ) )
-		self.assertEqual( GafferUI._StyleSheet._themeVariables["roundedCornerRadius"], "6px" )
 		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColor" ), QtGui.QColor.fromRgb( 119, 156, 189 ) )
 		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColorTransparent" ), QtGui.QColor.fromRgb( 119, 156, 189, 100 ) )
-		self.assertIn( "rgb(119, 156, 189)", GafferUI._StyleSheet._styleSheet )
 
-	def testOverrideColors( self ) :
+	def testSetActiveStyleSheetUpdatesInPlaceAndResets( self ) :
 
-		self.addCleanup( GafferUI._StyleSheet.reset )
+		self.addCleanup( GafferUI._StyleSheet._reset )
 
+		defaultSheet = GafferUI._StyleSheet._styleSheet
 		colorsRef = GafferUI._StyleSheet._styleColors
 		substitutionsRef = GafferUI._StyleSheet.substitutions
 
-		GafferUI._StyleSheet.override( colors = { "brightColor" : ( 90, 162, 240 ) } )
+		customSheet = "QWidget { color: rgb(90, 162, 240); }"
+		GafferUI._StyleSheet._setActiveStyleSheet(
+			customSheet,
+			palette = { "accent" : ( 90, 162, 240 ) },
+		)
 
-		# Must update module dicts in place so existing `from ._StyleSheet import _styleColors`
-		# references observe the override.
 		self.assertIs( GafferUI._StyleSheet._styleColors, colorsRef )
 		self.assertIs( GafferUI._StyleSheet.substitutions, substitutionsRef )
-		self.assertEqual( colorsRef["brightColor"], ( 90, 162, 240 ) )
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, customSheet )
 		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColor" ), QtGui.QColor.fromRgb( 90, 162, 240 ) )
-		self.assertIn( "rgb(90, 162, 240)", GafferUI._StyleSheet._styleSheet )
-		self.assertNotIn( "rgb(119, 156, 189)", GafferUI._StyleSheet._styleSheet )
 
-		window = GafferUI.Window()
-		self.assertIn( "rgb(90, 162, 240)", window._qtWidget().styleSheet() )
+		GafferUI._StyleSheet._reset()
+		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
+		self.assertEqual( GafferUI._StyleSheet.styleColor( "brightColor" ), QtGui.QColor.fromRgb( 119, 156, 189 ) )
 
-	def testOverrideVariables( self ) :
+	def testSliderStyledViaQtProperties( self ) :
 
-		self.addCleanup( GafferUI._StyleSheet.reset )
+		# Slider & Timeline should not require private slider tokens in _StyleSheet.
+		self.assertNotIn( "sliderTrackColor", GafferUI._StyleSheet._styleColors )
+		self.assertNotIn( "timelinePlayheadColor", GafferUI._StyleSheet._styleColors )
 
-		variablesRef = GafferUI._StyleSheet._themeVariables
+		slider = GafferUI.Slider( 0.5 )
+		# Stock default is transparent track (classic tick mode)
+		self.assertEqual( slider._qtWidget().gafferTrackColor.alpha(), 0 )
 
-		GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : "8px" } )
-
-		self.assertIs( GafferUI._StyleSheet._themeVariables, variablesRef )
-		self.assertEqual( variablesRef["roundedCornerRadius"], "8px" )
-		self.assertIn( "border-radius: 8px;", GafferUI._StyleSheet._styleSheet )
-
-		window = GafferUI.Window()
-		self.assertIn( "border-radius: 8px;", window._qtWidget().styleSheet() )
-
-	def testReset( self ) :
-
-		defaultSheet = GafferUI._StyleSheet._styleSheet
-		defaultBright = GafferUI._StyleSheet._styleColors["brightColor"]
-		colorsRef = GafferUI._StyleSheet._styleColors
-		variablesRef = GafferUI._StyleSheet._themeVariables
-
-		GafferUI._StyleSheet.override(
-			colors = { "brightColor" : ( 10, 20, 30 ) },
-			variables = { "roundedCornerRadius" : "9px" },
+		slider._qtWidget().setStyleSheet(
+			'*[gafferClasses~="GafferUI.Slider"] { qproperty-gafferTrackColor: #17181a; qproperty-gafferFillColor: #5aa2f0; }'
 		)
-		self.assertNotEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
-
-		GafferUI._StyleSheet.reset()
-
-		self.assertIs( GafferUI._StyleSheet._styleColors, colorsRef )
-		self.assertIs( GafferUI._StyleSheet._themeVariables, variablesRef )
-		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], defaultBright )
-		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
-
-	def testInvalidOverrideDoesNotMutate( self ) :
-
-		defaultSheet = GafferUI._StyleSheet._styleSheet
-
-		with self.assertRaises( ValueError ) :
-			GafferUI._StyleSheet.override(
-				colors = {
-					"brightColor" : ( 90, 162, 240 ),
-					"foreground" : ( 1, 2 ),
-				}
-			)
-
-		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
-		self.assertEqual( GafferUI._StyleSheet._styleColors["brightColor"], ( 119, 156, 189 ) )
-
-		with self.assertRaises( ValueError ) :
-			GafferUI._StyleSheet.override( variables = { "roundedCornerRadius" : 8 } )
-
-		with self.assertRaises( ValueError ) :
-			GafferUI._StyleSheet.override( extraStyleSheet = 123 )
-
-		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
-
-	def testOverrideExtraStyleSheet( self ) :
-
-		self.addCleanup( GafferUI._StyleSheet.reset )
-
-		defaultSheet = GafferUI._StyleSheet._styleSheet
-		GafferUI._StyleSheet.override(
-			colors = { "brightColor" : ( 90, 162, 240 ) },
-			extraStyleSheet = "QTabBar::tab:selected { border-bottom: 2px solid $brightColor; }",
-		)
-
-		self.assertIn( "border-bottom: 2px solid rgb(90, 162, 240);", GafferUI._StyleSheet._styleSheet )
-
-		GafferUI._StyleSheet.reset()
-		self.assertEqual( GafferUI._StyleSheet._styleSheet, defaultSheet )
-		self.assertNotIn( "border-bottom: 2px solid", GafferUI._StyleSheet._styleSheet )
+		slider._qtWidget().ensurePolished()
+		self.assertEqual( slider._qtWidget().gafferTrackColor, QtGui.QColor( "#17181a" ) )
+		self.assertEqual( slider._qtWidget().gafferFillColor, QtGui.QColor( "#5aa2f0" ) )
 
 if __name__ == "__main__" :
 	unittest.main()

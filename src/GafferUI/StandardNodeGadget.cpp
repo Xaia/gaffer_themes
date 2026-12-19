@@ -738,14 +738,26 @@ void drawFilledRoundedBox( const Style *style, const Box2f &box, float radius, c
 	glEnd();
 }
 
+bool isLightStyle( const Style *style )
+{
+	const StandardStyle *s = IECore::runTimeCast<const StandardStyle>( style );
+	if( !s )
+	{
+		return false;
+	}
+	const Color3f &bg = s->getColor( StandardStyle::BackgroundColor );
+	return ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+}
+
 void drawBadgeGlyph( const Style *style, const std::string &kind, const V2f &center, float r )
 {
+	const bool isLight = isLightStyle( style );
 	const Color4f discBg = ( kind == "error" )
-		? Color4f( 0.949f, 0.376f, 0.353f, 1.0f )
-		: Color4f( 0.208f, 0.216f, 0.235f, 1.0f );
+		? ( isLight ? Color4f( 0.831f, 0.247f, 0.227f, 1.0f ) : Color4f( 0.949f, 0.376f, 0.353f, 1.0f ) )
+		: ( isLight ? Color4f( 0.890f, 0.906f, 0.929f, 1.0f ) : Color4f( 0.208f, 0.216f, 0.235f, 1.0f ) );
 	const Color4f glyphInk = ( kind == "error" )
-		? Color4f( 0.043f, 0.071f, 0.125f, 1.0f )
-		: Color4f( 0.725f, 0.745f, 0.776f, 1.0f );
+		? ( isLight ? Color4f( 1.0f, 1.0f, 1.0f, 1.0f ) : Color4f( 0.043f, 0.071f, 0.125f, 1.0f ) )
+		: ( isLight ? Color4f( 0.263f, 0.294f, 0.349f, 1.0f ) : Color4f( 0.725f, 0.745f, 0.776f, 1.0f ) );
 
 	if( kind == "compute" )
 	{
@@ -755,7 +767,14 @@ void drawBadgeGlyph( const Style *style, const std::string &kind, const V2f &cen
 		glGetFloatv( GL_LINE_WIDTH, &prevWidth );
 		glEnable( GL_LINE_SMOOTH );
 		glLineWidth( 1.8f );
-		glColor4f( 0.22f, 0.24f, 0.27f, 1.0f );
+		if( isLight )
+		{
+			glColor4f( 0.78f, 0.81f, 0.86f, 1.0f );
+		}
+		else
+		{
+			glColor4f( 0.22f, 0.24f, 0.27f, 1.0f );
+		}
 		glBegin( GL_LINE_LOOP );
 			for( int i = 0; i < 16; ++i )
 			{
@@ -763,7 +782,9 @@ void drawBadgeGlyph( const Style *style, const std::string &kind, const V2f &cen
 				glVertex2f( center.x + cosf( a ) * r * 0.72f, center.y + sinf( a ) * r * 0.72f );
 			}
 		glEnd();
-		glColor4f( 0.353f, 0.635f, 0.941f, 1.0f );
+		const StandardStyle *s = IECore::runTimeCast<const StandardStyle>( style );
+		const Color3f accent = s ? s->getColor( StandardStyle::HighlightColor ) : Color3f( 0.353f, 0.635f, 0.941f );
+		glColor4f( accent.x, accent.y, accent.z, 1.0f );
 		glBegin( GL_LINE_STRIP );
 			for( int i = 0; i <= 10; ++i )
 			{
@@ -1091,13 +1112,20 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 				borderWidth = std::min( s.x, s.y ) / 2.0f;
 			}
 
+			const bool isLight = isLightStyle( style );
+
 			// Box / SubGraph stacked-card silhouette behind main card (Board 1 & Board 3)
 			if( ringMode && !m_oval && !isSelectionRender( reason ) && IECore::runTimeCast<const Gaffer::SubGraph>( node() ) )
 			{
 				const Box2f outer( V2f( b.min.x, b.min.y ), V2f( b.max.x, b.max.y ) );
-				const Color4f backCard2( 0.133f, 0.137f, 0.149f, 1.0f );
-				const Color4f backCard1( 0.149f, 0.153f, 0.165f, 1.0f );
-				const Color4f backBorder( 0.215f, 0.224f, 0.247f, 1.0f );
+				const Color4f backCard2 = isLight
+					? Color4f( 0.902f, 0.918f, 0.941f, 1.0f )
+					: Color4f( 0.133f, 0.137f, 0.149f, 1.0f );
+				const Color4f backCard1 = isLight
+					? Color4f( 0.933f, 0.945f, 0.961f, 1.0f )
+					: Color4f( 0.149f, 0.153f, 0.165f, 1.0f );
+				const Color3f &nb = standardStyle->getColor( StandardStyle::NodeBorderColor );
+				const Color4f backBorder( nb.x, nb.y, nb.z, 0.85f );
 				const Box2f card2( outer.min + V2f( 0.72f, -0.36f ), outer.max + V2f( 0.72f, -0.36f ) );
 				drawFilledRoundedBox( style, card2, 0.78f, backCard2 );
 				drawRoundedOutline( style, card2, 0.78f, 1.0f, backBorder );
@@ -1111,7 +1139,7 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 			if( ringMode && m_hovered && !isSelectionRender( reason ) && state != Style::DisabledState )
 			{
 				const Color3f base = frameColor ? *frameColor : standardStyle->getColor( StandardStyle::RaisedColor );
-				hoverColor = base + Color3f( 0.032f );
+				hoverColor = isLight ? ( base - Color3f( 0.032f ) ) : ( base + Color3f( 0.032f ) );
 				frameColor = &hoverColor;
 			}
 
@@ -1157,12 +1185,20 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 					const float h = inner.size().y;
 					const float step = 1.05f;
 
+					const bool isLight = isLightStyle( style );
 					resetFlatShaderState( style );
 					GLfloat prevWidth = 1.0f;
 					glGetFloatv( GL_LINE_WIDTH, &prevWidth );
 					glEnable( GL_LINE_SMOOTH );
 					glLineWidth( 1.25f );
-					glColor4f( 1.0f, 1.0f, 1.0f, 0.11f );
+					if( isLight )
+					{
+						glColor4f( 0.15f, 0.18f, 0.22f, 0.10f );
+					}
+					else
+					{
+						glColor4f( 1.0f, 1.0f, 1.0f, 0.11f );
+					}
 					glBegin( GL_LINES );
 						for( float x = inner.min.x - h; x < inner.max.x; x += step )
 						{
@@ -1212,7 +1248,14 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 					{
 						const float strikeY = cb.max.y - ( cb.size().y * 0.28f );
 						glLineWidth( 1.2f );
-						glColor4f( 0.635f, 0.651f, 0.678f, 0.72f );
+						if( isLight )
+						{
+							glColor4f( 0.353f, 0.384f, 0.439f, 0.72f );
+						}
+						else
+						{
+							glColor4f( 0.635f, 0.651f, 0.678f, 0.72f );
+						}
 						glBegin( GL_LINES );
 							glVertex2f( cb.min.x, strikeY );
 							glVertex2f( cb.max.x, strikeY );
@@ -1253,15 +1296,17 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 
 			if( ringMode && !m_oval && !isSelectionRender( reason ) )
 			{
+				const bool isLight = isLightStyle( style );
 				const ErrorGadget *err = errorGadget();
 				const bool hasError = err && err->hasErrors();
 
-				// Error red ring + inline dark-red error callout strip (Board 2: Error)
+				// Error red ring + inline error callout strip
 				if( hasError )
 				{
+					const Color4f errRing = isLight ? Color4f( 0.831f, 0.247f, 0.227f, 1.0f ) : Color4f( 0.949f, 0.376f, 0.353f, 1.0f );
 					const Box2f errBox( V2f( b.min.x - 0.22f, b.min.y - 0.22f ), V2f( b.max.x + 0.22f, b.max.y + 0.22f ) );
-					drawFilledRoundedBox( style, errBox, 0.90f, Color4f( 0.949f, 0.376f, 0.353f, 0.06f ) );
-					drawRoundedOutline( style, errBox, 0.90f, 2.0f, Color4f( 0.949f, 0.376f, 0.353f, 1.0f ) );
+					drawFilledRoundedBox( style, errBox, 0.90f, Color4f( errRing.r, errRing.g, errRing.b, 0.07f ) );
+					drawRoundedOutline( style, errBox, 0.90f, 2.0f, errRing );
 
 					const std::string summary = err->firstErrorSummary();
 					if( !summary.empty() && standardStyle->pixelSize() < 0.26f )
@@ -1278,10 +1323,15 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 							V2f( stripLeft, stripY0 ),
 							V2f( stripLeft + tb.size().x * txtScale + 2.0f * padX, stripY0 + stripH )
 						);
-						drawFilledRoundedBox( style, stripBox, 0.45f, Color4f( 0.227f, 0.114f, 0.110f, 0.96f ) );
-						drawRoundedOutline( style, stripBox, 0.45f, 1.15f, Color4f( 0.949f, 0.376f, 0.353f, 0.85f ) );
+						const Color4f stripBg = isLight
+							? Color4f( 0.988f, 0.910f, 0.906f, 0.97f )
+							: Color4f( 0.227f, 0.114f, 0.110f, 0.96f );
+						drawFilledRoundedBox( style, stripBox, 0.45f, stripBg );
+						drawRoundedOutline( style, stripBox, 0.45f, 1.15f, Color4f( errRing.r, errRing.g, errRing.b, 0.85f ) );
 
-						const Color4f errTextColor( 1.0f, 0.851f, 0.839f, 1.0f );
+						const Color4f errTextColor = isLight
+							? Color4f( 0.620f, 0.137f, 0.118f, 1.0f )
+							: Color4f( 1.0f, 0.851f, 0.839f, 1.0f );
 						glPushMatrix();
 							glTranslatef( stripLeft + padX - tb.min.x * txtScale, stripY0 + padY - cb.min.y * txtScale, 0.0f );
 							glScalef( txtScale, txtScale, 1.0f );
@@ -1316,13 +1366,23 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 				{
 					// Crisp [>] enter-box chevron button on right edge (Board 1: Box)
 					const Box2f chevBox( V2f( rightCursor - 0.55f, cy - 0.62f ), V2f( rightCursor + 0.55f, cy + 0.62f ) );
-					drawFilledRoundedBox( style, chevBox, 0.32f, Color4f( 0.208f, 0.216f, 0.235f, 1.0f ) );
+					const Color4f chevBg = isLight
+						? Color4f( 0.890f, 0.906f, 0.929f, 1.0f )
+						: Color4f( 0.208f, 0.216f, 0.235f, 1.0f );
+					drawFilledRoundedBox( style, chevBox, 0.32f, chevBg );
 					resetFlatShaderState( style );
 					GLfloat prevW = 1.0f;
 					glGetFloatv( GL_LINE_WIDTH, &prevW );
 					glEnable( GL_LINE_SMOOTH );
 					glLineWidth( 1.4f );
-					glColor4f( 0.725f, 0.745f, 0.776f, 1.0f );
+					if( isLight )
+					{
+						glColor4f( 0.263f, 0.294f, 0.349f, 1.0f );
+					}
+					else
+					{
+						glColor4f( 0.725f, 0.745f, 0.776f, 1.0f );
+					}
 					glBegin( GL_LINE_STRIP );
 						glVertex2f( rightCursor - 0.16f, cy + 0.26f );
 						glVertex2f( rightCursor + 0.18f, cy );
@@ -1346,7 +1406,9 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 					if( rail.size() > maxShown )
 					{
 						const std::string overflow = "+" + std::to_string( rail.size() - maxShown );
-						const Color4f mutedInk( 0.635f, 0.651f, 0.678f, 1.0f );
+						const Color4f mutedInk = isLight
+							? Color4f( 0.353f, 0.384f, 0.439f, 1.0f )
+							: Color4f( 0.635f, 0.651f, 0.678f, 1.0f );
 						const float ovScale = 0.55f;
 						const Box3f tb = style->textBound( Style::LabelText, overflow );
 						glPushMatrix();
@@ -1363,12 +1425,19 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 					if( bookmark > 0 )
 					{
 						const Box2f chipBox( V2f( b.min.x - 0.35f, b.max.y - 0.55f ), V2f( b.min.x + 0.85f, b.max.y + 0.65f ) );
-						drawFilledRoundedBox( style, chipBox, 0.25f, Color4f( 0.208f, 0.216f, 0.235f, 1.0f ) );
-						drawRoundedOutline( style, chipBox, 0.25f, 1.0f, Color4f( 0.290f, 0.302f, 0.325f, 1.0f ) );
+						const Color4f chipBg = isLight
+							? Color4f( 0.933f, 0.945f, 0.961f, 1.0f )
+							: Color4f( 0.208f, 0.216f, 0.235f, 1.0f );
+						const Color4f chipBorder = isLight
+							? Color4f( 0.720f, 0.750f, 0.800f, 1.0f )
+							: Color4f( 0.290f, 0.302f, 0.325f, 1.0f );
+						drawFilledRoundedBox( style, chipBox, 0.25f, chipBg );
+						drawRoundedOutline( style, chipBox, 0.25f, 1.0f, chipBorder );
 						const std::string numStr = std::to_string( bookmark );
 						const float numScale = 0.58f;
 						const Box3f tb = style->textBound( Style::LabelText, numStr );
-						const Color4f numInk( 0.894f, 0.902f, 0.914f, 1.0f );
+						const Color3f &fg = standardStyle->getColor( StandardStyle::ForegroundColor );
+						const Color4f numInk( fg.x, fg.y, fg.z, 1.0f );
 						glPushMatrix();
 							glTranslatef(
 								chipBox.center().x - ( tb.min.x + tb.max.x ) * 0.5f * numScale,
@@ -1409,8 +1478,11 @@ void StandardNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 					const Box2f pillBox( V2f( pillLeft, pillBottom ), V2f( pillLeft + pillW, pillBottom + pillH ) );
 					const Color3f &accent = standardStyle->getColor( StandardStyle::HighlightColor );
 					const Color4f accent4( accent.x, accent.y, accent.z, 1.0f );
+					const Color4f pillBg = isLight
+						? Color4f( 0.973f, 0.976f, 0.984f, 0.96f )
+						: Color4f( 0.110f, 0.114f, 0.125f, 0.96f );
 
-					drawFilledRoundedBox( style, pillBox, 0.42f, Color4f( 0.110f, 0.114f, 0.125f, 0.96f ) );
+					drawFilledRoundedBox( style, pillBox, 0.42f, pillBg );
 					drawRoundedOutline( style, pillBox, 0.42f, 1.35f, accent4 );
 
 					// Crisp mini pencil glyph
@@ -1590,7 +1662,11 @@ void StandardNodeGadget::updateDefaultContents()
 		TextGadgetPtr subtitle = new TextGadget( typeLabel );
 		subtitle->setTextType( Style::BodyText );
 		subtitle->setTransform( M44f().scale( V3f( 0.72f ) ) );
-		subtitle->setColor( Color4f( 0.565f, 0.596f, 0.651f, 1.0f ) );
+		const Style *activeStyle = style() ? style() : Style::getDefaultStyle().get();
+		const Color4f subtitleColor = isLightStyle( activeStyle )
+			? Color4f( 0.365f, 0.400f, 0.459f, 1.0f )
+			: Color4f( 0.565f, 0.596f, 0.651f, 1.0f );
+		subtitle->setColor( subtitleColor );
 		column->addChild( subtitle );
 		contentsContainer()->setChild( column );
 	}

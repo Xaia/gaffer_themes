@@ -366,7 +366,7 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 	}
 	else if( v3HeaderMode )
 	{
-		// v3 Calm backdrop card: neutral rounded card, full-width top header bar,
+		// Modern backdrop card: neutral rounded card, full-width top header bar,
 		// left-aligned bold title + inline muted description, collapse chevron & resize grip.
 		style->renderBackdrop(
 			bound,
@@ -374,15 +374,22 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 			m_userColor ? &m_userColor.value() : nullptr
 		);
 
+		const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+		const bool isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+
 		std::string title, description;
 		titleAndDescriptionFromPlugs( backdrop->titlePlug(), backdrop->descriptionPlug(), title, description );
 
-		// Header bar fill (1 lightness step above backdrop body)
+		// Header bar fill (1 tonal step from backdrop body)
 		glPushAttrib( GL_CURRENT_BIT );
 			if( m_hovered )
 			{
 				const Color3f &c = standardStyle->getColor( StandardStyle::HighlightColor );
 				glColor4f( c.x, c.y, c.z, 0.22f );
+			}
+			else if( isLight )
+			{
+				glColor4f( 0.0f, 0.0f, 0.0f, 0.045f );
 			}
 			else
 			{
@@ -396,7 +403,14 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 			style->renderSolidRectangle( headerFill );
 
 			// Subtle bottom divider under header bar
-			glColor4f( 1.0f, 1.0f, 1.0f, 0.07f );
+			if( isLight )
+			{
+				glColor4f( 0.0f, 0.0f, 0.0f, 0.09f );
+			}
+			else
+			{
+				glColor4f( 1.0f, 1.0f, 1.0f, 0.07f );
+			}
 			style->renderSolidRectangle(
 				Box2f( V2f( bound.min.x + inset, titleBar.min.y ), V2f( bound.max.x - inset, titleBar.min.y + 0.08f / scale ) )
 			);
@@ -426,7 +440,8 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 
 		if( !title.empty() )
 		{
-			const Color4f titleColor( 0.894f, 0.902f, 0.914f, 1.0f );
+			const Color3f &fg = standardStyle->getColor( StandardStyle::ForegroundColor );
+			const Color4f titleColor( fg.x, fg.y, fg.z, 1.0f );
 			const Box3f tb = style->textBound( Style::LabelText, title );
 			glPushMatrix();
 				glTranslatef( cursorX - tb.min.x * titleScale, headerCenterY - ( labelCharBound.min.y + labelCharBound.max.y ) * 0.5f * titleScale, 0.0f );
@@ -439,7 +454,9 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 		if( !inlineDesc.empty() && cursorX < bound.max.x - 3.0f / scale )
 		{
 			const float descScale = 0.80f / scale;
-			const Color4f descColor( 0.561f, 0.584f, 0.620f, 1.0f );
+			const Color4f descColor = isLight
+				? Color4f( 0.353f, 0.384f, 0.439f, 1.0f )
+				: Color4f( 0.561f, 0.584f, 0.620f, 1.0f );
 			const Box3f bodyCharBound = style->characterBound( Style::BodyText );
 			glPushMatrix();
 				glTranslatef( cursorX, headerCenterY - ( bodyCharBound.min.y + bodyCharBound.max.y ) * 0.5f * descScale, 0.0f );
@@ -453,7 +470,14 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 		glPushAttrib( GL_CURRENT_BIT | GL_LINE_BIT );
 			glEnable( GL_LINE_SMOOTH );
 			glLineWidth( 1.2f );
-			glColor4f( 0.561f, 0.584f, 0.620f, 0.75f );
+			if( isLight )
+			{
+				glColor4f( 0.353f, 0.384f, 0.439f, 0.75f );
+			}
+			else
+			{
+				glColor4f( 0.561f, 0.584f, 0.620f, 0.75f );
+			}
 			const float chevX = bound.max.x - 1.35f / scale;
 			const float chevS = 0.28f / scale;
 			glBegin( GL_LINE_STRIP );
@@ -467,7 +491,14 @@ void BackdropNodeGadget::renderLayer( Layer layer, const Style *style, RenderRea
 			const float gy = bound.min.y + 0.55f / scale;
 			const float gs1 = 0.85f / scale;
 			const float gs2 = 0.45f / scale;
-			glColor4f( 0.561f, 0.584f, 0.620f, 0.45f );
+			if( isLight )
+			{
+				glColor4f( 0.353f, 0.384f, 0.439f, 0.48f );
+			}
+			else
+			{
+				glColor4f( 0.561f, 0.584f, 0.620f, 0.45f );
+			}
 			glBegin( GL_LINES );
 				glVertex2f( gx - gs1, gy );
 				glVertex2f( gx, gy + gs1 );

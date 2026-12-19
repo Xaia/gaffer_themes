@@ -264,7 +264,8 @@ class Slider( GafferUI.Widget ) :
 	# the drawing of the background.
 	def _drawBackground( self, painter ) :
 
-		trackColor = GafferUI._StyleSheet.styleColor( "sliderTrackColor" )
+		widget = self._qtWidget()
+		trackColor = widget.gafferTrackColor
 		if trackColor.alpha() > 0 :
 			size = self.size()
 			trackHeight = 4.0
@@ -274,7 +275,7 @@ class Slider( GafferUI.Widget ) :
 			painter.setBrush( QtGui.QBrush( trackColor ) )
 			painter.drawRoundedRect( QtCore.QRectF( 0.0, trackY, float( size.x ), trackHeight ), trackRadius, trackRadius )
 
-			fillColor = GafferUI._StyleSheet.styleColor( "sliderFillColor" )
+			fillColor = widget.gafferFillColor
 			if fillColor.alpha() > 0 and len( self.__values ) == 1 :
 				fillWidth = max( 0.0, min( float( size.x ), self.__valueToPosition( self.__values[0] ) ) )
 				if fillWidth > 0.0 :
@@ -300,7 +301,7 @@ class Slider( GafferUI.Widget ) :
 		tickStep = math.pow( 10, flooredLogTickStep )
 		blend = (logTickStep - flooredLogTickStep)
 
-		baseTickColor = GafferUI._StyleSheet.styleColor( "sliderTickColor" )
+		baseTickColor = self._qtWidget().gafferTickColor
 
 		tickValue = math.floor( self.__min / tickStep ) * tickStep
 		i = 0
@@ -352,18 +353,19 @@ class Slider( GafferUI.Widget ) :
 	def _drawValue( self, painter, value, position, state ) :
 
 		size = self.size()
+		widget = self._qtWidget()
 
-		borderColor = GafferUI._StyleSheet.styleColor( "sliderHandleBorderColor" )
-		trackActive = GafferUI._StyleSheet.styleColor( "sliderTrackColor" ).alpha() > 0
+		borderColor = widget.gafferHandleBorderColor
+		trackActive = widget.gafferTrackColor.alpha() > 0
 
 		pen = QtGui.QPen( borderColor )
 		pen.setWidth( 2 if trackActive else 1 )
 		painter.setPen( pen )
 
 		if state == state.NormalState :
-			color = GafferUI._StyleSheet.styleColor( "sliderHandleColor" )
+			color = widget.gafferHandleColor
 		else :
-			color = GafferUI._StyleSheet.styleColor( "sliderHandleHighlightColor" )
+			color = widget.gafferHandleHighlightColor
 		painter.setBrush( QtGui.QBrush( color ) )
 
 		if state == state.DisabledState :
@@ -622,6 +624,87 @@ class _Widget( QtWidgets.QWidget ) :
 
 		self.setSizePolicy( QtWidgets.QSizePolicy( QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed ) )
 		self.setFocusPolicy( QtCore.Qt.FocusPolicy.ClickFocus )
+
+		self.__tickColor = QtGui.QColor( 0, 0, 0 )
+		self.__trackColor = QtGui.QColor( 0, 0, 0, 0 )
+		self.__fillColor = QtGui.QColor( 0, 0, 0, 0 )
+		self.__handleColor = QtGui.QColor( 128, 128, 128 )
+		self.__handleHighlightColor = QtGui.QColor( 119, 156, 255 )
+		self.__handleBorderColor = QtGui.QColor( 0, 0, 0 )
+		self.__playheadColor = QtGui.QColor( 240, 220, 40 )
+		self.__hoverPlayheadColor = QtGui.QColor( 120, 120, 120 )
+
+	def __getTickColor( self ) :
+		return self.__tickColor
+
+	def __setTickColor( self, color ) :
+		self.__tickColor = QtGui.QColor( color )
+		self.update()
+
+	gafferTickColor = QtCore.Property( QtGui.QColor, __getTickColor, __setTickColor )
+
+	def __getTrackColor( self ) :
+		return self.__trackColor
+
+	def __setTrackColor( self, color ) :
+		self.__trackColor = QtGui.QColor( color )
+		self.update()
+
+	gafferTrackColor = QtCore.Property( QtGui.QColor, __getTrackColor, __setTrackColor )
+
+	def __getFillColor( self ) :
+		return self.__fillColor
+
+	def __setFillColor( self, color ) :
+		self.__fillColor = QtGui.QColor( color )
+		self.update()
+
+	gafferFillColor = QtCore.Property( QtGui.QColor, __getFillColor, __setFillColor )
+
+	def __getHandleColor( self ) :
+		return self.__handleColor
+
+	def __setHandleColor( self, color ) :
+		self.__handleColor = QtGui.QColor( color )
+		self.update()
+
+	gafferHandleColor = QtCore.Property( QtGui.QColor, __getHandleColor, __setHandleColor )
+
+	def __getHandleHighlightColor( self ) :
+		return self.__handleHighlightColor
+
+	def __setHandleHighlightColor( self, color ) :
+		self.__handleHighlightColor = QtGui.QColor( color )
+		self.update()
+
+	gafferHandleHighlightColor = QtCore.Property( QtGui.QColor, __getHandleHighlightColor, __setHandleHighlightColor )
+
+	def __getHandleBorderColor( self ) :
+		return self.__handleBorderColor
+
+	def __setHandleBorderColor( self, color ) :
+		self.__handleBorderColor = QtGui.QColor( color )
+		self.update()
+
+	gafferHandleBorderColor = QtCore.Property( QtGui.QColor, __getHandleBorderColor, __setHandleBorderColor )
+
+	def __getPlayheadColor( self ) :
+		return self.__playheadColor
+
+	def __setPlayheadColor( self, color ) :
+		self.__playheadColor = QtGui.QColor( color )
+		self.update()
+
+	gafferPlayheadColor = QtCore.Property( QtGui.QColor, __getPlayheadColor, __setPlayheadColor )
+
+	def __getHoverPlayheadColor( self ) :
+		return self.__hoverPlayheadColor
+
+	def __setHoverPlayheadColor( self, color ) :
+		self.__hoverPlayheadColor = QtGui.QColor( color )
+		self.update()
+
+	gafferHoverPlayheadColor = QtCore.Property( QtGui.QColor, __getHoverPlayheadColor, __setHoverPlayheadColor )
 
 	def sizeHint( self ) :
 

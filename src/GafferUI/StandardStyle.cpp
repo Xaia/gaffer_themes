@@ -742,7 +742,8 @@ void StandardStyle::renderNodeFrame( const Imath::Box2f &contents, float borderW
 			glUniform1f( g_ringWidthParameter, 0.0f );
 			glUniform1i( g_edgeAntiAliasingParameter, 0 );
 			glUniform1i( g_textureTypeParameter, 0 );
-			glColor4f( 0.0f, 0.0f, 0.0f, 0.28f );
+			const float shadowAlpha = luminance( m_colors[BackgroundColor] ) > 0.5f ? 0.11f : 0.28f;
+			glColor4f( 0.0f, 0.0f, 0.0f, shadowAlpha );
 			glBegin( GL_QUADS );
 				glTexCoord2f( 0, 0 ); glVertex2f( shadowBox.min.x, shadowBox.min.y );
 				glTexCoord2f( 0, 1 ); glVertex2f( shadowBox.min.x, shadowBox.max.y );
@@ -824,8 +825,10 @@ void StandardStyle::renderNodeFocusRegion( const Imath::Box2f &contents, float b
 		);
 		renderFrameInternal( innerBox, pillCorner, 0.0f, m_colors[FocusRegionColor] );
 
-		// Crisp eye glyph in dark ink (#0b1220)
-		const Color4f badgeInk( 0.043f, 0.071f, 0.125f, 1.0f );
+		// Crisp eye glyph with automatic ink contrast against FocusRegionColor
+		const Color4f badgeInk = luminance( m_colors[FocusRegionColor] ) > 0.45f
+			? Color4f( 0.043f, 0.071f, 0.125f, 1.0f )
+			: Color4f( 1.0f, 1.0f, 1.0f, 1.0f );
 		const float eyeCx = badgeLeft + padX + iconWidth * 0.5f;
 		const float eyeCy = badgeBottom + totalHeight * 0.5f;
 		const float eyeRx = iconWidth * 0.48f;
@@ -911,7 +914,10 @@ void StandardStyle::renderNodule( float radius, NoduleShape shape, const Imath::
 	}
 
 	const bool ringMode = m_nodeHighlightMode == NodeHighlightMode::Ring;
-	const Color3f portBorder = ringMode ? Color3f( 0.08f, 0.09f, 0.11f ) : Color3f( 0.15f );
+	const bool isLight = luminance( m_colors[BackgroundColor] ) > 0.5f;
+	const Color3f portBorder = ringMode
+		? ( isLight ? m_colors[RaisedColor] : Color3f( 0.08f, 0.09f, 0.11f ) )
+		: Color3f( 0.15f );
 	glUniform1i( g_isCurveParameter, 0 );
 	glUniform1i( g_borderParameter, 1 );
 	glUniform3fv( g_borderColorParameter, 1, portBorder.getValue() );
@@ -1082,10 +1088,11 @@ void StandardStyle::renderConnection( const Imath::V3f &srcPosition, const Imath
 		}
 		else if( options.upstreamHighlighted )
 		{
-			// Upstream active path brightens from #656a72 -> #aab0b9 (+width & subtle glow)
-			wireColor = Color3f( 0.667f, 0.690f, 0.725f );
+			// Upstream active path increases contrast against the canvas (+width & subtle glow)
+			const bool isLight = luminance( m_colors[BackgroundColor] ) > 0.5f;
+			wireColor = isLight ? Color3f( 0.173f, 0.204f, 0.259f ) : Color3f( 0.667f, 0.690f, 0.725f );
 			glUniform1f( g_lineWidthParameter, connectionWidth * 1.9f );
-			glColor4f( wireColor.x, wireColor.y, wireColor.z, 0.11f );
+			glColor4f( wireColor.x, wireColor.y, wireColor.z, isLight ? 0.16f : 0.11f );
 			renderConnectionInternal( srcPosition, srcTangent, dstPosition, dstTangent );
 			connectionWidth *= 1.25f;
 		}
@@ -1924,15 +1931,19 @@ Imath::Color3f StandardStyle::colorForState( Color c, State s, const Imath::Colo
 		const Color3f &blendColor = m_colors[DisabledBlendColor];
 		if( m_nodeHighlightMode == NodeHighlightMode::Ring )
 		{
-			// Keep inactive nodes, text, and wires clearly legible in Ring mode (never crushed to black)
+			const bool isLight = luminance( m_colors[BackgroundColor] ) > 0.5f;
+			// Keep inactive nodes, text, and wires clearly legible in Ring mode
 			if( c == ConnectionColor )
 			{
 				result = lerp( result, blendColor, 0.35f );
-				const float minLum = 0.30f;
 				const float lum = luminance( result );
-				if( lum < minLum )
+				if( !isLight && lum < 0.30f )
 				{
-					result *= minLum / max( lum, 1e-4f );
+					result *= 0.30f / max( lum, 1e-4f );
+				}
+				else if( isLight && lum > 0.64f )
+				{
+					result *= 0.64f / max( lum, 1e-4f );
 				}
 			}
 			else if( c == ForegroundColor )

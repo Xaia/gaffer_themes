@@ -40,6 +40,7 @@ import string
 
 from PySide6 import QtCore
 from PySide6 import QtGui
+from PySide6 import QtWidgets
 
 # Load resource file containing all the files referenced by the stylesheet. In
 # an ideal world we'd be able to trust Qt to load regular `.png` files directly
@@ -48,153 +49,202 @@ from PySide6 import QtGui
 # installed on a server under heavy load.
 QtCore.QResource.registerResource( os.path.expandvars( "$GAFFER_ROOT/graphics/resources.rcc" ) )
 
-_styleColors = {
+# Core semantic base palette for the built-in stylesheet. All tonal variations
+# (highlights, lowlights, raised/sunken surfaces, transparent tints, and button
+# states) are derived automatically from these 12 colours in `_deriveColors()`.
+# This module is private to GafferUI; external Styles may supply any stylesheet
+# string directly without coupling to these internal tokens.
 
-	# The theme is built on the principal of using tonal variation and
-	# subtle embossing instead of lines to differentiate UI elements.
-	# There are a few holes in this, but it hopefully results in a lower overall
-	# visual complexity compared to a flat + borders approach.
-	#
-	# The base background color for UI elements is $background, and this should
-	# be used for 'default' height elements - ie: the main user interaction
-	# surface background in any window/panel. This is usually a top-level
-	# TabContainer or ListContainer. Depending on the nesting level of
-	# subsequent elements, the Light/Lighter variants should be used instead.
-	# Dark/Darker variants are for 'lower' elements, such as the background
-	# behind something considered as the primary surface.
-	#
-	# For each base background color, in order to facilitate relief effects,
-	# there are 'highlight' and 'lowlight' options. Highlight should be used
-	# on top/left borders and lowlight on bottom/right.
-	#
-	# The 'alt' suffixed colors are for use in UI elements such as table views
-	# that require subtle variation of the base background color.
-	#
-	## \todo This is getting a bit out of hand. We now have almost 30 variables
-	# for shades of grey alone, and they are not being used consistently. It
-	# would be great if we could reduce their number and name them according to
-	# purpose rather than appearance - e.g. `valueEditorBackgroundReadOnly` rather than
-	# `tintLighterSubtle`.
-
-	"backgroundDarkest" : (0, 0, 0),
-
-	"backgroundDarker" : (35, 35, 35),
-
-	"backgroundDark" : (52, 52, 52),
-	"backgroundDarkTransparent" : (52, 52, 52, 100),
-	"backgroundDarkHighlight" : (62, 62, 62),
-
-	"backgroundLowlight" : (56, 56, 56),
-	"backgroundMidLowlight" : (61, 61, 61),
-	"background" : (66, 66, 66),
-	"backgroundAlt" : (60, 60, 60),
-	"backgroundHighlight" : (76, 76, 76),
-
-	"backgroundRaisedLowlight" : (60, 60, 60),
-	"backgroundRaised" : (72, 72, 72),
-	"backgroundRaisedAlt" : (66, 66, 66),
-	"backgroundRaisedHighlight" : (82, 82, 82),
-
-	"valueEditorBackgroundReadOnly" : (79, 79, 79),
-
-	"backgroundLightLowlight" : (82, 82, 82),
-	"backgroundLight" : (96, 96, 96),
-	"backgroundLightHighlight" : (106, 106, 106),
-
-	"backgroundLighter" : (125, 125, 125),
-
-	# $brightColor should be used to illustrated a selected or highlighted
-	# state, such as during a drag-hover or click-selection operation.
-
-	"brightColor" : (119, 156, 189),
-	"brightColorTransparent" : (119, 156, 189, 100),
-	"brightColorForeground" : (255, 255, 255),
-
-	# $foreground is the standard Text/marker color.
-
-	"foreground" : (224, 224, 224),
-	"foregroundFaded" : (163, 163, 163),
-	"foregroundHighlighted" : (176, 216, 251),
-
-	"borderColor" : (85, 85, 85),
-
-	"errorColor" : (255, 85, 85),
-	"animatedColor" : (128, 152, 94),
-
-	"foregroundError" : ( 255, 80, 80 ),
-	"foregroundWarning" : ( 239, 129, 24 ),
-	"foregroundInfo" : ( 128, 179, 254 ),
-	"foregroundDebug" : ( 163, 163, 163 ),
-
-	# Controls and other UI elements may have to sit on a variety of background
-	# colors and as such should make use of the $tint* colors for tonal
-	# variation. This should be in preference to using $background* colors
-	# unless there are compositing issues or other overriding reasons as the
-	# control will not be portable across different backgrounds.
-	#
-	## \todo There are enough compositing issues that this isn't a viable
-	# approach, and key widgets (QLineEdit, QPlainTextEdit for two) have never
-	# used the tint colours. It's also not clear that it would be a good thing
-	# if they did - we use subtle tonal variations to communicate editability
-	# and we don't want that to be confused with the nesting level.
-
-	"tintLighterSubtle" :   ( 255, 255, 255, 10 ),
-	"tintLighter" :         ( 255, 255, 255, 20 ),
-	"tintLighterStrong" :   ( 255, 255, 255, 40 ),
-	"tintLighterStronger" : ( 255, 255, 255, 100 ),
-	"tintDarkerSubtle" :    ( 0, 0, 0, 10 ),
-	"tintDarker" :          ( 0, 0, 0, 20 ),
-	"tintDarkerStrong" :    ( 0, 0, 0, 40 ),
-	"tintDarkerStronger" :    ( 0, 0, 0, 70 ),
-
-	# Adjoined edges need to be opaque so they don't  show through to the
-	# background behind the control.
-	"backgroundLightHighlightAdjoined" :  ( 88, 88, 88 ),
-	"backgroundDarkHighlightAdjoined" : ( 78, 78, 78 ),
-
-	# Value Inspectors
-
-	"inspectorSourceUpstream" : ( 255, 255, 255, 20 ),
-	"inspectorSourceEditScope" : ( 48, 100, 153, 60 ),
-	"inspectorSourceDownstream" : ( 239, 198, 24, 104 ),
-
-	# Diff Frame Variants
-
-	"diffA" : ( 181, 30, 0, 80 ),
-	"diffB" : ( 34, 159, 0, 80 ),
-	"diffAB" : ( 170, 170, 170, 60 ),
-	"diffOther" : ( 70, 184, 255, 25 ),
-
-	# Viewport Overlays
-
-	"overlayBackground" : ( 42, 42, 42, 240 ),
-	"overlayBorderColor" : ( 30, 30, 30, 240 ),
-
-	# Menu Bar and EditScope Buttons
-
-	"menuBarButtonBorder" : ( 70, 70, 70 ),
-	"menuBarButtonHighlight" : ( 108, 108, 108 ),
-	"menuBarButtonBackground" : ( 91, 91, 91 ),
-	"menuBarButtonLowlight" : ( 81, 81, 81 ),
-
-	"editScopeButtonBorder" : ( 46, 75, 107 ),
-	"editScopeButtonBorderHighlight" : ( 75, 113, 155 ),
-	"editScopeButtonHighlight" : ( 69, 113, 161 ),
-	"editScopeButtonBackground" : ( 48, 99, 153 ),
-	"editScopeButtonLowlight" : ( 54, 88, 125 ),
-
-	# Sliders and Timeline
-
-	"sliderTickColor" : ( 0, 0, 0 ),
-	"sliderTrackColor" : ( 0, 0, 0, 0 ),
-	"sliderFillColor" : ( 0, 0, 0, 0 ),
-	"sliderHandleColor" : ( 128, 128, 128 ),
-	"sliderHandleHighlightColor" : ( 119, 156, 255 ),
-	"sliderHandleBorderColor" : ( 0, 0, 0 ),
-	"timelinePlayheadColor" : ( 240, 220, 40 ),
-	"timelineHoverPlayheadColor" : ( 120, 120, 120 ),
-
+_classicPalette = {
+	"background" : ( 66, 66, 66 ),
+	"surface" : ( 35, 35, 35 ),
+	"control" : ( 96, 96, 96 ),
+	"border" : ( 85, 85, 85 ),
+	"foreground" : ( 224, 224, 224 ),
+	"foregroundMuted" : ( 163, 163, 163 ),
+	"accent" : ( 119, 156, 189 ),
+	"accentForeground" : ( 255, 255, 255 ),
+	"error" : ( 255, 85, 85 ),
+	"warning" : ( 239, 129, 24 ),
+	"info" : ( 128, 179, 254 ),
+	"animated" : ( 128, 152, 94 ),
 }
+
+def _clampChannel( v ) :
+
+	return max( 0, min( 255, int( round( v ) ) ) )
+
+def _shift( rgb, delta ) :
+
+	return (
+		_clampChannel( rgb[0] + delta ),
+		_clampChannel( rgb[1] + delta ),
+		_clampChannel( rgb[2] + delta ),
+	)
+
+def _lerp( a, b, t ) :
+
+	return (
+		_clampChannel( a[0] + ( b[0] - a[0] ) * t ),
+		_clampChannel( a[1] + ( b[1] - a[1] ) * t ),
+		_clampChannel( a[2] + ( b[2] - a[2] ) * t ),
+	)
+
+def _scale( rgb, factor ) :
+
+	return (
+		_clampChannel( rgb[0] * factor ),
+		_clampChannel( rgb[1] * factor ),
+		_clampChannel( rgb[2] * factor ),
+	)
+
+def _withAlpha( rgb, alpha ) :
+
+	return ( rgb[0], rgb[1], rgb[2], _clampChannel( alpha ) )
+
+def _luminance( rgb ) :
+
+	return ( 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] ) / 255.0
+
+def _deriveColors( palette ) :
+
+	p = dict( _classicPalette )
+	if palette :
+		p.update( palette )
+
+	bg = p["background"]
+	surface = p["surface"]
+	ctrl = p["control"]
+	border = p["border"]
+	fg = p["foreground"]
+	fgMuted = p["foregroundMuted"]
+	accent = p["accent"]
+	accentFg = p["accentForeground"]
+	error = p["error"]
+	warning = p["warning"]
+	info = p["info"]
+	animated = p["animated"]
+
+	isLight = _luminance( bg ) > 0.5
+	dirSign = -1 if isLight else 1
+
+	# Surface hierarchy derived from `surface`, `background`, and `control`.
+	bgDarkest = _shift( surface, -10 ) if isLight else ( ( 0, 0, 0 ) if surface == ( 35, 35, 35 ) and bg == ( 66, 66, 66 ) else _shift( surface, -6 ) )
+	bgDarker = surface
+	bgDark = _lerp( surface, bg, 0.55 )
+	bgDarkHighlight = _shift( bgDark, 10 * dirSign )
+
+	bgLowlight = _shift( bg, -10 )
+	bgMidLowlight = _shift( bg, -5 )
+	bgAlt = _shift( bg, -6 )
+	bgHighlight = _shift( bg, 10 * dirSign )
+
+	bgRaised = _shift( bg, -4 ) if isLight else _shift( bg, 6 )
+	bgRaisedLowlight = _shift( bgRaised, -12 )
+	bgRaisedAlt = _shift( bgRaised, -6 )
+	bgRaisedHighlight = _shift( bgRaised, 10 * dirSign )
+
+	readOnlyBg = _lerp( bg, ctrl, 0.43 )
+
+	bgLight = ctrl
+	bgLightLowlight = _shift( ctrl, -14 )
+	bgLightHighlight = _shift( ctrl, -6 ) if isLight else _shift( ctrl, 10 )
+	bgLighter = _shift( ctrl, -18 ) if isLight else _shift( ctrl, 29 )
+
+	bgLightHighlightAdjoined = _shift( ctrl, -8 )
+	bgDarkHighlightAdjoined = _shift( ctrl, -18 )
+
+	# Contrast-aware translucent tints (in Light mode, contrast tints darken
+	# instead of washing out with translucent white).
+	contrastBase = ( 0, 0, 0 ) if isLight else ( 255, 255, 255 )
+	recessBase = ( 0, 0, 0 )
+
+	# Accent & derived button tones
+	fgHighlighted = _lerp( accent, fg, 0.45 )
+	editScopeBase = _lerp( accent, bgDarker, 0.35 ) if not isLight else _lerp( accent, bg, 0.25 )
+	menuBarBtnBase = _shift( ctrl, -5 )
+
+	return {
+		"backgroundDarkest" : bgDarkest,
+		"backgroundDarker" : bgDarker,
+
+		"backgroundDark" : bgDark,
+		"backgroundDarkTransparent" : _withAlpha( bgDark, 100 ),
+		"backgroundDarkHighlight" : bgDarkHighlight,
+
+		"backgroundLowlight" : bgLowlight,
+		"backgroundMidLowlight" : bgMidLowlight,
+		"background" : bg,
+		"backgroundAlt" : bgAlt,
+		"backgroundHighlight" : bgHighlight,
+
+		"backgroundRaisedLowlight" : bgRaisedLowlight,
+		"backgroundRaised" : bgRaised,
+		"backgroundRaisedAlt" : bgRaisedAlt,
+		"backgroundRaisedHighlight" : bgRaisedHighlight,
+
+		"valueEditorBackgroundReadOnly" : readOnlyBg,
+
+		"backgroundLightLowlight" : bgLightLowlight,
+		"backgroundLight" : bgLight,
+		"backgroundLightHighlight" : bgLightHighlight,
+		"backgroundLighter" : bgLighter,
+
+		"brightColor" : accent,
+		"brightColorTransparent" : _withAlpha( accent, 100 ),
+		"brightColorForeground" : accentFg,
+
+		"foreground" : fg,
+		"foregroundFaded" : fgMuted,
+		"foregroundHighlighted" : fgHighlighted,
+
+		"borderColor" : border,
+
+		"errorColor" : error,
+		"animatedColor" : animated,
+
+		"foregroundError" : error,
+		"foregroundWarning" : warning,
+		"foregroundInfo" : info,
+		"foregroundDebug" : fgMuted,
+
+		"tintLighterSubtle" : _withAlpha( contrastBase, 10 ),
+		"tintLighter" : _withAlpha( contrastBase, 20 ),
+		"tintLighterStrong" : _withAlpha( contrastBase, 40 ),
+		"tintLighterStronger" : _withAlpha( contrastBase, 100 ),
+		"tintDarkerSubtle" : _withAlpha( recessBase, 8 if isLight else 10 ),
+		"tintDarker" : _withAlpha( recessBase, 14 if isLight else 20 ),
+		"tintDarkerStrong" : _withAlpha( recessBase, 28 if isLight else 40 ),
+		"tintDarkerStronger" : _withAlpha( recessBase, 48 if isLight else 70 ),
+
+		"backgroundLightHighlightAdjoined" : bgLightHighlightAdjoined,
+		"backgroundDarkHighlightAdjoined" : bgDarkHighlightAdjoined,
+
+		"inspectorSourceUpstream" : _withAlpha( contrastBase, 20 ),
+		"inspectorSourceEditScope" : _withAlpha( editScopeBase, 60 ),
+		"inspectorSourceDownstream" : _withAlpha( warning, 96 ),
+
+		"diffA" : ( 181, 30, 0, 80 ),
+		"diffB" : ( 34, 159, 0, 80 ),
+		"diffAB" : ( 170, 170, 170, 60 ),
+		"diffOther" : ( 70, 184, 255, 25 ),
+
+		"overlayBackground" : _withAlpha( _lerp( surface, bg, 0.25 ), 240 ),
+		"overlayBorderColor" : _withAlpha( border, 240 ),
+
+		"menuBarButtonBorder" : _shift( bg, 4 * dirSign ),
+		"menuBarButtonHighlight" : _shift( menuBarBtnBase, 12 * dirSign ),
+		"menuBarButtonBackground" : menuBarBtnBase,
+		"menuBarButtonLowlight" : _shift( menuBarBtnBase, -10 ),
+
+		"editScopeButtonBorder" : _scale( editScopeBase, 0.85 ),
+		"editScopeButtonBorderHighlight" : _lerp( editScopeBase, fg, 0.15 ),
+		"editScopeButtonHighlight" : _lerp( editScopeBase, fg, 0.12 ),
+		"editScopeButtonBackground" : editScopeBase,
+		"editScopeButtonLowlight" : _scale( editScopeBase, 0.90 ),
+	}
+
+_styleColors = _deriveColors( _classicPalette )
 
 _themeVariables = {
 	"roundedCornerRadius" : "6px",
@@ -207,11 +257,9 @@ _themeVariables = {
 	"monospaceFontSize" : "11px"
 }
 
-_defaultStyleColors = dict( _styleColors )
 _defaultThemeVariables = dict( _themeVariables )
 
 substitutions = {}
-_extraStyleSheet = ""
 _styleSheet = ""
 
 def styleColor( key ) :
@@ -1870,63 +1918,85 @@ _styleSheetTemplate = string.Template(
 
 )
 
-def _buildStyleSheet() :
+def _formatSubstitutions( colors, variables ) :
+
+	result = {}
+	for k, v in colors.items() :
+		if len( v ) == 3 :
+			result[k] = "rgb({0}, {1}, {2})".format( *v )
+		elif len( v ) == 4 :
+			result[k] = "rgba({0}, {1}, {2}, {3})".format( *v )
+	result.update( variables )
+	return result
+
+def _buildStyleSheet( palette = None, variables = None, extraStyleSheet = "" ) :
+
+	derived = _deriveColors( palette )
+	mergedVars = dict( _defaultThemeVariables )
+	if variables :
+		mergedVars.update( variables )
+
+	subs = _formatSubstitutions( derived, mergedVars )
+	sheet = _styleSheetTemplate.substitute( subs )
+	if extraStyleSheet :
+		sheet += "\n" + string.Template( extraStyleSheet ).safe_substitute( subs )
+
+	return sheet, derived, mergedVars
+
+def _makeQtPalette( colors ) :
+
+	qPalette = QtGui.QPalette()
+	qPalette.setColor( QtGui.QPalette.ColorRole.Window, QtGui.QColor( *colors["backgroundDarker"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.WindowText, QtGui.QColor( *colors["foreground"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Base, QtGui.QColor( *colors["background"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.AlternateBase, QtGui.QColor( *colors["backgroundAlt"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Text, QtGui.QColor( *colors["foreground"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.PlaceholderText, QtGui.QColor( *colors["foregroundFaded"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Button, QtGui.QColor( *colors["backgroundLight"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.ButtonText, QtGui.QColor( *colors["foreground"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Highlight, QtGui.QColor( *colors["brightColor"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.HighlightedText, QtGui.QColor( *colors["brightColorForeground"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Mid, QtGui.QColor( *colors["borderColor"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Dark, QtGui.QColor( *colors["backgroundDark"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Light, QtGui.QColor( *colors["backgroundLightHighlight"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.Link, QtGui.QColor( *colors["foregroundInfo"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.ToolTipBase, QtGui.QColor( *colors["backgroundDarker"] ) )
+	qPalette.setColor( QtGui.QPalette.ColorRole.ToolTipText, QtGui.QColor( *colors["foreground"] ) )
+	return qPalette
+
+def _setActiveStyleSheet( styleSheet, palette = None, variables = None ) :
 
 	global _styleSheet
 
-	substitutions.clear()
-	for k, v in _styleColors.items() :
-		if len( v ) == 3 :
-			substitutions[k] = "rgb({0}, {1}, {2})".format( *v )
-		elif len( v ) == 4 :
-			substitutions[k] = "rgba({0}, {1}, {2}, {3})".format( *v )
+	if not isinstance( styleSheet, str ) :
+		raise ValueError( "styleSheet must be a string" )
 
-	substitutions.update( _themeVariables )
-	_styleSheet = _styleSheetTemplate.substitute( substitutions )
-	if _extraStyleSheet :
-		_styleSheet += "\n" + string.Template( _extraStyleSheet ).safe_substitute( substitutions )
+	derived = _deriveColors( palette )
+	mergedVars = dict( _defaultThemeVariables )
+	if variables :
+		mergedVars.update( variables )
 
-def override( colors = None, variables = None, extraStyleSheet = None ) :
-
-	global _extraStyleSheet
-
-	validatedColors = {}
-	if colors is not None :
-		for k, v in colors.items() :
-			t = tuple( v )
-			if len( t ) not in ( 3, 4 ) :
-				raise ValueError( "Color \"{}\" must be a 3- or 4-tuple of RGB/RGBA values".format( k ) )
-			validatedColors[k] = t
-
-	validatedVariables = {}
-	if variables is not None :
-		for k, v in variables.items() :
-			if not isinstance( v, str ) :
-				raise ValueError( "Variable \"{}\" must be a string".format( k ) )
-			validatedVariables[k] = v
-
-	if extraStyleSheet is not None and not isinstance( extraStyleSheet, str ) :
-		raise ValueError( "extraStyleSheet must be a string" )
-
-	if validatedColors :
-		_styleColors.update( validatedColors )
-	if validatedVariables :
-		_themeVariables.update( validatedVariables )
-	if extraStyleSheet is not None :
-		_extraStyleSheet = extraStyleSheet
-
-	if validatedColors or validatedVariables or extraStyleSheet is not None :
-		_buildStyleSheet()
-
-def reset() :
-
-	global _extraStyleSheet
-
+	# Update module dicts in place so existing `from ._StyleSheet import _styleColors`
+	# references inside GafferUI stay synchronised.
 	_styleColors.clear()
-	_styleColors.update( _defaultStyleColors )
+	_styleColors.update( derived )
 	_themeVariables.clear()
-	_themeVariables.update( _defaultThemeVariables )
-	_extraStyleSheet = ""
-	_buildStyleSheet()
+	_themeVariables.update( mergedVars )
+	substitutions.clear()
+	substitutions.update( _formatSubstitutions( derived, mergedVars ) )
+	_styleSheet = styleSheet
 
-_buildStyleSheet()
+	app = QtWidgets.QApplication.instance()
+	if app is not None :
+		app.setPalette( _makeQtPalette( derived ) )
+
+def _defaultStyleSheet() :
+
+	return _defaultBuiltStyleSheet
+
+def _reset() :
+
+	_setActiveStyleSheet( _defaultBuiltStyleSheet, _classicPalette, _defaultThemeVariables )
+
+_defaultBuiltStyleSheet, _defaultDerivedColors, _ = _buildStyleSheet( _classicPalette, _defaultThemeVariables )
+_reset()

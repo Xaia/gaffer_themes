@@ -822,7 +822,16 @@ void GraphGadget::renderLayer( Layer layer, const Style *style, RenderReason rea
 						GLfloat prevPointSize = 1.0f;
 						glGetFloatv( GL_POINT_SIZE, &prevPointSize );
 						glPointSize( 2.0f );
-						glColor4f( 0.165f, 0.173f, 0.192f, 0.95f );
+						const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+						const bool isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+						if( isLight )
+						{
+							glColor4f( 0.745f, 0.770f, 0.815f, 0.95f );
+						}
+						else
+						{
+							glColor4f( 0.165f, 0.173f, 0.192f, 0.95f );
+						}
 						glBegin( GL_POINTS );
 							for( int ix = 0; ix < countX; ++ix )
 							{
