@@ -962,6 +962,11 @@ _modernChromeTemplate = string.Template(
 	*[gafferClass="GafferUI.PlugLayout"] {
 		background-color: $pane;
 	}
+
+	#gafferMenuBarWidgetContainer *[gafferClass="GafferUI.PlugLayout"],
+	#gafferMenuBarWidgetContainer *[gafferClass="GafferUI.LayoutPlugValueWidget"] {
+		background-color: transparent;
+	}
 	"""
 )
 
