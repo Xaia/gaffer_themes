@@ -147,6 +147,8 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 
 		void enter( Gadget *gadget );
 		void leave( Gadget *gadget );
+		bool nodeEnter( GadgetPtr gadget, const ButtonEvent &event );
+		bool nodeLeave( GadgetPtr gadget, const ButtonEvent &event );
 		bool dragEnter( GadgetPtr gadget, const DragDropEvent &event );
 		bool dragMove( GadgetPtr gadget, const DragDropEvent &event );
 		bool dragLeave( GadgetPtr gadget, const DragDropEvent &event );
@@ -158,13 +160,18 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		void nodeMetadataChanged( IECore::InternedString key );
 
 		bool updateUserColor();
+		bool updateAccentColor();
 		void updateMinWidth();
 		void updatePadding();
 		void updateStrikeThroughState( const Gaffer::Plug *dirtiedPlug = nullptr );
 		void updateIcon();
 		bool updateShape();
 		void updateFocusGadgetVisibility();
+		void updateDefaultContents();
 		void updateTextDimming();
+		void updateEditing();
+		void updateBadges();
+		void updateBadgeSpacer();
 
 		friend class StandardNodule;
 		// Set the visibility for all nodules based on the metadata registered for this node.
@@ -172,6 +179,7 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 
 		IE_CORE_FORWARDDECLARE( ErrorGadget );
 		ErrorGadget *errorGadget( bool createIfMissing = true );
+		const ErrorGadget *errorGadget() const;
 		void error( const Gaffer::Plug *plug, const Gaffer::Plug *source, const std::string &message );
 		void displayError( Gaffer::ConstPlugPtr plug, const std::string &message );
 
@@ -186,8 +194,13 @@ class GAFFERUI_API StandardNodeGadget : public NodeGadget
 		// to hit.
 		ConnectionCreator *m_dragDestination;
 		std::optional<Imath::Color3f> m_userColor;
+		std::optional<Imath::Color3f> m_accentColor;
 		bool m_oval;
 		bool m_auxiliary;
+		bool m_hasDefaultContents;
+		bool m_hovered;
+		bool m_editing;
+		std::vector<std::string> m_badges;
 
 		GadgetPtr m_focusGadget;
 

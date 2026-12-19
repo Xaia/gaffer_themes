@@ -146,3 +146,107 @@ class StandardStyleTest( GafferUITest.TestCase ) :
 		expected = ( "X", "Y", "Z", "XY", "XZ", "YZ", "XYZ" )
 		values = [ getattr( GafferUI.Style.Axes, name ) for name in expected ]
 		self.assertEqual( len( set( values ) ), len( expected ) )
+
+	def testNodeHighlightMode( self ) :
+
+		s = GafferUI.StandardStyle()
+
+		self.assertEqual( s.getNodeHighlightMode(), GafferUI.StandardStyle.NodeHighlightMode.Fill )
+		self.assertAlmostEqual( s.getNodeRingWidth(), 2.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 4.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+
+		s.setNodeHighlightMode( GafferUI.StandardStyle.NodeHighlightMode.Fill )
+		self.assertEqual( len( cs ), 0 )
+
+		s.setNodeHighlightMode( GafferUI.StandardStyle.NodeHighlightMode.Ring )
+		self.assertEqual( s.getNodeHighlightMode(), GafferUI.StandardStyle.NodeHighlightMode.Ring )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setNodeRingWidth( 2.5 )
+		self.assertAlmostEqual( s.getNodeRingWidth(), 2.5 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setNodeRingWidth( 2.5 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setNodeRingOffset( 5.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 5.0 )
+		self.assertEqual( len( cs ), 3 )
+
+		s.setNodeRingOffset( -1.0 )
+		self.assertAlmostEqual( s.getNodeRingOffset(), 0.0 )
+		self.assertEqual( len( cs ), 4 )
+
+	def testConnectionSettings( self ) :
+
+		s = GafferUI.StandardStyle()
+
+		self.assertAlmostEqual( s.getConnectionMaxWidth(), 1.5 )
+		self.assertAlmostEqual( s.getConnectionMinWidth(), 0.5 )
+		self.assertAlmostEqual( s.getAuxiliaryConnectionWidth(), 0.2 )
+		self.assertAlmostEqual( s.getConnectionDashLength(), 1.4 )
+		self.assertAlmostEqual( s.getConnectionGapLength(), 1.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+
+		s.setConnectionWidth( 1.5, 0.5 )
+		self.assertEqual( len( cs ), 0 )
+
+		s.setConnectionWidth( 2.5, 0.6 )
+		self.assertAlmostEqual( s.getConnectionMaxWidth(), 2.5 )
+		self.assertAlmostEqual( s.getConnectionMinWidth(), 0.6 )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setAuxiliaryConnectionWidth( 0.15 )
+		self.assertAlmostEqual( s.getAuxiliaryConnectionWidth(), 0.15 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setConnectionDashPattern( 2.0, 1.2 )
+		self.assertAlmostEqual( s.getConnectionDashLength(), 2.0 )
+		self.assertAlmostEqual( s.getConnectionGapLength(), 1.2 )
+		self.assertEqual( len( cs ), 3 )
+
+	def testDefaultColorsUnchanged( self ) :
+
+		s = GafferUI.StandardStyle()
+		expected = {
+			GafferUI.StandardStyle.Color.FocusRegionColor : imath.Color3f( 0.878 ),
+			GafferUI.StandardStyle.Color.DisabledBlendColor : imath.Color3f( 0.26 ),
+			GafferUI.StandardStyle.Color.BypassLineColor : imath.Color3f( 0.2 ),
+			GafferUI.StandardStyle.Color.BypassLineActiveColor : imath.Color3f( 0.1 ),
+			GafferUI.StandardStyle.Color.BypassLineDynamicColor : imath.Color3f( 240 / 255.0, 220 / 255.0, 40 / 255.0 ),
+			GafferUI.StandardStyle.Color.XAxisColor : imath.Color3f( 0.73, 0.17, 0.17 ),
+			GafferUI.StandardStyle.Color.YAxisColor : imath.Color3f( 0.2, 0.57, 0.2 ),
+			GafferUI.StandardStyle.Color.ZAxisColor : imath.Color3f( 0.2, 0.36, 0.74 ),
+			GafferUI.StandardStyle.Color.NodeBorderColor : imath.Color3f( 0.15 ),
+		}
+		for token, color in expected.items() :
+			self.assertEqual( s.getColor( token ), color )
+
+	def testNodeFocusModeAndBackdropCornerRadius( self ) :
+
+		s = GafferUI.StandardStyle()
+		self.assertEqual( s.getNodeFocusMode(), GafferUI.StandardStyle.NodeFocusMode.Region )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 0.0 )
+
+		cs = GafferTest.CapturingSlot( s.changedSignal() )
+		s.setNodeFocusMode( GafferUI.StandardStyle.NodeFocusMode.Badge )
+		self.assertEqual( s.getNodeFocusMode(), GafferUI.StandardStyle.NodeFocusMode.Badge )
+		self.assertEqual( len( cs ), 1 )
+
+		s.setBackdropCornerRadius( 1.0 )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 1.0 )
+		self.assertEqual( len( cs ), 2 )
+
+		s.setBackdropCornerRadius( -2.0 )
+		self.assertAlmostEqual( s.getBackdropCornerRadius(), 0.0 )
+		self.assertEqual( len( cs ), 3 )
+
+		self.assertFalse( s.getGraphGridVisible() )
+		s.setGraphGridVisible( True )
+		self.assertTrue( s.getGraphGridVisible() )
+		self.assertEqual( len( cs ), 4 )
+		s.setGraphGridVisible( True )
+		self.assertEqual( len( cs ), 4 )

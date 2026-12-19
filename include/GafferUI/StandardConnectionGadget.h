@@ -117,6 +117,7 @@ class GAFFERUI_API StandardConnectionGadget : public ConnectionGadget
 		void plugMetadataChanged( const Gaffer::Plug *plug, IECore::InternedString key );
 
 		bool updateUserColor();
+		bool updateWidthAndStyle();
 
 		void updateDotPreviewLocation( const ButtonEvent &event );
 
@@ -135,6 +136,8 @@ class GAFFERUI_API StandardConnectionGadget : public ConnectionGadget
 		/// hovered.
 		bool m_hovering;
 		std::optional<Imath::Color3f> m_userColor;
+		float m_widthScale;
+		bool m_dashed;
 
 		bool m_dotPreview;
 		Imath::V3f m_dotPreviewLocation;

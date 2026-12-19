@@ -365,3 +365,31 @@ class StandardNodeGadgetTest( GafferUITest.TestCase ) :
 			# crash when `Node::errorSignal()` is emitted by our metadata
 			# function.
 			GafferUI.StandardNodeGadget( node )
+
+	def testTypeLabelVisible( self ) :
+
+		n = GafferTest.AddNode( "myAdd" )
+		g = GafferUI.StandardNodeGadget( n )
+
+		# Off by default : contents is plain NameGadget.
+		self.assertIsInstance( g.getContents(), GafferUI.NameGadget )
+
+		Gaffer.Metadata.registerValue( Gaffer.Node, "nodeGadget:typeLabelVisible", True )
+		self.addCleanup( Gaffer.Metadata.deregisterValue, Gaffer.Node, "nodeGadget:typeLabelVisible" )
+
+		self.assertIsInstance( g.getContents(), GafferUI.LinearContainer )
+		self.assertEqual( len( g.getContents() ), 2 )
+		self.assertEqual( g.getContents()[0].getText(), "myAdd" )
+		self.assertEqual( g.getContents()[1].getText(), "AddNode" )
+
+		# When node name matches type name, collapse back to single NameGadget.
+		n.setName( "AddNode" )
+		self.assertIsInstance( g.getContents(), GafferUI.NameGadget )
+
+		# Custom contents set explicitly via setContents() must not be overwritten.
+		n.setName( "myAdd2" )
+		self.assertIsInstance( g.getContents(), GafferUI.LinearContainer )
+		custom = GafferUI.TextGadget( "custom" )
+		g.setContents( custom )
+		n.setName( "myAdd3" )
+		self.assertTrue( g.getContents().isSame( custom ) )

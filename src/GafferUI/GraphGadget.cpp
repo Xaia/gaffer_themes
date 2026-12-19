@@ -46,10 +46,16 @@
 #include "GafferUI/Nodule.h"
 #include "GafferUI/Pointer.h"
 #include "GafferUI/StandardGraphLayout.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ContextTracker.h"
 #include "GafferUI/ViewportGadget.h"
 #include "DragEditGadget.h"
+
+#include "IECoreGL/GL.h"
+
+#include <cmath>
+#include <queue>
 
 #include "Gaffer/CompoundNumericPlug.h"
 #include "Gaffer/Context.h"
@@ -239,7 +245,7 @@ IE_CORE_DECLAREPTR( SetPositionsAction )
 GAFFER_GRAPHCOMPONENT_DEFINE_TYPE( GraphGadget );
 
 GraphGadget::GraphGadget( Gaffer::NodePtr root, Gaffer::SetPtr filter )
-	:	m_dragStartPosition( 0 ), m_lastDragPosition( 0 ), m_dragMode( None ), m_dragReconnectCandidate( nullptr ), m_dragReconnectSrcNodule( nullptr ), m_dragReconnectDstNodule( nullptr ), m_dragMergeGroupId( 0 )
+	:	m_dragStartPosition( 0 ), m_lastDragPosition( 0 ), m_dragMode( None ), m_dragReconnectCandidate( nullptr ), m_dragReconnectSrcNodule( nullptr ), m_dragReconnectDstNodule( nullptr ), m_dragMergeGroupId( 0 ), m_upstreamOfSelectionDirty( true )
 {
 	buttonPressSignal().connect( boost::bind( &GraphGadget::buttonPress, this, ::_1,  ::_2 ) );
 	buttonReleaseSignal().connect( boost::bind( &GraphGadget::buttonRelease, this, ::_1,  ::_2 ) );
@@ -284,6 +290,7 @@ void GraphGadget::setRoot( Gaffer::NodePtr root, Gaffer::SetPtr filter )
 	}
 
 	bool rootChanged = false;
+	m_upstreamOfSelectionDirty = true;
 	Gaffer::NodePtr previousRoot = m_root;
 	if( root != m_root )
 	{
@@ -781,6 +788,67 @@ void GraphGadget::renderLayer( Layer layer, const Style *style, RenderReason rea
 	switch( layer )
 	{
 
+	case GraphLayer::Backdrops :
+
+		if( !isSelectionRender( reason ) )
+		{
+			if( const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style ); standardStyle && standardStyle->getGraphGridVisible() )
+			{
+				if( const ViewportGadget *viewportGadget = ancestor<ViewportGadget>() )
+				{
+					const V2i vp = viewportGadget->getViewport();
+					const V3f p0 = viewportGadget->rasterToGadgetSpace( V2f( 0.0f, 0.0f ), this ).p0;
+					const V3f p1 = viewportGadget->rasterToGadgetSpace( V2f( (float)vp.x, (float)vp.y ), this ).p0;
+					const float minX = std::min( p0.x, p1.x );
+					const float maxX = std::max( p0.x, p1.x );
+					const float minY = std::min( p0.y, p1.y );
+					const float maxY = std::max( p0.y, p1.y );
+					const float px = std::max( standardStyle->pixelSize(), 1e-4f );
+
+					float step = 3.0f;
+					while( step / px < 18.0f )
+					{
+						step *= 2.0f;
+					}
+
+					const float startX = std::floor( minX / step ) * step;
+					const float startY = std::floor( minY / step ) * step;
+					const int countX = (int)( ( maxX - startX ) / step ) + 1;
+					const int countY = (int)( ( maxY - startY ) / step ) + 1;
+
+					if( countX > 0 && countY > 0 && countX * countY <= 12000 )
+					{
+						style->renderSolidRectangle( Box2f( V2f( 0.0f ), V2f( 0.0f ) ) );
+						GLfloat prevPointSize = 1.0f;
+						glGetFloatv( GL_POINT_SIZE, &prevPointSize );
+						glPointSize( 2.0f );
+						const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+						const bool isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+						if( isLight )
+						{
+							glColor4f( 0.745f, 0.770f, 0.815f, 0.95f );
+						}
+						else
+						{
+							glColor4f( 0.165f, 0.173f, 0.192f, 0.95f );
+						}
+						glBegin( GL_POINTS );
+							for( int ix = 0; ix < countX; ++ix )
+							{
+								const float gx = startX + ix * step;
+								for( int iy = 0; iy < countY; ++iy )
+								{
+									glVertex2f( gx, startY + iy * step );
+								}
+							}
+						glEnd();
+						glPointSize( prevPointSize );
+					}
+				}
+			}
+		}
+		break;
+
 	case GraphLayer::Connections :
 
 		// render the new drag connections if they exist
@@ -833,7 +901,7 @@ void GraphGadget::renderLayer( Layer layer, const Style *style, RenderReason rea
 
 unsigned GraphGadget::layerMask() const
 {
-	return GraphLayer::Connections | GraphLayer::Overlay;
+	return GraphLayer::Backdrops | GraphLayer::Connections | GraphLayer::Overlay;
 }
 
 Box3f GraphGadget::renderBound() const
@@ -864,6 +932,7 @@ void GraphGadget::rootChildRemoved( Gaffer::GraphComponent *root, Gaffer::GraphC
 	Gaffer::Node *node = IECore::runTimeCast<Gaffer::Node>( child );
 	if( node )
 	{
+		m_upstreamOfSelectionDirty = true;
 		removeNodeGadget( node );
 	}
 }
@@ -872,10 +941,12 @@ void GraphGadget::selectionMemberAdded( Gaffer::Set *set, IECore::RunTimeTyped *
 {
 	if( Gaffer::Node *node = runTimeCast<Gaffer::Node>( member ) )
 	{
+		m_upstreamOfSelectionDirty = true;
 		if( NodeGadget *nodeGadget = findNodeGadget( node ) )
 		{
 			nodeGadget->setHighlighted( true );
 		}
+		dirty( DirtyType::Render );
 	}
 }
 
@@ -883,10 +954,12 @@ void GraphGadget::selectionMemberRemoved( Gaffer::Set *set, IECore::RunTimeTyped
 {
 	if( Gaffer::Node *node = runTimeCast<Gaffer::Node>( member ) )
 	{
+		m_upstreamOfSelectionDirty = true;
 		if( NodeGadget *nodeGadget = findNodeGadget( node ) )
 		{
 			nodeGadget->setHighlighted( false );
 		}
+		dirty( DirtyType::Render );
 	}
 }
 
@@ -916,6 +989,7 @@ void GraphGadget::filterMemberRemoved( Gaffer::Set *set, IECore::RunTimeTyped *m
 
 void GraphGadget::inputChanged( Gaffer::Plug *dstPlug )
 {
+	m_upstreamOfSelectionDirty = true;
 	Nodule *nodule = findNodule( dstPlug );
 	if( !nodule )
 	{
@@ -1874,4 +1948,75 @@ void GraphGadget::applyFocusContexts()
 	/// dirtied even if the active state didn't change when the focus changed, and is necessary
 	/// to mask the lack of dirtying in StandardNodeGadget and FocusGadget.
 	dirty( DirtyType::Render );
+}
+
+bool GraphGadget::isUpstreamOfSelection( const Gaffer::Node *node ) const
+{
+	if( !node )
+	{
+		return false;
+	}
+	if( m_upstreamOfSelectionDirty )
+	{
+		updateUpstreamOfSelection();
+	}
+	return m_upstreamOfSelection.find( node ) != m_upstreamOfSelection.end();
+}
+
+void GraphGadget::updateUpstreamOfSelection() const
+{
+	m_upstreamOfSelection.clear();
+	m_upstreamOfSelectionDirty = false;
+
+	if( !m_scriptNode )
+	{
+		return;
+	}
+
+	const Gaffer::Set *selection = m_scriptNode->selection();
+	if( !selection || selection->size() == 0 )
+	{
+		return;
+	}
+
+	std::queue<const Gaffer::Node *> frontier;
+	for( const auto &entry : m_nodeGadgets )
+	{
+		if( selection->contains( entry.first ) )
+		{
+			if( m_upstreamOfSelection.insert( entry.first ).second )
+			{
+				frontier.push( entry.first );
+			}
+		}
+	}
+
+	const size_t maxNodes = 24;
+	while( !frontier.empty() && m_upstreamOfSelection.size() < maxNodes )
+	{
+		const Gaffer::Node *current = frontier.front();
+		frontier.pop();
+
+		for( const auto &connEntry : m_connectionGadgets )
+		{
+			const ConnectionGadget *conn = connEntry.second;
+			if( !conn || !conn->dstNodule() || !conn->srcNodule() )
+			{
+				continue;
+			}
+			if( conn->dstNodule()->plug()->node() != current )
+			{
+				continue;
+			}
+			const Gaffer::Node *srcNode = conn->srcNodule()->plug()->node();
+			if( srcNode && m_upstreamOfSelection.insert( srcNode ).second )
+			{
+				frontier.push( srcNode );
+				if( m_upstreamOfSelection.size() >= maxNodes )
+				{
+					break;
+				}
+			}
+		}
+	}
 }

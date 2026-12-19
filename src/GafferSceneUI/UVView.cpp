@@ -53,6 +53,7 @@
 #include "GafferImageUI/ImageView.h"
 #include "GafferImageUI/OpenColorIOAlgo.h"
 
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -418,7 +419,17 @@ class GridGadget : public GafferUI::Gadget
 			if( alpha > 0.0f )
 			{
 				const float lineWidth = (layer == Layer::Main ? 2.0f : 1.0f) * bound.size().x / viewport->getViewport().x;
-				const Color4f lineColor( 0.23, 0.23, 0.23, alpha );
+				const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+				const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+				bool isLight = false;
+				if( standardStyle )
+				{
+					const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+					isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+				}
+				const Color4f lineColor = ringMode
+					? ( isLight ? Color4f( 0.64f, 0.67f, 0.72f, alpha * 0.75f ) : Color4f( 0.22f, 0.24f, 0.28f, alpha * 0.65f ) )
+					: Color4f( 0.23, 0.23, 0.23, alpha );
 
 				for( float x = floor( bound.min.x ); x <= bound.max.x; x += 1.0f / (float)divisions )
 				{
@@ -447,7 +458,16 @@ class GridGadget : public GafferUI::Gadget
 					return;
 				}
 
-				const Color4f textColor( 1, 1, 1, alpha * 0.5 );
+				const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+				bool isLight = false;
+				if( standardStyle )
+				{
+					const Color3f &bg = standardStyle->getColor( StandardStyle::BackgroundColor );
+					isLight = ( 0.2126f * bg.x + 0.7152f * bg.y + 0.0722f * bg.z ) > 0.5f;
+				}
+				const Color4f textColor = isLight
+					? Color4f( 0.16f, 0.19f, 0.24f, alpha * 0.72f )
+					: Color4f( 1, 1, 1, alpha * 0.5 );
 
 				ViewportGadget::RasterScope rasterScope( viewport );
 				for( int u = floor( bound.min.x ); u <= bound.max.x; ++u )

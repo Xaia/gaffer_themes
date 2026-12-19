@@ -40,6 +40,7 @@
 #include "GafferUI/ImageGadget.h"
 #include "GafferUI/NodeGadget.h"
 #include "GafferUI/StandardNodeGadget.h"
+#include "GafferUI/StandardStyle.h"
 #include "GafferUI/Style.h"
 #include "GafferUI/ViewportGadget.h"
 
@@ -759,18 +760,23 @@ void AnnotationsGadget::renderAnnotations( const Style *style, AnnotationBufferM
 
 			if( annotations.numericBookmark.string().size() )
 			{
-				if( !annotations.bookmarked )
+				const StandardStyle *standardStyle = IECore::runTimeCast<const StandardStyle>( style );
+				const bool ringMode = standardStyle && standardStyle->getNodeHighlightMode() == StandardStyle::NodeHighlightMode::Ring;
+				if( !ringMode )
 				{
-					style->renderImage( Box2f( bookmarkIconPos - V2f( 1.0 ), bookmarkIconPos + V2f( 1.0 ) ), numericBookmarkTexture() );
+					if( !annotations.bookmarked )
+					{
+						style->renderImage( Box2f( bookmarkIconPos - V2f( 1.0 ), bookmarkIconPos + V2f( 1.0 ) ), numericBookmarkTexture() );
+					}
+
+					const Box3f textBounds = style->textBound( Style::LabelText, annotations.numericBookmark.string() );
+
+					const Imath::Color4f textColor( 0.8f );
+					glPushMatrix();
+						IECoreGL::glTranslate( V2f( bookmarkIconPos.x - 0.9 - textBounds.size().x, bookmarkIconPos.y - textBounds.size().y * 0.5 - 0.2 ) );
+						style->renderText( Style::LabelText, annotations.numericBookmark.string(), Style::NormalState, &textColor );
+					glPopMatrix();
 				}
-
-				const Box3f textBounds = style->textBound( Style::LabelText, annotations.numericBookmark.string() );
-
-				const Imath::Color4f textColor( 0.8f );
-				glPushMatrix();
-					IECoreGL::glTranslate( V2f( bookmarkIconPos.x - 0.9 - textBounds.size().x, bookmarkIconPos.y - textBounds.size().y * 0.5 - 0.2 ) );
-					style->renderText( Style::LabelText, annotations.numericBookmark.string(), Style::NormalState, &textColor );
-				glPopMatrix();
 			}
 		}
 
